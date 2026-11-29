@@ -9,7 +9,7 @@ const FIRE = {                                       // light and protection rad
 const TORCH_DURATION = 0.55;                           // days of flame of a torch (a night and a bit)
 const hand = { item: null, torchLeft: 0 };        // the hand slot: { type, amount } or null (outside the inventory)
 const inHand = () => hand.item?.type ?? null;
-const amountOf = t => (inventory.find(r => r && r.type === t)?.amount || 0) + (inHand() === t ? hand.item.amount : 0);
+const amountOf = t => inventory.reduce((s, r) => s + (r && r.type === t ? r.amount : 0), 0) + (inHand() === t ? hand.item.amount : 0);   // every slot of that type, plus the hand
 // materials for crafting and building: what you carry plus what is in an open chest or the house you are in (no need to move it)
 const nearbyStores = () => [openChestRef?.storage, player.inside?.storage].filter(Boolean);
 const inStores = t => nearbyStores().reduce((s, l) => s + l.reduce((m, r) => m + (r && r.type === t && !r.living ? r.amount : 0), 0), 0);
@@ -74,9 +74,12 @@ const cannotMake = r => !learned(r) ? `I do not know how yet: first I have to ma
   : !hasTool(r) ? `I need ${orList(r.tools)} with me for that`
   : !hasMaterials(r) ? `For ${an(r.name.toLowerCase())} I need ${recipeText(r)}`
   : `I need a lit fire next to me for that`;
-function spend(type, n) {                            // takes n out of the inventory (and if it is not enough, from the hand); frees what becomes empty
-  const k = inventory.findIndex(r => r && r.type === type);
-  if (k >= 0) { const m = Math.min(n, inventory[k].amount); inventory[k].amount -= m; n -= m; if (!inventory[k].amount) inventory[k] = null; }
+function spend(type, n) {                            // takes n out of the inventory slots of that type, in order (and if it is not enough, from the hand); frees what becomes empty
+  for (let k = 0; k < inventory.length && n > 0; k++) {
+    const r = inventory[k];
+    if (!r || r.type !== type) continue;
+    const m = Math.min(n, r.amount); r.amount -= m; n -= m; if (!r.amount) inventory[k] = null;
+  }
   if (n > 0 && inHand() === type) { hand.item.amount -= n; if (hand.item.amount <= 0) hand.item = null; }
 }
 function swapSlot(k) {                            // key 1-0 or click: slot k goes to the hand and what was in the hand goes to that slot
