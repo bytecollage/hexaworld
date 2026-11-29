@@ -11,7 +11,6 @@ const WILDFIRE = {
   spread: 2.5,                                      // game seconds after catching fire, it lights the cells around it
   escape: 0.6,                                      // share of the animals caught by the flames that get away
   scare: 6,                                         // reference cells: animals this close run away from a new flame
-  charcoal: { adult: 5, young: 2 },                 // charcoal left by a burnt tree
   fromCampfire: 0.03,                               // chance per slow tick (0.5 s) that a lit fire sets a plant touching it on fire
 };
 // where a burning thing spreads the fire: trees within a reference cell, other plants to the touching cells, items nowhere
@@ -45,13 +44,17 @@ function burnAnimal(a) {
 }
 function leaveBones(a) {                             // the animal is gone; its bones stay on the ground (as a pile to gather)
   a.toRemove = true;
-  const n = SPECIES[a.type].bones || 1;
-  addAround(idxAt(a.x, a.y), "pile", { stack: { type: "bones", amount: n } }, 2);
+  for (const d of ANIMAL_PARTS) {
+    const { field, wildfireMinimum } = d.animalPart;
+    if (!wildfireMinimum) continue;
+    const amount = SPECIES[a.type][field] || wildfireMinimum;
+    addAround(idxAt(a.x, a.y), "pile", { stack: { type: d.id, amount } }, 2);
+  }
 }
 function burnOut(o) {                                // burnt: charcoal for trees, scorched ground
-  const i = o.i, tree = TREES.has(o.type);
+  const i = o.i, drop = DEF[o.type]?.accepts?.burn;
   removeObject(o);
-  if (tree) addAround(i, "pile", { stack: { type: "charcoal", amount: isAdult(o) ? WILDFIRE.charcoal.adult : WILDFIRE.charcoal.young } }, 1);
+  if (drop) addAround(i, "pile", { stack: { type: drop.gives, amount: drop.amount[+isAdult(o)] } }, 1);
   const c = world.colors[i]; if (c) world.colors[i] = c.map(v => Math.round(v * 0.55));   // scorched
 }
 function updateWildfire() {                          // with the slow systems (every 0.5 s) and while skipping time

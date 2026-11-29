@@ -1,6 +1,5 @@
 // ---- Jobs: gathering, building, chopping, cutting meat… take their time (real seconds, the character is not sped up),
 //      with animation and a progress bar. A click elsewhere or changing what is in the hand interrupts them.
-const BUILD_DURATION = { basket: 6, rope: 2, sharpStone: 3, sharpBone: 3, tannedHide: 5, resin: 3, hammer: 3, torch: 2, knife: 3, campfire: 4, axe: 5, bonfire: 7, pickaxe: 5, shovel: 4, bow: 6, jar: 3, trap: 3, cage: 6 };
 function work(type, dur, onDone, extra = {}) {
   if (player.dead) return;
   if ($("fast")?.checked) dur = 0;                // "Fast" option (testing): every job finishes on the next frame
@@ -29,8 +28,8 @@ const REPEATS = {
 function startRepeat(cell) {                       // after the click on `cell` gave an order: repeat it on the nearby ones
   const tool = inHand(), t = player.task;
   let kind = null, type = null;
-  if (tool === "axe" && t?.type === "chop" && t.i === cell) kind = "axe";
-  else if (tool === "shovel" && t?.type === "dig" && t.i === cell) { kind = "shovel"; type = objs(cell).find(diggable)?.type; }
+  if (enables(tool, "chop") && t?.type === "chop" && t.i === cell) kind = "axe";
+  else if (enables(tool, "dig") && t?.type === "dig" && t.i === cell) { kind = "shovel"; type = objs(cell).find(diggable)?.type; }
   else if (t?.type === "strip" && t.i === cell) { kind = "strip"; type = stripTarget(cell)?.type; }
   else if (player.gather === cell) { kind = "gather"; type = objs(cell).find(HARVESTABLE)?.type; }
   if (!kind) return;
@@ -51,14 +50,14 @@ function craft(id) {                           // checks now; materials are spen
   if (!canMake(r)) { notify(cannotMake(r)); return; }
   if (!r.container && amountOf(id) === 0 && !inventory.includes(null) && hand.item) { notify(SAY.full); return; }
   player.route = []; player.task = null;
-  work("build", BUILD_DURATION[id], () => craftNow(id), { recipe: id });
+  work("build", r.time, () => craftNow(id), { recipe: id });
 }
 function harvestAt(i) {
-  const faster = o => inHand() === "knife" ? DEF[o.type].harvest.knife?.faster ?? 1 : 1;   // the knife cuts tall grass quicker
+  const faster = o => enables(inHand(), "harvestBoost") ? DEF[o.type].harvest.knife?.faster ?? 1 : 1;   // the knife cuts tall grass quicker
   const dur = objs(i).filter(HARVESTABLE).reduce((t, o) => t + (GATHER_DURATION[o.type] || 1) * faster(o), 0);
   if (dur > 0) work("gather", dur, () => harvestAtNow(i));
 }
-function chop(i) { const o = treeAt(i); if (o && !hasRoom("branches")) { notify("I have no room for the wood"); return; } if (o) work("chop", isAdult(o) ? 5 : 3, () => { if (!o.removed && o.fellAt === undefined) chopNow(i); }, { tree: o }); }
+function chop(i) { const o = treeAt(i); if (o && !hasRoom(DEF[o.type].accepts.chop.material)) { notify("I have no room for the wood"); return; } if (o) work("chop", DEF[o.type].accepts.chop.time[+isAdult(o)], () => { if (!o.removed && o.fellAt === undefined) chopNow(i); }, { tree: o }); }
 function cutMeat(a) { if (!hasRoom("meat")) { notify(SAY.full); return; } work("meat", MEAT[a.type] >= 3 ? 5 : 3, () => { if (!a.toRemove) cutMeatNow(a); }); }
 function killWithKnife(a) { work("meat", 1.5, () => { if (a.toRemove) return; if (!stunned(a)) notify("It woke up and got away!"); else killWithKnifeNow(a); }); }
 function takeAlive(a) { work("gather", 1.5, () => { if (a.toRemove) return; if (!stunned(a)) notify("It woke up and got away!"); else takeAliveNow(a); }); }

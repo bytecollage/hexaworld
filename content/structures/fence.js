@@ -1,7 +1,20 @@
 // Fence post: one per cell; posts in neighboring cells are joined by rails. No animal crosses it.
 defineStructure({
+  accepts: { dismantle: { time: 1 } },
+  recover: {branches: 1,rope: 1},
+ 
   id: "fence",
   name: "Fence post",
+  build: {
+    placement: "fence",
+    requires: ["rope"],
+    tools: ["axe", "knife"],
+    text: "Click a cell to plant a post (1 wood + 1 rope; you need an axe or a knife with you). Each new post joins the nearest one with rails, filling the cells in between. No animal crosses it: yours do not get out and land predators do not get in. Keep marking cells until you press Esc or the icon again. With the hammer in your hand, click a post to take it out.",
+    label: "Fence (by posts)",
+    cost: { wood: 1, rope: 1 },
+    time: 1,
+    order: 2,
+  },
   draw(it) { drawPost(it, false); },
 });
 // a vertical post with rails toward the posts in the neighboring cells (each rail is drawn by one of its two posts)

@@ -36,6 +36,9 @@ Earlier: 2026-11-24 (finer grid with one element per cell, placing builds by mar
 
 ## 3. World
 
+- **Biome:** choose Temperate or Desert in Options before creating a new world. Switching biomes starts with a fresh inventory and workshop.
+- **Desert:** dunes replace inland grassland and oases supply fresh water. Camels and jerboas eat agave, and fennecs hunt jerboas and lizards at night. Cactus sap can be used to make resin. Gathered agave fiber substitutes for grass in workshop recipes that require fiber.
+
 - **Shape:** a big hexagon of hexagonal cells that repeats on its 6 sides (no edges or poles). Radius **100** cells for now (about 30,000 cells): small while the game is being developed, so tests run fast; the final size will be chosen later.
 - **There is always a lake:** if the land comes out without one, a lake is dug at the spot farthest from the sea (land animals need it to drink; without it none would be placed).
 - **Cells are small:** about the size of a tall grass tuft or a bush. Distances in this document are in **reference cells** (2.5 cells each), the size the cells used to have; species speeds, sight, fire light and the like are measured in them.

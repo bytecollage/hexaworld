@@ -1,6 +1,8 @@
 // Parrots: Flies between fruit trees by day and drops seeds far away.
 defineFauna({
   id: "parrot",
+  disperses: { fruit: "fruit", chance: 0.05, distance: [5, 15], attempts: 8 },
+  doc: { summary: "Feeds in fruit trees and disperses their seeds." },
   name: { one: "Parrot", many: "Parrots" },
   flies: true, zone: () => true, step: 6, speed: 3, wait: [1, 2],
   life: { min: 200, max: 300 },
@@ -33,7 +35,7 @@ function updateParrot(a, dt) {
   const pos = o => { const [x, y] = toPixel(...world.cells[o.i]); const [dx, dy] = wrapDelta(x + o.ox - a.x, y + o.oy - a.y); return [a.x + dx, a.y + dy]; };
   if (currentPhase().name !== "Day") { const [x, y] = pos(a.house); flyTo(a, x, y, e.speed * SQ3, dt, 0.75); if (!a.moving) a.alt = 0.75; return; }
   if (!a.destination || a.destination.removed || (a.perchedUntil && nowDay > a.perchedUntil)) {
-    if (a.perchedUntil && rnd() < 0.05) disperseSeed(a);
+    if (a.perchedUntil && rnd() < e.disperses.chance) disperseSeed(a, e.disperses);
     const fence = world.trees.filter(o => FRUIT_OF[o.type] && isAdult(o) && o.fellAt === undefined && wrapDistance(o.i, a.house.i) <= cellsFor(12));
     a.destination = fence.length ? fence[Math.floor(rnd() * fence.length)] : a.house;
     a.perchedUntil = 0;
@@ -41,11 +43,11 @@ function updateParrot(a, dt) {
   const [x, y] = pos(a.destination);
   if (flyTo(a, x, y, e.speed * SQ3, dt, a.perchedUntil ? 0.75 : 1.3) === "arrived" && !a.perchedUntil) a.perchedUntil = nowDay + 0.04 + rnd() * 0.1;
 }
-function disperseSeed(a) {                          // a fruit that falls 5-15 cells away: it will rot and maybe sprout
-  for (let k = 0; k < 8; k++) {
-    const ang = rnd() * TAU, r = (5 + rnd() * 10) * SQ3, i = idxAt(a.x + Math.cos(ang) * r, a.y + Math.sin(ang) * r);
-    if (i === undefined || terrain(i) !== "grass" || world.outcropAt[i] >= 0 || objs(i).length >= MAX_PER_CELL) continue;
-    const f = addObject(i, "fruit", { mother: a.destination?.sem, falls: gameDay() });
+function disperseSeed(a, rule) {                          // a fruit that falls 5-15 cells away: it will rot and maybe sprout
+  for (let k = 0; k < rule.attempts; k++) {
+    const ang = rnd() * TAU, r = (rule.distance[0] + rnd() * (rule.distance[1] - rule.distance[0])) * SQ3, i = idxAt(a.x + Math.cos(ang) * r, a.y + Math.sin(ang) * r);
+    if (i === undefined || !terrainHas(terrain(i), "fertile") || world.outcropAt[i] >= 0 || objs(i).length >= MAX_PER_CELL) continue;
+    const f = addObject(i, rule.fruit, { mother: a.destination?.sem, falls: gameDay() });
     if (f) { world.groundFruits.push(f); world.seeds = (world.seeds || 0) + 1; }
     return;
   }

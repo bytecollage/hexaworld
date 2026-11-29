@@ -1,5 +1,6 @@
 // Fruit: falls from fruit trees; rots after 5 days and may sprout.
 defineItem({
+  baitPriority: 1,
   id: "fruit",
   name: "Fruit",
   icon: "🍎",

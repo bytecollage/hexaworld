@@ -26,8 +26,8 @@ function placeAnimals() {
 
 // every spawn step: the species' own (`spawn` in their definition) plus the shared ones (defineSpawner), by phase
 function spawnSteps() {
-  const steps = [...Registry.spawners];
-  for (const d of Registry.fauna) for (const s of [].concat(d.spawn || [])) steps.push({ id: d.id, ...s });
+  const steps = Registry.spawners.filter(activeInBiome);
+  for (const d of Registry.fauna.filter(activeInBiome)) for (const s of [].concat(d.spawn || [])) steps.push({ id: d.id, ...s });
   return steps.sort((a, b) => a.phase - b.phase);
 }
 

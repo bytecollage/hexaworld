@@ -3,8 +3,9 @@ function fertilize(i, a) {                              // where there was a car
   if (i === undefined || blocked(i)) return;       //   deer → 2 grass tufts and 1 of flowers; small one → 1 of grass or 1 of flowers
   const end = gameDay() + GROW_DURATION;        // they take a day to grow, like regrowths
   const big = !!SPECIES[a.type].bigCarcass;
-  let plants = big ? ["tallGrass", "tallGrass", "flowers"] : [rnd() < 0.5 ? "tallGrass" : "flowers"];
-  if (a.scavenged) plants = big ? ["tallGrass"] : rnd() < 0.5 ? [] : plants;   // vultures take a good part
+  const { large, small } = SPECIES[a.type].carcassPlants ?? biome().carcassPlants;
+  let plants = big ? large : [small[rnd() < 0.5 ? 0 : 1]];
+  if (a.scavenged) plants = big ? large.slice(0, 1) : rnd() < 0.5 ? [] : plants;   // vultures take a good part
   for (const type of plants) {
     const o = addAround(i, type, { food: 0, regrowAt: end }, 1);   // each plant in its own cell, around the carcass
     if (o) world.regrowths.push({ o, at: end });
@@ -49,11 +50,12 @@ function updateWithNeeds(a, dt) {           // returns true if it already took c
   if (SPECIES[a.type].followsMother) { const r = followMother(a, dt); if (r) return true; }   // young ones go with an adult
   // thirst/hunger thresholds: by day 1; at dusk, before sheltering, it always drinks and eats if somewhat hungry;
   // once sheltered (or on its way) it only comes out if it really needs to (1.8). So it spends the night among the pines and drinks ≥2 times a day.
+  const seeksShelter = needs.shelter !== false;
   const sheltering = a.inShelter || a.goal?.type === "shelter";
   const youngOne = SPECIES[a.type].followsMother && a.mother && sizeOf(a) < 1;   // young ones eat and drink mostly with the adult
   const [uThirst, uHunger] = youngOne && !shelterTime() ? [1.4, 1.4]
                          : needs.hidden ? (shelterTime() ? [1.5, 1.5] : [1, 1])   // small ones: at night they wait for daytime
-                         : !shelterTime() ? [1, 1] : sheltering ? [1.8, 1.8] : [0.15, 0.5];
+                         : (!seeksShelter || !shelterTime()) ? [1, 1] : sheltering ? [1.8, 1.8] : [0.15, 0.5];
   const thirst = a.thirst >= uThirst, hunger = a.hunger >= uHunger, needsItem = thirst || hunger;
   if (a.goal?.type === "shelter" && needsItem && !a.goal.runs) a.goal = null;   // thirst or hunger rule (unless fleeing)
   const hiding = afraid(a) && a.inShelter && a.thirst < PRESSING && a.hunger < PRESSING;   // scared: it stays hidden a while
@@ -79,7 +81,7 @@ function updateWithNeeds(a, dt) {           // returns true if it already took c
       if (SPECIES[a.type].restsByDay && a.retry <= 0 && rnd() < dt / DAY_DURATION / 0.3) planTrip(a, "rest");
     }
     else if (a.inShelter) { a.moving = false; return true; }           // at night, still among the pines
-    else if (a.retry <= 0) planTrip(a, "shelter");
+    else if (seeksShelter && a.retry <= 0) planTrip(a, "shelter");
   }
   if (!a.goal) return false;
   const m = a.goal, e = SPECIES[a.type], last = m.route.length - 1;
@@ -91,7 +93,7 @@ function updateWithNeeds(a, dt) {           // returns true if it already took c
     if (m.k === last) {
       a.x = tx; a.y = ty; a.moving = false; a.goal = null;
       if (m.type === "drink") {
-        const i = m.route[last], l = world.neighbors[i].find(j => world.lake[j]);
+        const i = m.route[last], l = world.neighbors[i].find(j => world.freshWater[j]);
         const [lx, ly] = toPixel(...world.cells[l]), [ix, iy] = toPixel(...world.cells[i]);
         a.dir = Math.atan2(...wrapDelta(lx - ix, ly - iy).reverse());
       }

@@ -13,7 +13,7 @@ defineFauna({
   spawn: {                                          // adults nesting in adult pines: 1 per 25 small preys (min. 2)
     phase: 170, normalOnly: true,
     run(ctx) {
-      const pines = world.trees.filter(o => DEF[o.type].tree.nests && isAdult(o));
+      const pines = world.trees.filter(o => DEF[o.type].hosts?.includes("eagle") && isAdult(o));
       for (let k = 0; k < Math.max(2, Math.round(ctx.countTag("smallPrey") / 25)) && pines.length; k++) ctx.adult(ctx.add("eagle", ctx.pick(pines).i, 0.2));
     },
   },

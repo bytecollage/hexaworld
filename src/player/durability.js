@@ -2,7 +2,7 @@
 //  WEAR: everything built has a useful life. Tools and capture items wear with each use (the unit in use: a bar on
 //  its inventory slot); structures in the world wear with time and use; the house lasts 5 years and then falls down.
 // =====================================================================================
-const WEAR_PER_USE = { axe: 0.04, knife: 0.03, hammer: 0.05, pickaxe: 0.05, shovel: 0.06, bow: 0.025, jar: 0.03, trap: 0.2 };   // the trap: 5 catches
+const WEAR_PER_USE = Object.create(null);
 const LIFE_DAYS = { fence: 60, gate: 60, cage: 2 * YEAR_DAYS, chest: 2 * YEAR_DAYS, bonfire: 80 };   // days a structure lasts standing in the world (cage and chest: 2 years)
 const HOUSE_LIFE = 5 * YEAR_DAYS, HOUSE_DECAY_FROM = 4 * YEAR_DAYS;          // the house: 5 years; signs of decay from the 4th
 const BASKET_LIFE = YEAR_DAYS / 2;                                           // the basket: half a year, then it breaks
@@ -12,8 +12,9 @@ const wearBar = r => r && showsWear(r.type) ? `<span class="life" style="width:$
 
 function stackOf(type) { return inHand() === type ? hand.item : inventory.find(r => r && r.type === type) || null; }
 function wearTool(type, uses = 1) {                   // the unit in use wears; when it breaks, one is lost
-  const r = stackOf(type); if (!r) return;
-  r.wear = (r.wear || 0) + WEAR_PER_USE[type] * uses;
+  const r = stackOf(type), wear = WEAR_PER_USE[type];
+  if (!r || !wear) return;
+  r.wear = (r.wear || 0) + wear * uses;
   if (r.wear >= 1) {
     r.amount--; r.wear = 0;
     notify(`My ${(RESOURCE_NAME[type] || type).toLowerCase()} broke!`);

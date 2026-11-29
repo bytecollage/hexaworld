@@ -9,6 +9,6 @@ const FP = {
   stats: () => ({ deaths: world.deaths, born: world.bornCount, arrived: world.arrived, hunts: world.hunts, misses: world.misses,
                   births: world.births, migrations: world.migrations, seeds: world.seeds, eggsEaten: world.eggsEaten,
                   immigrants: world.immigrants }),
-  newWorld(seed, test) { world.testMap = test; world.N = test ? TEST_RADIUS : FP_RADIUS; world.seed = seed; generate(); },
+  newWorld(seed, test, biome = null) { world.biome = biome; world.testMap = test; world.N = test ? TEST_RADIUS : FP_RADIUS; world.seed = seed; generate(); },
   simulate: days => simulate(days),
 };

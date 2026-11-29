@@ -1,7 +1,19 @@
 // Cage: 5 slots for live animals, their food and jars of water (they eat and drink from them by themselves).
 defineStructure({
+  recover: { branches: 8, rope: 2 },
+  accepts: { openCage: true, place: true, dismantle: { time: 3 } },
+ 
   id: "cage",
   name: "Cage",
+  recipe: {
+    placement: "carry",
+    group: "capture",
+    requires: ["trap", "axe"],
+    text: "With it in your hand, click the ground to place it. It holds 4 animals: click it to put in the ones from your inventory, give them food and water, take them out or pick it up.",
+    cost: { wood: 8, rope: 2 },
+    time: 6,
+    order: 17,
+  },
   hoverable: true,                                  // lit up under the mouse, like the chest and the house
   draw(it) {                      // wooden cage with a small roof (turned its own way in the world); inside, its animals and the trough
     const n = o0 => o0.storage?.length || 5, [scl] = sizes(it), o = it.o, d = hash(o.sem, 77) * Math.PI, HU = 0.31 + 0.055 * (n(o) - 5), HW = 0.22, H = 0.5;   // longer with each slot added (5 … 10)

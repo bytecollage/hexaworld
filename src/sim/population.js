@@ -2,7 +2,7 @@
 function giveBirth(m, n) {
   const e = SPECIES[m.type], nowDay = gameDay();
   if (e.breed.nest) {                                    // turtles: lay a nest of eggs on the beach (hatches after 5 days)
-    const route = findRoute(idxAt(m.x, m.y), i => terrain(i) === "sand" && world.toWater[i] === 1 && objs(i).length < MAX_PER_CELL &&
+    const route = findRoute(idxAt(m.x, m.y), i => terrainHas(terrain(i), "beach") && world.toWater[i] === 1 && objs(i).length < MAX_PER_CELL &&
                             !world.neighbors[i].some(j => world.lake[j]), i => !world.lake[i] && world.outcropAt[i] < 0, 12);
     if (!route) return;
     const nest = addObject(route[route.length - 1], "nest", { isNest: true, eggs: n, hatchesAt: nowDay + NEST_DAYS, species: m.type });
@@ -11,7 +11,7 @@ function giveBirth(m, n) {
   }
   let x = m.x, y = m.y;
   if (e.breed.spawning) {                                  // fish: spawn in shallow water
-    const route = findRoute(idxAt(m.x, m.y), i => terrain(i) === "water" && !world.lake[i], e.zone, 15);
+    const route = findRoute(idxAt(m.x, m.y), i => terrainHas(terrain(i), "shallow") && !world.lake[i], e.zone, 15);
     if (route) [x, y] = toPixel(...world.cells[route[route.length - 1]]);
   }
   for (let k = 0; k < n; k++) {
@@ -31,7 +31,7 @@ function lifeCycle() {
     world.breedingSeason = seasonKey;
     const start = year * YEAR_DAYS + seasonIdx * SEASON_DAYS;
     for (const [type, e] of Object.entries(SPECIES)) {
-      if (!e.breed || !e.breed.seasons.includes(seasonIdx)) continue;
+      if (!activeInBiome(e) || !e.breed || !e.breed.seasons.includes(seasonIdx)) continue;
       const living = world.animals.filter(a => a.type === type && !a.dead && !a.toRemove);
       if (e.breed.cap && living.length >= e.breed.cap * Math.max(2, world.initialPopulation[type] || 0)) continue;   // the environment cannot support more
       const adults = living.filter(a => isAdultAnimal(a) && !a.dyingSince);
@@ -43,7 +43,7 @@ function lifeCycle() {
         world.pendingBirths.push({ mother: m, at: start + rnd() * (SEASON_DAYS - 0.5), n: lo + Math.floor(rnd() * (hi - lo + 1)) });
       }
     }
-    for (const d of Registry.fauna) d.onSeasonStart?.(seasonIdx, nowDay);   // species-specific season events (beehives split or die…)
+    for (const d of Registry.fauna.filter(activeInBiome)) d.onSeasonStart?.(seasonIdx, nowDay);   // species-specific season events (beehives split or die…)
     updatePollination();
   }
   if (seasonIdx === 0 && world.immigration !== year) {        // spring: if a species has almost disappeared, immigrants arrive

@@ -1,13 +1,14 @@
 // Pine cone: left by dead or chopped pines; rots after 5 days and may sprout. Drawn lying on the ground.
 defineItem({
   id: "pineCone",
+  materials: ["resinSource"],
   name: "Pine cones",
   groundName: "Pine cones",
   fuel: 0.06,                                       // days of fire it adds when thrown on a fire (resinous)
   layer: "low",
   movedByHouse: true,
   harvest: { gives: "pineCone", time: 0.5, amount: () => 1, remove: true },
-  useWith: { torch: { take: 2, gives: "resin", amount: 1, time: 2 } },   // Ctrl+click with the torch in the hand: melted into resin
+  accepts: { combine: { torch: { take: 2, gives: "resin", amount: 1, time: 2 } } },   // Ctrl+click with the torch in the hand: melted into resin
   sprouts: { plant: "pine", ground: "grass", chance: 1 },
   draw(it) {                       // a pine cone lying on the ground: a tapering body covered in a diagonal lattice of woody scales
     const p = it.p, scl = cam.zoom * p[2], tall = scl * Math.max(Math.sin(cam.tilt * Math.PI / 180), 0.45);
@@ -38,6 +39,4 @@ defineItem({
     body(); ctx.strokeStyle = "#4a2a14"; ctx.lineWidth = Math.max(0.6, scl * 0.006); ctx.stroke();
     ctx.restore();
   },
-
-
 });

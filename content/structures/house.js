@@ -1,7 +1,20 @@
 // House: a rectangle of cells; safe shelter with a 20-slot storage; sleep until dawn.
 defineStructure({
+  accepts: { enter: true, dismantle: { time: 8 } },
+  recover: {branches: 30,stones: 15,rope: 6,tannedHide: 2},
+ 
   id: "house",
   name: "House",
+  build: {
+    placement: "shelter",
+    hidden: true,
+    requires: ["axe", "tannedHide"],
+    text: "Marked green under the mouse if it fits. Choose where: the character builds it (18 s). Click it to enter: inside you are safe, you have a 20-slot storage and, at dusk or at night, you can sleep until dawn.",
+    label: "House",
+    cost: { wood: 30, stone: 15, rope: 6, tannedHide: 2 },
+    time: 18,
+    order: 1,
+  },
   hoverable: true,
   shelter: { life: 5 * YEAR_DAYS, decayFrom: 4 * YEAR_DAYS, storage: 20, shape: "rect" },   // (out of the build menu until the saw: see BUILDS)
   draw(it) {                       // log house over its 4 cells, taller than the character: walls, thatched gable roof, door, windows, chimney

@@ -1,10 +1,8 @@
 // =====================================================================================
 //  CHARACTER: walks through the world finding the best path (A*) and smooths it into straight lines
 // =====================================================================================
-const COST = { grass: 1, sand: 1.6, water: 2.6, medium: Infinity, deep: Infinity };
-const SPEED = { grass: 4.5, sand: 2.8, water: 1.7, medium: 0, deep: 0 };   // cells per second (in water, wading)
 const blockedForPlayer = i => i === undefined || world.outcropAt[i] >= 0 || !!world.houseAt?.has(i) || world.fenceAt?.get(i)?.type === "fence" ||
-                              terrain(i) === "medium" || terrain(i) === "deep";   // gates let the character through
+                              !TERRAIN[terrain(i)]?.walk;   // gates let the character through
 const player = { x: 0, y: 0, i: -1, route: [], destination: -1, step: 0, destPoint: null, gather: null, task: null, job: null, repeat: null };
 let testTallGrass = null;                              // cell of the only tuft of the test map
 
@@ -14,7 +12,7 @@ function placeCharacter() {      // grassland cell closest to the center of the 
   while (tail.length) {
     const i = tail.shift();
     const farFromTallGrass = !world.testMap || !testTallGrass || wrapDistance(i, testTallGrass) > cellsFor(6);   // test: do not scare the deer
-    if (terrain(i) === "grass" && !objs(i).length && world.outcropAt[i] < 0 && farFromTallGrass) { player.i = i; break; }
+    if (terrainHas(terrain(i), "inland") && !objs(i).length && world.outcropAt[i] < 0 && farFromTallGrass) { player.i = i; break; }
     for (const j of world.neighbors[i]) if (!seen.has(j)) { seen.add(j); tail.push(j); }
   }
   [player.x, player.y] = toPixel(...world.cells[player.i]);
@@ -44,7 +42,7 @@ function aStar(start, end) {
     closed.add(a);
     for (const b of world.neighbors[a]) {
       if (blockedForPlayer(b) || closed.has(b)) continue;
-      const c = COST[terrain(b)];
+      const c = TERRAIN[terrain(b)].cost;
       const ng = g.get(a) + c;
       if (ng < (g.get(b) ?? Infinity)) { g.set(b, ng); previous.set(b, a); mound.push([ng + wrapDistance(b, end), b]); climb(); }
     }
@@ -67,7 +65,7 @@ function lineClear(a, b) {
 function lineCost(a, b) {
   const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy), steps = Math.max(1, Math.ceil(L / 0.2));
   let c = 0;
-  for (let k = 0; k < steps; k++) c += COST[terrainAt(a.x + dx * (k + 0.5) / steps, a.y + dy * (k + 0.5) / steps)];
+  for (let k = 0; k < steps; k++) c += TERRAIN[terrainAt(a.x + dx * (k + 0.5) / steps, a.y + dy * (k + 0.5) / steps)].cost;
   return c * L / steps;
 }
 function smoothPath(pts) {           // "pulling the string": long straight lines that do not step on water and are not slower
@@ -130,7 +128,7 @@ function updateCharacter(dt) {
       const m = Math.min(d, 0.5);
       if (blockedForPlayer(idxAt(player.x + dx / d * m, player.y + dy / d * m))) { player.route = []; walkTo(player.destination, player.destPoint); return; }
     }
-    const v = (SPEED[here] || SPEED.sand) * SQ3, av = v * remaining;
+    const v = (TERRAIN[here].walk || TERRAIN[biome().terrains.shore].walk) * SQ3, av = v * remaining;
     if (av >= d) { player.x = nextPt.x; player.y = nextPt.y; player.route.shift(); remaining -= d / v; }
     else { player.x += dx / d * av; player.y += dy / d * av; remaining = 0; }
     normalizeCharacter();

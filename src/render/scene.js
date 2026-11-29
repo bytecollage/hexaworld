@@ -171,12 +171,12 @@ function draw() {
 function placementPreview() {
   if (!mouseWorld || player.inside) return null;
   const a = idxAt(...mouseWorld); if (a === undefined) return null;
-  if (SHELTERS.includes(buildMode)) { const h = shelterFootprint(buildMode, a); return h ? { cells: h.cells, ok: true } : { cells: shelterCells(buildMode, a, houseTurn).cells, ok: false }; }
-  if (buildMode === "fence") return fencePlan(a);
-  if (buildMode === "gate" || buildMode === "chest" || PLACED_FIRES.includes(buildMode)) return { cells: [a], ok: canPlaceAt(a) };
+  if (placementOf(buildMode) === "shelter") { const h = shelterFootprint(buildMode, a); return h ? { cells: h.cells, ok: true } : { cells: shelterCells(buildMode, a, houseTurn).cells, ok: false }; }
+  if (placementOf(buildMode) === "fence") return fencePlan(a);
+  if (["gate", "chest", "fire"].includes(placementOf(buildMode))) return { cells: [a], ok: canPlaceAt(a) };
   const t = inHand();
   if (!buildMode && (t === "trap" || t === "cage")) return { cells: [a], ok: canPlaceAt(a) };
-  if (!buildMode && t?.startsWith("sapling_")) { const d = DEF[t.slice(8)]; return { cells: [a], ok: canPlaceAt(a) && terrain(a) === (d?.sapling?.ground || "grass") }; }
+  if (!buildMode && t?.startsWith("sapling_")) { const d = DEF[t.slice(8)]; return { cells: [a], ok: canPlaceAt(a) && terrain(a) === (d?.sapling?.ground || biome().terrains.inland) }; }
   if (!buildMode && seedOf(t) && canPlaceAt(a) && !isWater(terrain(a))) return { cells: [a], ok: terrain(a) === seedOf(t).ground };
   return null;
 }
@@ -241,14 +241,13 @@ function pickAt(sx, sy) {                     // { x, y, cell } on the ground fo
 // ---- smooth terrain borders: where cells of different terrain meet, the hexagon zigzag is rounded off (corner cutting).
 //      At each corner shared by 3 cells, the corner of the highest terrain is cut with a curve and the corner of the lowest
 //      is filled with one, so the border runs through the middle of each edge in soft arcs instead of along the hexagons.
-const TERRAIN_LEVEL = { deep: 0, medium: 1, water: 2, sand: 3, grass: 4 };
-const groundLevel = i => world.outcropAt[i] >= 0 ? 5 : TERRAIN_LEVEL[terrain(i)];   // outcrops: rocky ground above grass
+const groundLevel = i => world.outcropAt[i] >= 0 ? 5 : TERRAIN[terrain(i)].level;   // outcrops: rocky ground above grass
 function groundStyle(i, fog) {
   const [r, g, b] = world.colors[i];
   return `rgb(${r + (BACKGROUND[0] - r) * fog | 0},${g + (BACKGROUND[1] - g) * fog | 0},${b + (BACKGROUND[2] - b) * fog | 0})`;
 }
 function drawGround(cells) {
-  const byLevel = [[], [], [], [], [], []];
+  const byLevel = Array.from({ length: Math.max(5, ...Registry.terrains.map(d => d.level)) + 1 }, () => []);
   for (const c of cells) { c.l = groundLevel(c.i); byLevel[c.l].push(c); }
   for (const list of byLevel) for (const c of list) groundCell(c);
 }

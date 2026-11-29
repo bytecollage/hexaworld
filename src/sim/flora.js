@@ -39,7 +39,6 @@ function assignGrowth() {                    // when spring starts (except the f
     o.adultSince = start + hash(o.sem, 250 + year) * (SEASON_DAYS - GROW_DURATION);   // starts growing at its moment and finishes within the spring
 }
 // what each tree would give when cut down (it cannot be cut yet)
-const woodOf = o => isAdult(o) ? 10 : 5;
 function updateTrees() {                      // growth, bushes, rotten fruit and fruit drop in summer
   assignGrowth();
   const nowDay = gameDay(), year = gameYear(), summerStart = year * YEAR_DAYS + SEASON_DAYS;
@@ -57,7 +56,7 @@ function updateTrees() {                      // growth, bushes, rotten fruit an
       if (hash(o.sem, 620 + year) < (DEF[o.type]?.driesInWinter || 0)) removeObject(o);   // and some flowers
     const seeder = Registry.flora.find(d => d.springSeeds);
     if (seasonIdx === 0 && seeder) for (let i = 0; i < world.objects.length; i++)        // spring: tall grass sprouts in empty meadows
-      if (!objs(i).length && world.base[i] === "grass" && terrain(i) === "grass" && world.outcropAt[i] < 0 && hash(i, 630 + year) < seeder.springSeeds / CELL_AREA)
+      if (!objs(i).length && terrainHas(world.base[i], "fertile") && terrainHas(terrain(i), "fertile") && world.outcropAt[i] < 0 && hash(i, 630 + year) < seeder.springSeeds / CELL_AREA)
         world.sowings.push({ o: { type: seeder.id, i, sem: i }, at: year * YEAR_DAYS + hash(i, 631 + year) * (SEASON_DAYS - 0.5), here: true });
     if (seasonIdx === 0) for (const l of world.objects) if (l) for (const o of l)       // spring: some grass tufts spread
       if (DEF[o.type]?.spreads && hash(o.sem, 610 + year) < DEF[o.type].spreads)
@@ -74,7 +73,7 @@ function updateTrees() {                      // growth, bushes, rotten fruit an
     const o = sb.o;
     if (o.removed) return false;
     const tree = !!DEF[o.type]?.tree;                     // a sowing tree (pine) or a spreading plant (tall grass)
-    const j = sb.here ? o.i : [...world.neighbors[o.i]].sort(() => rnd() - 0.5).find(j => j !== undefined && terrain(j) === "grass" && world.outcropAt[j] < 0 &&
+    const j = sb.here ? o.i : [...world.neighbors[o.i]].sort(() => rnd() - 0.5).find(j => j !== undefined && terrainHas(terrain(j), "fertile") && world.outcropAt[j] < 0 &&
       objs(j).length < MAX_PER_CELL && (tree || !isGrove(j)));
     if (j === undefined) return false;
     if (tree) {
@@ -120,7 +119,9 @@ function updateTrees() {                      // growth, bushes, rotten fruit an
     if (nowDay - o.adultSince - GROW_DURATION < MATURE_DAYS) continue;               // young, or adult only recently
     if (nowDay < summerStart + hash(o.sem, 200 + year) * (SEASON_DAYS - 0.5)) continue; // each tree has its moment
     o.lastDrop = year;
-    const howManyF = pollinated(o.i) ? (hash(o.sem, 220 + year) < 0.5 ? 1 : 2) : (hash(o.sem, 220 + year) < 0.4 ? 1 : 0);   // without bees, less
+    const rule = DEF[o.type].pollinated;
+    const [chance, below, above] = (pollinated(o.i) ? rule?.full : rule?.reduced) ?? [1, 0, 0];
+    const howManyF = hash(o.sem, 220 + year) < chance ? below : above;
     for (let k = 0; k < howManyF; k++) {
       const f = addAround(o.i, FRUIT_OF[o.type], { mother: o.sem });                   // at the foot of the tree, in a cell beside it
       if (f) { f.falls = nowDay; world.groundFruits.push(f); }

@@ -1,11 +1,11 @@
 // Deer: Grazes tall grass in herds; drinks at lakes, shelters in groves at night; fawns follow an adult.
 defineFauna({
+  ...GRAZER,
   id: "deer",
+  home: "grove",
   name: { one: "Deer", many: "Deer" },
-  tags: ["huntable", "bigPrey"],
   meat: 4,
   hide: 1, bones: 2,                              // also given when its meat is cut
-  zone: landZone, step: 3, speed: 2.2, walk: 0.7, wait: [5, 16],
   grows: { min: 0.55, days: 20 },
   life: { min: 140, max: 200 },                     // life expectancy: 7-10 years
   alert: 3,
@@ -36,8 +36,6 @@ defineFauna({
     },
   },
   bigCarcass: true,                                 // its carcass fertilizes 2 tall grass tufts and 1 flower tuft
-  followsMother: true,                              // fawns follow an adult (src/sim/herbivores.js: followMother)
-  restsByDay: true,                                 // lies down for a while next to a lake or in a grove
   migrates: true,                                   // leaves crowded areas for places with food and none of its kind
   draw(it) {                     // built along its heading (turns with the camera); grows with age; lies down at night
     const a = it.a, f = sizeOf(a), [scl0] = sizes(it), scl = scl0 * f, d = a.dir;

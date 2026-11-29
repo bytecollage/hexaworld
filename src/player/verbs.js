@@ -1,0 +1,174 @@
+// Click priority is part of the control scheme. Each verb may decline the target.
+const enables = (type, verb) => !!DEF[type]?.tool?.verbs?.includes(verb);
+const acceptsVerb = (type, verb) => !!DEF[type]?.accepts?.[verb];
+const carriesVerb = verb => enables(inHand(), verb) || inventory.some(r => r && enables(r.type, verb));
+const CLICK_VERBS = {
+  strike({ px, py, t }) {
+    const foe = enables(t, "strike") && attackerAt(px, py);          // a predator attacking the character: strike it with the knife or the axe
+    if (foe) { strike(foe, t); return true; }
+  },
+  dismantle({ cell, t }) {
+    if (enables(t, "dismantle")) {                                                 // dismantle what was built
+      const shelter = world.houseAt.get(cell);
+      const o = acceptsVerb(shelter?.type, "dismantle") ? shelter : objs(cell).find(o => acceptsVerb(o.type, "dismantle"));
+      if (o) { goAndDo(DEF[o.type]?.shelter ? (adjacent(o) ? player.i : doorOf(o)) : approachOf([cell]), { type: "dismantle", o }); return true; }
+    }
+  },
+  buildShelter({ cell }) {
+    if (placementOf(buildMode) === "shelter") {                                    // house or hut: over several cells
+      const h = shelterFootprint(buildMode, cell);
+      if (!h) { notify(`My ${BUILDS[buildMode].name.toLowerCase()} will not fit there: it needs free ground`); return true; }
+      const fromCell = approachOf(h.cells);
+      if (fromCell === undefined) { notify(SAY.noWay); return true; }
+      goAndDo(fromCell, { type: "buildHouseTask", i: cell, h, what: buildMode }); return true;
+    }
+  },
+  buildPosts({ cell }) {
+    if (["fence", "gate"].includes(placementOf(buildMode))) {                  // posts: each click plants one (and joins the nearest)
+      const plan = placementOf(buildMode) === "gate" ? { cells: [cell], ok: canPlaceAt(cell) } : fencePlan(cell);
+      if (!plan.ok) { notify("A post will not fit there"); return true; }
+      const fromCell = approachOf(plan.cells);
+      if (fromCell === undefined) { notify(SAY.noWay); return true; }
+      goAndDo(fromCell, { type: "posts", cells: plan.cells, what: buildMode }); return true;
+    }
+  },
+  buildChest({ cell }) {
+    if (placementOf(buildMode) === "chest") {                                              // chest: in the chosen cell
+      if (!canPlaceAt(cell)) { notify("It will not fit there: I need a free spot"); return true; }
+      const fromCell = approachOf([cell]);
+      if (fromCell === undefined) { notify(SAY.noWay); return true; }
+      goAndDo(fromCell, { type: "placeChest", i: cell, what: buildMode }); return true;
+    }
+  },
+  buildFire({ cell }) {
+    if (placementOf(buildMode) === "fire") {                               // campfire or bonfire: in the chosen cell
+      if (!canPlaceAt(cell)) { notify("It will not fit there: I need a free spot"); return true; }
+      const fromCell = approachOf([cell]);
+      if (fromCell === undefined) { notify(SAY.noWay); return true; }
+      goAndDo(fromCell, { type: "placeFire", i: cell, what: buildMode }); return true;
+    }
+  },
+  burn({ cell, t }) {
+    if (enables(t, "burn")) {                                                  // the torch on anything of plant origin: set it on fire
+      const o = flammableAt(cell);
+      if (o) { const fromCell = approachOf([cell]); if (fromCell === undefined) { notify(SAY.noWay); return true; } goAndDo(fromCell, { type: "ignite", i: cell }); return true; }
+    }
+  },
+  enter({ cell }) {
+    const house = world.houseAt.get(cell);                                   // house: enter (from any of its 4 cells)
+    if (house && acceptsVerb(house.type, "enter")) { goAndDo(adjacent(house) ? player.i : doorOf(house), { type: "enter", o: house }); return true; }
+  },
+  release({ px, py, cell, t }) {
+    if (LIVE.has(t) && !blockedForPlayer(cell) && !animalAt(px, py, () => true, 0.6)) {   // release a live animal
+      goAndDo(cell, { type: "release", i: cell, what: t }); return true;
+    }
+  },
+  openChest({ cell, t }) {
+    const chest = objs(cell).find(o => acceptsVerb(o.type, "openChest"));               // chest: open it (its slots above the inventory)
+    if (chest && !enables(t, "dismantle")) {
+      if (player.i === cell || world.neighbors[player.i]?.includes(cell)) { player.route = []; openChest(chest); return true; }   // already next to it
+      goAndDo(approachOf([cell]) ?? cell, { type: "openChest", o: chest }); return true;
+    }
+  },
+  openCage({ cell }) {
+    const cage = objs(cell).find(o => acceptsVerb(o.type, "openCage"));                 // cage: open its panel
+    if (cage) { goAndDo(cell, { type: "openCage", o: cage }); return true; }
+  },
+  bait({ cell, t }) {
+    const trap = objs(cell).find(o => acceptsVerb(o.type, "bait"));               // trap: bait it or pick it up
+    if (trap) { goAndDo(cell, { type: BAITS.includes(t) && !trap.baitItem && !trap.prey ? "bait" : "pickUpTrap", o: trap }); return true; }
+  },
+  place({ cell, t }) {
+    if (placesOnGround(t) && !blockedForPlayer(cell)) { placeFromHand(cell); return true; }   // put on the ground / plant, in that cell
+  },
+  sow({ cell, t }) {
+    if (seedOf(t) && canPlaceAt(cell) && !blockedForPlayer(cell) && terrain(cell) === seedOf(t).ground) {   // fruit, pine cone, coconut: sow it there
+      goAndDo(approachOf([cell]), { type: "sow", i: cell, what: t }); return true;
+    }
+  },
+  mine({ cell, t }) {
+    if (world.outcropAt[cell] >= 0) {                                             // outcrop: with a pickaxe you get stone
+      if (!enables(t, "mine")) { notify("I need a pickaxe to break this rock"); return true; }
+      goAndDo(walkableNeighbor(cell), { type: "mine", tool: t, y: world.outcrops[world.outcropAt[cell]] }); return true;
+    }
+  },
+  dig({ cell, t }) {
+    if (enables(t, "dig")) {                                                      // shovel: dig up small plants
+      if (objs(cell).some(diggable)) { goAndDo(cell, { type: "dig", i: cell }); return true; }
+      if (objs(cell).some(o => TREES.has(o.type) && o.fellAt === undefined)) { notify("My shovel is only good for small plants"); return true; }
+    }
+  },
+  fill({ cell, t }) {
+    if (enables(t, "fill") && isWater(terrain(cell))) {                          // jar: fresh water from lakes
+      if (!world.freshWater[cell]) { notify("Sea water is salty: I need a lake"); return true; }
+      goAndDo(blockedForPlayer(cell) ? walkableNeighbor(cell) : cell, { type: "fill" }); return true;
+    }
+  },
+  shoot({ px, py, t }) {
+    if (enables(t, "shoot")) {                                                      // bow: shoot a land animal
+      const a = animalAt(px, py, a => HUNTABLE.has(a.type) && !a.dead && !(SPECIES[a.type].needs?.house && a.inShelter), 1.2);
+      if (a) {
+        if (Math.hypot(...wrapDelta(a.x - player.x, a.y - player.y)) <= DEF[t].tool.reach * SQ3) shoot(a, t); else notify("Too far for my bow");
+        return true;
+      }
+    }
+  },
+  stun({ px, py, t }) {
+    if (enables(t, "stun")) {                      // throw a stone at a small mammal
+      const a = animalAt(px, py, a => STUNNABLE.has(a.type) && !a.dead && !stunned(a) && !(SPECIES[a.type].needs?.house && a.inShelter), 1.1);
+      if (a) {
+        if (Math.hypot(...wrapDelta(a.x - player.x, a.y - player.y)) <= DEF[t].tool.reach * SQ3) { throwStone(a, t); return true; }
+        notify("Too far to throw a stone"); return true;
+      }
+    }
+  },
+  takeAlive({ px, py, t }) {
+    const at = animalAt(px, py, a => stunned(a) && !a.dead, 1.2);   // a stunned one: knife → meat; otherwise, pick it up
+    if (at) { walkTo(idxAt(at.x, at.y)); player.task = { type: enables(t, "finishOff") ? "finishOff" : "takeAlive", a: at }; return true; }
+  },
+  grab({ px, py, t }) {
+    if (!enables(t, "throw")) {                        // frogs and turtles: grabbed by hand
+      const r = animalAt(px, py, a => SPECIES[a.type].grab && !a.dead, 1.1);
+      if (r) {
+        if (blockedForPlayer(idxAt(r.x, r.y)) && !world.neighbors[idxAt(r.x, r.y)].some(j => j !== undefined && !blockedForPlayer(j))) { notify(SAY.noWay); return true; }
+        walkTo(blockedForPlayer(idxAt(r.x, r.y)) ? world.neighbors[idxAt(r.x, r.y)].find(j => j !== undefined && !blockedForPlayer(j)) : idxAt(r.x, r.y));
+        player.task = { type: "grab", a: r }; return true;
+      }
+    }
+  },
+  throw({ px, py, t }) {
+    if (enables(t, "throw")) {                        // throw the axe at a nearby animal
+      const a = animalAt(px, py, a => HUNTABLE.has(a.type) && !a.dead && !(SPECIES[a.type].needs?.house && a.inShelter), 1.1);
+      if (a && SPECIES[a.type].asTarget?.axeOnLand && isWater(terrain(idxAt(a.x, a.y)))) { notify("It is in the water: my axe would sink. Better the bow"); return true; }
+      if (a) {
+        if (Math.hypot(...wrapDelta(a.x - player.x, a.y - player.y)) <= DEF[t].tool.reach * SQ3) { throwAxe(a, t); return true; }
+        notify("Too far to throw my axe"); return true;
+      }
+    }
+  },
+  cut({ px, py }) {
+    const dead = animalAt(px, py, a => a.dead && !a.toRemove, 1.2);   // a dead animal: cut its meat with the knife (in the hand or carried)
+    if (dead) {
+      if (carriesVerb("cut")) { walkTo(idxAt(dead.x, dead.y)); player.task = { type: "meat", a: dead }; return true; }
+      notify("I need a knife to cut its meat");        // it still walks there (the axe may be lying next to it)
+    }
+  },
+  strip({ cell, t }) {
+    if (enables(t, "strip")) {                     // a young tree or a bush: cut some branches without felling it
+      const o = stripTarget(cell);
+      if (o) {
+        if (!stripRested(o)) { notify(`I already cut branches from this ${(DEF[o.type].name || o.type).toLowerCase()}: it has to grow back`); return true; }
+        const fromCell = approachOf([cell]); if (fromCell === undefined) { notify(SAY.noWay); return true; }
+        goAndDo(fromCell, { type: "strip", i: cell }); return true;
+      }
+    }
+  },
+  chop({ cell, t }) {
+    if (enables(t, "chop") && treeAt(cell)) { walkTo(cell); player.task = { type: "chop", i: cell }; return true; }
+  },
+  feed({ cell }) {
+    const h = objs(cell).find(o => acceptsVerb(o.type, "feed"));         // campfire or bonfire: feed it
+    if (h) { walkTo(cell); player.task = { type: "stoke", o: h }; return true; }
+  },
+};
+const CLICK_PRIORITY = Object.values(CLICK_VERBS);

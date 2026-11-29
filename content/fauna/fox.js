@@ -1,11 +1,11 @@
 // Foxes: Night predator of small animals and nests; lives in a burrow at the forest edge.
 defineFauna({
+  ...CHASE_PREDATOR,
   id: "fox",
+  home: "burrow",
   name: { one: "Fox", many: "Foxes" },
-  tags: ["huntable"],
   meat: 2,
   hide: 1, bones: 1,                              // also given when its meat is cut
-  zone: i => !blocked(i), step: 2, speed: 1.4, walk: 0.8, wait: [4, 10],
   life: { min: 80, max: 120 },
   hunt: {
     preys: new Set(["coati", "raccoon", "opossum", "armadillo", "rabbit", "frog", "crab", "nest"]), cycle: 2.5, dies: 7,
@@ -25,7 +25,6 @@ defineFauna({
       }
     },
   },
-  leavesCarcass: true,
   draw(it) { small(it, { torso: "#d2691e", dark: "#5a2d0c", head: "#de7b2c", len: 0.17, tall: 0.12, legs: 0.1,
     tail: (x, y, s, scl, tall) => {                // bushy tail with a white tip
       for (let k = 0; k < 4; k++) circle(x - s * scl * 0.05 * k, y + tall * 0.025 * k, scl * (0.045 - k * 0.004), k === 3 ? "#f3efe6" : "#c45f1a");

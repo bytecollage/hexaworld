@@ -5,7 +5,8 @@
 CHROME="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"   # another Chrome (e.g. google-chrome on Linux, in GitHub Actions); CHROME_FLAGS: extra flags
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$HERE/../.." && pwd); TMP="$ROOT/.capture-$$.html"; DOM="$TMP.dom"
-sed 's|</body>|<script src="tools/elements/capture.js"></script></body>|' "$ROOT/index.html" > "$TMP"
+trap 'rm -rf "$TMP" "$TMP.profile" "$DOM"' EXIT
+sed -e 's|<head>|<head><script>requestAnimationFrame = () => 0;</script>|' -e 's|</body>|<script src="tools/elements/capture.js"></script></body>|' "$ROOT/index.html" > "$TMP"
 "$CHROME" $CHROME_FLAGS --headless=new --disable-gpu --user-data-dir="$TMP.profile" --no-first-run --allow-file-access-from-files \
   --window-size=1000,700 --virtual-time-budget=60000 --dump-dom "file://$TMP" 2>/dev/null > "$DOM"
 node -e '
@@ -15,4 +16,3 @@ const txt = m[1].replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, 
 const d = JSON.parse(txt); fs.writeFileSync(process.argv[2], JSON.stringify(d) + "\n");
 console.log("pictures.json:", Object.keys(d.draw).length, "drawings,", Object.keys(d.icon).length, "icons,", Object.keys(d.emoji).length, "emoji" + (d.miss ? "; empty: " + d.miss.join(", ") : ""));
 ' "$DOM" "$HERE/pictures.json"
-rm -rf "$TMP" "$TMP.profile" "$DOM"

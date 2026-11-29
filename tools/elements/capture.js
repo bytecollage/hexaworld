@@ -8,8 +8,8 @@ addEventListener("load", () => setTimeout(async () => {
   await booted;
   updateAnimals = () => {}; lifeCycle = () => {}; updateTrees = () => {}; updateCharacter = () => {};
   const ORIG = { ...DRAW }, out = { draw: {}, icon: {}, emoji: {} };
-  for (const seed of [1, 2, 3, 4, 5, 6]) {           // fixed worlds, so the pictures are always the same; later seeds fill what earlier ones lack
-    world.testMap = false; world.N = 100; world.seed = seed; generate();
+  for (const biome of Registry.biomes) for (const seed of [1, 2, 3, 4, 5, 6]) {           // fixed worlds, so the pictures are always the same; later seeds fill what earlier ones lack
+    world.biome = biome.id; world.testMap = false; world.N = 100; world.seed = seed; generate();
   clock.t = 0.2; player.i = -1;
   performance.now = () => 1000;                         // a fixed instant: the same gusts and sways on every run
 
@@ -43,7 +43,7 @@ addEventListener("load", () => setTimeout(async () => {
     if (out.draw[t]) continue;
     let found = null;
     for (let i = 0; i < world.cells.length && !found; i++) { const o = objs(i).find(o => o.type === t && !o.fellAt && (!o.adultSince || o.adultSince <= gameDay())); if (o) found = [i, o]; }
-    if (!found && t === "nest") { const tu = world.animals.find(a => a.type === "turtle"); for (const j of [idxAt(tu.x, tu.y), ...world.neighbors[idxAt(tu.x, tu.y)]]) { const o = addObject(j, "nest"); if (o) { found = [j, o]; break; } } }
+    if (!found && t === "nest") { const tu = world.animals.find(a => a.type === "turtle"); for (const j of tu ? [idxAt(tu.x, tu.y), ...world.neighbors[idxAt(tu.x, tu.y)]] : []) { const o = addObject(j, "nest"); if (o) { found = [j, o]; break; } } }
     if (!found) { const y = world.outcrops?.find(y => y.type === t); if (y) { const [x, yy] = toPixel(...world.cells[y.anchor]); shoot(t, x + y.ox, yy + y.oy, ZOOM[t] || 200, t, y); } continue; }
     if (!found) continue;
     const [i, o] = found, [x, y] = toPixel(...world.cells[i]);

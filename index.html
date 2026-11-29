@@ -56,6 +56,7 @@
         <button data-delta="25" aria-label="Radius +25">+25</button>
       </div>
       <span class="lbl" id="cellCount"></span>
+      <label for="biomeChoice">Biome</label> <select id="biomeChoice"></select>
       <button class="btn" id="newWorld">🎲 New world</button>
       <label class="chk" title="For testing: gathering, crafting, building, chopping and every other job finish instantly"><input type="checkbox" id="fast"> Fast</label>
       <button class="btn" id="fillInventory" title="For testing: 500 of each natural resource in the inventory, without changing the map">🧪 Fill inventory</button>
@@ -77,11 +78,6 @@
     <div class="group" id="tools">
       <span class="heading">Terrain</span>
       <button class="tool active" data-tool="move" title="Move (Shift+0)">✋ Move</button>
-      <button class="tool" data-tool="deep" title="Ocean (Shift+1)"><span class="swatch" style="background:var(--deep)"></span>Ocean</button>
-      <button class="tool" data-tool="medium" title="Medium depth (Shift+2)"><span class="swatch" style="background:var(--medium)"></span>Medium</button>
-      <button class="tool" data-tool="water" title="Shallow water: wadeable (Shift+3)"><span class="swatch" style="background:var(--water)"></span>Shallow</button>
-      <button class="tool" data-tool="sand" title="Sand (Shift+4)"><span class="swatch" style="background:var(--sand)"></span>Sand</button>
-      <button class="tool" data-tool="grass" title="Grass (Shift+5)"><span class="swatch" style="background:var(--grass)"></span>Grass</button>
     </div>
 
     <div class="group" id="speedControl" title="Speed up time for testing (at ×1 a day lasts 6 minutes)">
@@ -139,6 +135,7 @@
 <script src="src/player/crafting.js"></script>
 <script src="src/player/tools.js"></script>
 <script src="src/player/combine.js"></script>
+<script src="src/player/verbs.js"></script>
 <script src="src/player/actions.js"></script>
 <script src="src/player/work.js"></script>
 <script src="src/player/capture.js"></script>

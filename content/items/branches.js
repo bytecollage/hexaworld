@@ -1,6 +1,12 @@
 // Branches: lie on the ground, mostly in forests; gathered as wood.
 defineItem({
+  fuelPriority: 1,
+  grovePlacement: { terrain: "grass", byDistance: [0.12, 0.1, 0.05], elsewhere: 0.006 },
+  materials: ["wood"],
+ 
   id: "branches",
+  biomes: ["temperate", "desert"],
+  place: [{ order: 85, terrain: "dune", fallback: true, match: c => hash(c.i, 700) < 0.08 / CELL_AREA }],
   name: "Wood",                                     // in the inventory
   icon: "🪵",
   groundName: "Branches",

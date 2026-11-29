@@ -1,16 +1,20 @@
 // Fruit tree: scattered on grassland; drops fruit in summer (more with bees nearby).
 defineFlora({
+  place: [
+    { order: 40, terrain: "grass", match: c => c.r > 1 - 0.015 / CELL_AREA },
+  ],
   id: "fruitTree",
+  pollinated: { full: [0.5, 1, 2], reduced: [0.4, 1, 0] },
   name: "Fruit tree",
   chart: "Fruit trees",
   strip: { gives: "branches", amount: 2, adultAmount: 3, time: 2, rest: 1 },   // knife: branches cut without felling it (again after a day)
+  accepts: { burn: { gives: "charcoal", amount: [2, 5] }, chop: { time: [3, 5], material: "branches", wood: [5, 10], fruit: "fruit", amount: [5, 10] } },
+  hosts: ["beehive"],
   tree: {
     sway: 0.03,                          // how much it bends with the wind (the grass bends far more)
     life: [160, 280],                               // days (8-14 years)
     fruit: "fruit",                                 // dropped in summer
     fallFruit: "fruit", fallCount: { young: 1, adult: 2 },   // left when it dies (adults: 2-3)
-    chopFruit: (o, adult) => ["fruit", adult ? 10 : 5],
-    beehives: true,                                 // hosts beehives
   },
   sapling: { icon: "🌳", name: "Fruit tree sapling", fuel: 0.06 },
   draw(it) {                     // round crown with fruits; the adult is twice as tall as the character

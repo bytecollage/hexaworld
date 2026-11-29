@@ -1,0 +1,219 @@
+// Validate the content manifest and cross-references without running the game.
+const fs = require("node:fs");
+const path = require("node:path");
+const extract = require("./elements/extract.js");
+const data = extract();
+const groups = ["fauna", "flora", "item", "feature", "structure", "terrain", "biome"];
+const fields = {
+  fauna: "alert animalZone asTarget bigCarcass bones breed butcher carcassPlants chasesOff defense disperses fleeing flies followsMother grab grows hide home homeLost hunt immigrates leavesCarcass life live meat migrates nearPlayer needs nightRest onBorn onSeasonStart pollinates provoke restsByDay spawn speed step swimSpeed tags update wait walk zone",
+  flora: "accepts berries chart driesInWinter food fuel harvest hosts icon layer leaf movedByHouse place plantable pollinated sapling spreads springSeeds strip testPlacement tree",
+  item: "accepts animalPart baitPriority food fuel fuelPriority groundName grovePlacement harvest icon layer materials movedByHouse outcropPlacement place recipe sprouts tool",
+  feature: "accepts chart layer outcrop",
+  structure: "accepts build hoverable recipe recover shelter station tool",
+  terrain: "beach buildable color cost fertile inland land level shade shallow walk water",
+  biome: "carcassPlants default noise seasons terrains water waterSources",
+};
+const definitions = new Map();
+const seen = new Set();
+const errors = [];
+const check = (condition, message) => { if (!condition) errors.push(message); };
+const list = value => value?.set ?? value ?? [];
+const nestedFields = {
+  animalPart: "order field singular wildfireMinimum",
+  name: "one many",
+  grows: "min days",
+  life: "min max",
+  breed: "seasons pct litter food cap nest spawning",
+  needs: "thirst hunger dies diet hidden fleeing hungryDiet house shelter",
+  spawn: "phase run normalOnly",
+  live: "icon name diet needs",
+  grab: "amount meat",
+  disperses: "fruit chance distance attempts",
+  doc: "summary",
+  pollinates: "radius flower flowerRadius",
+  hunt: "preys cycle dies active mode view attack huntSpeed success restTime chaseTime radius sates hungryBig threatensPlayer struggle stealth reach findsHidden fallbackFood huntsFrom soar fishInShallowOnly onlyWeak onlyShore attackRadius perch",
+  nearPlayer: "retreat watch pace attacksClose says",
+  chasesOff: "ids radius",
+  provoke: "radius times charge warn attacks kills reach",
+  asTarget: "hit axeOnLand",
+  food: "units preference from overgrazing whole",
+  harvest: "gives time ready amount take knife remove stack",
+  strip: "gives amount adultAmount time rest",
+  accepts: "burn chop combine mine feed dismantle bait place openCage openChest enter",
+  tree: "sway life fallFruit shelter sows fruit fallCount",
+  sapling: "icon name fuel ground",
+  pollinated: "full reduced",
+  testPlacement: "keep replace",
+  berries: "perSeason withoutBees",
+  grovePlacement: "terrain byDistance elsewhere",
+  tool: "verbs reach wear strike dropped fill",
+  outcropPlacement: "count",
+  sprouts: "plant ground chance",
+  recipe: "group text cost time order requires station container placement",
+  build: "placement requires tools text label cost time order group hidden",
+  shelter: "life decayFrom storage shape",
+  terrains: "inland shore shallow medium deep",
+  noise: "forest meadow floral",
+  carcassPlants: "large small",
+  place: "order terrain match chance fallback",
+  "harvest.knife": "more faster",
+  "tool.fill": "amount resource",
+  "accepts.burn": "gives amount",
+  "accepts.chop": "time material wood fruit amount adultBonus",
+  "accepts.chop.adultBonus": "chance salt",
+  "accepts.dismantle": "time",
+  "accepts.mine": "time gives amount",
+  "testPlacement.replace": "ground minWater maxWater",
+  "accepts.combine.*": "take gives amount time say",
+  "hunt.struggle": "bite preyBite every reach kills",
+  "live.needs": "thirst hunger dies",
+  seasons: "name icon bg day dusk",
+};
+function validateShape(value, field, label) {
+  const expected = nestedFields[field];
+  if (!expected || value == null) return;
+  if (typeof value !== "object") {
+    check(field === "name" && typeof value === "string" ||
+      field === "food" && typeof value === "number", label + ": expected a record");
+    return;
+  }
+  if (Array.isArray(value)) {
+    if (field === "life") check(value.length === 2 && value.every(Number.isFinite), label + ": expected a lifetime range");
+    else {
+      check(["spawn", "place", "seasons"].includes(field), label + ": unexpected array");
+      for (const [index, entry] of value.entries()) validateShape(entry, field, label + "[" + index + "]");
+    }
+    return;
+  }
+  for (const [key, entry] of Object.entries(value)) {
+    check(expected.split(" ").includes(key), label + ": unknown field " + key);
+    const name = field + "." + key;
+    if (name === "accepts.combine") {
+      for (const [tool, rule] of Object.entries(entry || {})) validateShape(rule, name + ".*", label + "." + tool);
+    } else validateShape(entry, name, label + "." + key);
+  }
+}
+for (const kind of groups) for (const d of data[kind]) {
+  const allowed = new Set(("id name biomes doc " + fields[kind]).split(" "));
+  for (const field of Object.keys(d)) check(allowed.has(field), d.id + ": unknown field " + field);
+  for (const [field, value] of Object.entries(d)) validateShape(value, field, d.id + "." + field);
+  const key = (kind === "terrain" || kind === "biome" ? kind + ":" : "") + d.id;
+  check(!seen.has(key), kind + ": duplicate ID " + d.id);
+  seen.add(key);
+  check(typeof d.id === "string" && /^[a-z][A-Za-z0-9]*$/.test(d.id), `${kind}: invalid ID ${d.id}`);
+  if (kind !== "terrain" && kind !== "biome") definitions.set(d.id, d);
+  check(typeof d.name === "string" || (kind === "fauna" && d.name?.one && d.name?.many), `${d.id}: missing name`);
+}
+const terrains = new Set(data.terrain.map(d => d.id));
+const biomes = new Set(data.biome.map(d => d.id));
+const materials = new Set(data.item.flatMap(d => d.materials || []));
+const source = fs.readFileSync(path.join(__dirname, "../src/player/verbs.js"), "utf8");
+const verbs = new Set([...source.matchAll(/^  (\w+)\(/gm)].map(match => match[1]));
+verbs.add("finishOff");
+verbs.add("harvestBoost");
+const products = new Map([...data.recipes, ...Object.entries(data.builds).map(([id, b]) => ({ id, ...b }))].map(r => [r.id, r]));
+const reference = (set, id, owner, field) => check(set.has(id), `${owner}: unknown ${field} ${id}`);
+for (const d of definitions.values()) {
+  for (const host of d.hosts || []) reference(definitions, host, d.id, "hosted species");
+  for (const verb of d.tool?.verbs || []) reference(verbs, verb, d.id, "tool verb");
+  if (d.tool?.wear !== undefined) check(d.tool.wear > 0 && d.tool.wear <= 1, d.id + ": invalid tool wear");
+  for (const id of d.biomes || []) reference(biomes, id, d.id, "biome");
+  for (const id of [...list(d.hunt?.preys), ...list(d.needs?.diet), ...list(d.needs?.hungryDiet)]) {
+    reference(definitions, id, d.id, "food or prey");
+  }
+  for (const id of [d.harvest?.gives, d.sprouts?.plant, d.tree?.fruit, d.tree?.fallFruit, d.pollinates?.flower, d.disperses?.fruit].filter(Boolean)) {
+    reference(definitions, id, d.id, "element");
+  }
+  for (const p of d.place || []) {
+    reference(terrains, p.terrain, d.id, "placement terrain");
+    check(Number.isFinite(p.order) && p.match === "fn", `${d.id}: invalid placement rule`);
+  }
+  for (const [tool, rule] of Object.entries(d.accepts?.combine || {})) {
+    reference(definitions, tool, d.id, "combination tool");
+    reference(definitions, rule.gives, d.id, "combination output");
+  }
+}
+for (const biome of data.biome) {
+  for (const id of [...biome.carcassPlants.large, ...biome.carcassPlants.small]) reference(definitions, id, biome.id, "carcass plant");
+  for (const id of Object.values(biome.terrains)) reference(terrains, id, biome.id, "terrain");
+  check(biome.seasons.length === 4, `${biome.id}: expected four seasons`);
+}
+const active = new Set(), checked = new Set();
+function visit(id) {
+  if (checked.has(id)) return;
+  if (active.has(id)) { errors.push(`${id}: cyclic recipe prerequisite`); return; }
+  const r = products.get(id);
+  if (!r) return;
+  active.add(id);
+  for (const prerequisite of r.requires || []) {
+    reference(products, prerequisite, id, "prerequisite");
+    visit(prerequisite);
+  }
+  active.delete(id);
+  checked.add(id);
+}
+for (const [id, r] of products) {
+  check(r.time > 0, `${id}: missing duration`);
+  for (const [material, amount] of Object.entries(r.cost || {})) {
+    check(definitions.has(material) || materials.has(material), `${id}: unknown ingredient ${material}`);
+    check(Number.isInteger(amount) && amount > 0, `${id}: invalid quantity of ${material}`);
+  }
+  for (const tool of r.tools || []) reference(definitions, tool, id, "tool");
+  visit(id);
+}
+// Follow production rules to a fixed point. An unreachable cycle cannot seed itself.
+function inBiome(d, biome) {
+  return d.biomes?.includes(biome.id) ?? !!biome.default;
+}
+for (const biome of data.biome) {
+  const items = new Set(), learned = new Set();
+  const rules = [];
+  const canPay = type => definitions.has(type) ? items.has(type) :
+    data.item.some(d => items.has(d.id) && d.materials?.includes(type));
+  const availableProduct = d => !d.biomes || inBiome(d, biome);
+  for (const d of [...data.flora, ...data.item, ...data.feature].filter(d => inBiome(d, biome))) {
+    const mine = d.accepts?.mine;
+    for (const id of [d.harvest?.gives, d.tree?.fruit, d.tree?.fallFruit]) {
+      if (id && (d.place || d.grovePlacement || d.outcropPlacement)) items.add(id);
+    }
+    for (const id of [d.strip?.gives, d.accepts?.chop?.fruit, d.accepts?.chop?.material, mine?.gives].filter(Boolean)) {
+      const verb = id === mine?.gives ? "mine" : id === d.strip?.gives ? "strip" : "chop";
+      rules.push([id, () => data.item.some(tool => items.has(tool.id) && tool.tool?.verbs?.includes(verb))]);
+    }
+  }
+  for (const d of data.fauna.filter(d => inBiome(d, biome) && d.spawn)) {
+    for (const part of data.item.filter(item => d[item.animalPart?.field])) {
+      rules.push([part.id, () => data.item.some(tool => items.has(tool.id) && tool.tool?.verbs?.includes("cut"))]);
+    }
+  }
+  for (const d of data.item) for (const [tool, rule] of Object.entries(d.accepts?.combine || {})) {
+    rules.push([rule.gives, () => items.has(d.id) && items.has(tool)]);
+  }
+  let changed;
+  do {
+    changed = false;
+    for (const [id, ready] of rules) if (!items.has(id) && ready()) {
+      items.add(id);
+      changed = true;
+    }
+    for (const [id, r] of products) {
+      if (learned.has(id) || !availableProduct(definitions.get(id)) ||
+          !Object.keys(r.cost || {}).every(canPay) ||
+          !(r.requires || []).every(req => learned.has(req)) ||
+          (r.tools?.length && !r.tools.some(tool => items.has(tool))) ||
+          (r.station && !data.structure.some(d => learned.has(d.id) && d.station === r.station))) continue;
+      learned.add(id);
+      if (!r.container && (!r.placement || r.placement === "carry")) items.add(id);
+      changed = true;
+    }
+  } while (changed);
+  for (const [id, r] of products) if (availableProduct(definitions.get(id))) {
+    for (const type of Object.keys(r.cost || {})) {
+      check(canPay(type), biome.id + ": " + id + " cannot source ingredient " + type);
+    }
+    check(learned.has(id), biome.id + ": unreachable workshop product " + id);
+  }
+}
+for (const message of errors) console.error(message);
+if (errors.length) process.exitCode = 1;
+else console.log(`Validated ${definitions.size} elements, ${terrains.size} terrains and ${biomes.size} biomes`);

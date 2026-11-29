@@ -1,17 +1,22 @@
 // Pine: forms groves of 2-3 per cell; shelter for deer and small mammals; drops cones only when it dies or is chopped.
 defineFlora({
+  place: [
+    { order: 10, terrain: "grass", match: c => c.forest > 0.63, chance: c => c.r < 2.45 / CELL_AREA },
+    { order: 20, terrain: "grass", match: c => c.forest > 0.57 && c.r < 0.55 / CELL_AREA },
+    { order: 30, terrain: "grass", match: c => c.r < 0.012 / CELL_AREA },
+  ],
   id: "pine",
   name: "Pine",
   chart: "Pines",
   strip: { gives: "branches", amount: 2, adultAmount: 3, time: 2, rest: 1 },   // knife: branches cut without felling it (again after a day)
+  accepts: { burn: { gives: "charcoal", amount: [2, 5] }, chop: { time: [3, 5], material: "branches", wood: [5, 10], fruit: "pineCone", amount: [0, 1], adultBonus: { chance: 0.5, salt: 260 } } },
+  hosts: ["beehive", "eagle"],
   tree: {
     sway: 0.035,                          // how much it bends with the wind (the grass bends far more)
     life: [300, 500],                               // days (15-25 years)
     fallFruit: "pineCone",                          // what it leaves when it dies (adults: 1-2)
-    chopFruit: (o, adult) => ["pineCone", adult ? 1 + (hash(o.sem, 260) < 0.5 ? 1 : 0) : 0],   // what chopping it gives besides wood
     shelter: true,                                  // 2 standing pines make a grove (shelter for deer and small mammals)
     sows: 0.03,                                     // each autumn this share of adult pines sprouts a young pine next to it
-    beehives: true, nests: true,                    // hosts beehives and eagle nests
   },
   sapling: { icon: "🌲", name: "Pine sapling", fuel: 0.06 },
   draw(it) {                       // trunk and crown tiers; the adult is twice as tall as the character

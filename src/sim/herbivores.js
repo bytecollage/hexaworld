@@ -79,7 +79,7 @@ function planTrip(a, type = a.thirst >= 1 ? "drink" : "eat", predicate = null) {
         zone = type === "shelter" && e.needs.house ? z0 : avoidingFear(a, avoidingPlayer(a, z0));   // to its own burrow it always goes straight
   const free = e.needs.house ? (i => i === a.burrow)                                                   // rabbits: their burrow
                            : (i => isGrove(i) && !world.animals.some(b => b !== a && b.shelter === i));   // one animal per cell
-  const chaseTarget = type === "drink" ? (i => world.lakeEdge[i] === 1 && !ambusherNear(a, i))   // not next to a caiman
+  const chaseTarget = type === "drink" ? (i => world.drinkEdge[i] === 1 && !ambusherNear(a, i))   // not next to a caiman
                  : type === "eat" ? (i => hasFood(i, diet))
                  : type === "relocateAt" ? (i => free(i) && world.forestComp[i] !== world.forestComp[here])   // to another forest
                  : type === "rest" ? (i => world.lakeShore[i] === 1 || isGrove(i))   // next to the lake or in the forest
