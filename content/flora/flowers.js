@@ -1,5 +1,9 @@
 // Flowers: 1 unit of food for small animals and bees; regrow after being eaten.
 defineFlora({
+  testPlacement: { keep: 0.15 },
+  place: [
+    { order: 70, terrain: "grass", fallback: true, match: c => c.forest <= 0.63 && c.r3 < (c.floral > 0.62 ? 0.45 : 0.03) / CELL_AREA },
+  ],
   id: "flowers",
   name: "Flowers",
   icon: "🌼",                                       // also an inventory resource

@@ -1,5 +1,6 @@
 // Vultures: Flies to carcasses and consumes them.
 defineFauna({
+  biomes: ["temperate", "desert"],
   id: "vulture",
   name: { one: "Vulture", many: "Vultures" },
   flies: true, zone: () => true, step: 6, speed: 2.2, wait: [1, 3],

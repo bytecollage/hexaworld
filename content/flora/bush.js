@@ -1,6 +1,11 @@
 // Fruit bush: berries in spring and summer; food for small mammals, peccaries and very hungry deer.
 defineFlora({
+  testPlacement: { keep: 0.15 },
+  place: [
+    { order: 50, terrain: "grass", match: c => c.r > 1 - 0.028 / CELL_AREA || (c.forest > 0.5 && c.r2 < 0.08 / CELL_AREA) },
+  ],
   id: "bush",
+  pollinated: {},
   name: "Fruit bush",
   chart: "Bushes",
   plantable: true,

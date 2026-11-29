@@ -1,6 +1,7 @@
 // Caimans: Lies in wait on lake shores; dangerous to the character in the dark.
 defineFauna({
   id: "caiman",
+  home: "lake",
   name: { one: "Caiman", many: "Caimans" },
   tags: ["drawnInWater", "huntable"],
   meat: 3, hide: 1, bones: 2,                       // when its meat is cut with the knife

@@ -1,0 +1,51 @@
+name: Element map
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths: ["content/**", "src/**", "tools/**", ".github/workflows/elements.yml"]
+  workflow_dispatch:
+    inputs:
+      pictures:
+        type: boolean
+        default: false
+        description: Refresh pictures with Chrome
+permissions:
+  contents: write
+jobs:
+  elements:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: node tools/validate.js
+      - if: '${{ inputs.pictures }}'
+        run: tools/elements/capture.sh
+        env:
+          CHROME: google-chrome
+          CHROME_FLAGS: --no-sandbox
+      - run: node tools/elements/build.js
+      - if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git cat-file -e "$BASE:docs/elements/elements.js" 2>/dev/null; then
+            git show "$BASE:docs/elements/elements.js" > /tmp/elements-old.html
+          else
+            git show "$BASE:hexaworld.html" > /tmp/elements-old.html
+          fi
+          node tools/elements/relations.js /tmp/elements-old.html > /tmp/elements-old.txt
+          node tools/elements/relations.js hexaworld.html > /tmp/elements-new.txt
+          {
+            echo '### Element relations'
+            echo '```diff'
+            diff -u /tmp/elements-old.txt /tmp/elements-new.txt || test "$?" = 1
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          git add hexaworld.html docs/elements tools/elements/pictures.json
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Regenerate element map'
+          git push

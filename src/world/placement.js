@@ -1,63 +1,77 @@
+const PLACEMENT_RULES = Object.create(null);
+const GROVE_PLACEMENT = [], OUTCROP_PLACEMENT = [], TEST_PLACEMENT = [];
+
+function indexPlacement(def) {
+  for (const rule of def.place || []) {
+    const group = PLACEMENT_RULES[rule.terrain] ||= { primary: [], fallback: [] };
+    group[rule.fallback ? "fallback" : "primary"].push({ type: def.id, ...rule });
+  }
+  if (def.grovePlacement) GROVE_PLACEMENT.push({ type: def.id, ...def.grovePlacement });
+  if (def.outcropPlacement) OUTCROP_PLACEMENT.push({ type: def.id, ...def.outcropPlacement });
+  if (def.testPlacement?.replace) TEST_PLACEMENT.push({ type: def.id, ...def.testPlacement.replace });
+}
+
+function applyPlacement(rules, context) {
+  for (const rule of rules) {
+    if (!rule.match(context)) continue;
+    if (!rule.chance || rule.chance(context)) addObject(context.i, rule.type);
+    return;
+  }
+}
+
 function placeElements() {
-  const n = world.cells.length, forest = smoothNoise(3, 5), meadow = smoothNoise(4, 4), floral = smoothNoise(5, 3);
+  const n = world.cells.length, noise = biome().noise;
+  const forest = smoothNoise(...noise.forest), meadow = smoothNoise(...noise.meadow), floral = smoothNoise(...noise.floral);
   world.objects = new Array(n).fill(null);
   world.objSeed = 1;
   placeOutcrops();
-  // one element per cell; the probabilities are per reference cell divided by CELL_AREA, so the density per area
-  // (pines per grove, tufts per meadow…) stays the same as on the old grid, only spread over more, smaller cells
-  const A = CELL_AREA;
+  const activeRules = Object.fromEntries(Object.entries(PLACEMENT_RULES).map(([terrain, rules]) => [terrain, {
+    primary: rules.primary.filter(rule => activeInBiome(DEF[rule.type])),
+    fallback: rules.fallback.filter(rule => activeInBiome(DEF[rule.type])),
+  }]));
   for (let i = 0; i < n; i++) {
     if (world.outcropAt[i] >= 0) continue;
-    const t = world.base[i], r = hash(i, 60), r2 = hash(i, 67), r3 = hash(i, 69), dT = world.toLand[i], dA = world.toWater[i];
-    const put = type => addObject(i, type);
-    if (t === "grass") {
-      if (forest[i] > 0.63) { if (r < 2.45 / A) put("pine"); }                      // grove: dense pines
-      else if (forest[i] > 0.57 && r < 0.55 / A) put("pine");                        // edge of the grove
-      else if (r < 0.012 / A) put("pine");                                           // some loose pine
-      else if (r > 1 - 0.015 / A) put("fruitTree");
-      else if (r > 1 - 0.028 / A || (forest[i] > 0.5 && r2 < 0.08 / A)) put("bush");  // fruit bushes (loose and next to forests)
-      else if (meadow[i] > 0.6 && r2 < 0.7 * (meadow[i] > 0.7 ? 2.3 : 1) / A) put("tallGrass");   // tall grass meadows
-      if (!objs(i).length && forest[i] <= 0.63 && r3 < (floral[i] > 0.62 ? 0.45 : 0.03) / A) put("flowers");
-      else if (!objs(i).length && hash(i, 68) < 0.015 / A) put("stones");
-    } else if (t === "sand") {                                                      // beach
-      if (dA === 1 && r < 0.2 / A) put("palm");
-      else if (r2 > 1 - 0.05 / A) put("stones");
-    } else if (t === "water" && world.lake[i]) {                                      // aquatic flora only in lakes
-      if (dT === 1 && r < 0.3 / A * 2) put("reeds");
-      else if (r < 0.35 / A * 2) put("waterLily");
-      else if (r < 0.5 / A * 2) put("lotus");
-    }
+    const rules = activeRules[world.base[i]];
+    if (!rules) continue;
+    const context = { i, forest: forest[i], meadow: meadow[i], floral: floral[i], lake: world.lake[i],
+      toWater: world.toWater[i], toLand: world.toLand[i], r: hash(i, 60), r2: hash(i, 67), r3: hash(i, 69) };
+    applyPlacement(rules.primary, context);
+    if (!objs(i).length) applyPlacement(rules.fallback, context);
   }
-  // loose branches: mostly inside forests and around them (up to 2 cells), and a few scattered over the meadow
   const toForest = distances(isGrove);
-  for (let i = 0; i < n; i++) {
-    if (world.base[i] !== "grass" || world.outcropAt[i] >= 0 || objs(i).length >= MAX_PER_CELL) continue;
-    const d = toForest[i], prob = d === 0 ? 0.12 : d === 1 ? 0.1 : d === 2 ? 0.05 : 0.006;
-    if (hash(i, 700) < prob / A) addObject(i, "branches");
+  for (const rule of GROVE_PLACEMENT) for (let i = 0; i < n; i++) {
+    if (!activeInBiome(DEF[rule.type]) || world.base[i] !== rule.terrain || world.outcropAt[i] >= 0 || !freeCell(i)) continue;
+    const probability = rule.byDistance[toForest[i]] ?? rule.elsewhere;
+    if (hash(i, 700) < probability / CELL_AREA) addObject(i, rule.type);
   }
-  // around each outcrop: loose stones in 4 of its neighboring cells (chosen at random)
-  for (const y of world.outcrops) {
+  for (const rule of OUTCROP_PLACEMENT) for (const y of world.outcrops) {
+    if (!activeInBiome(DEF[rule.type])) continue;
     const own = new Set(y.cells);
     const ring = [...new Set(y.cells.flatMap(c => world.neighbors[c]))]
-      .filter(j => !own.has(j) && world.outcropAt[j] < 0 && !isWater(world.base[j]) && !hasType(j, "stones") && objs(j).length < MAX_PER_CELL)
+      .filter(j => !own.has(j) && world.outcropAt[j] < 0 && !isWater(world.base[j]) && freeCell(j))
       .sort((a, b) => hash(a, 95 + y.id) - hash(b, 95 + y.id));
-    for (const j of ring.slice(0, 4)) addObject(j, "stones");
+    for (const j of ring.slice(0, rule.count)) addObject(j, rule.type);
   }
-  if (world.testMap) {                              // test map: a single tall grass tuft, a few cells from the lake
+  if (world.testMap) {
     for (let i = 0; i < n; i++) for (const o of [...objs(i)]) {
-      if (o.type === "tallGrass") removeObject(o);
-      else if ((o.type === "flowers" || o.type === "bush") && hash(o.sem, 500) > 0.15) removeObject(o);   // few flowers and bushes
+      const rule = DEF[o.type].testPlacement;
+      if (rule && (rule.replace || hash(o.sem, 500) > rule.keep)) removeObject(o);
     }
-    const spot = world.cells.map((_, i) => i)
-      .filter(i => world.base[i] === "grass" && world.outcropAt[i] < 0 && !objs(i).length && world.toWater[i] >= 4 && world.toWater[i] <= 6)
-      .sort((a, b) => wrapDistance(a, idx(0, 0)) - wrapDistance(b, idx(0, 0)))[0];
-    if (spot !== undefined) addObject(spot, "tallGrass");
-    testTallGrass = spot ?? null;
+    testTallGrass = null;
+    for (const rule of TEST_PLACEMENT) {
+      if (!activeInBiome(DEF[rule.type])) continue;
+      const spot = world.cells.map((_, i) => i)
+        .filter(i => world.base[i] === rule.ground && world.outcropAt[i] < 0 && freeCell(i) &&
+          world.toWater[i] >= rule.minWater && world.toWater[i] <= rule.maxWater)
+        .sort((a, b) => wrapDistance(a, idx(0, 0)) - wrapDistance(b, idx(0, 0)))[0];
+      if (spot !== undefined) addObject(spot, rule.type);
+      testTallGrass ??= spot ?? null;
+    }
   }
   // trees: half young (they do not grow until the 2nd spring) and half adult and mature
   const nowDay = gameDay();
   world.trees = []; world.springAssigned = 0; world.regrowths = []; world.bushes = []; world.groundFruits = []; world.sprouts = 0;
-  world.sowings = []; world.hiveDist = null; world.winterDeaths = undefined; world.fires = []; world.fellings = []; world.wildfire = [];
+  world.sowings = []; world.pollination = []; world.winterDeaths = undefined; world.fires = []; world.fellings = []; world.wildfire = [];
   world.traps = []; world.cages = []; world.chests = []; world.fenceAt = new Map(); world.houses = []; world.houseAt = new Map(); if (typeof closeCage === "function") closeCage();
   for (let i = 0; i < n; i++) for (const o of objs(i)) {
     if (TREES.has(o.type)) {

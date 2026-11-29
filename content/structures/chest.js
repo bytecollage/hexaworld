@@ -1,7 +1,20 @@
 // Chest: a rough wooden box with 10 storage slots, built in a cell; it cannot be moved (the hammer takes it apart when empty).
 defineStructure({
+  accepts: { openChest: true, dismantle: { time: 2 } },
+  recover: {branches: 6,rope: 2},
+ 
   id: "chest",
   name: "Chest",
+  build: {
+    placement: "chest",
+    group: "capture",
+    requires: ["axe", "rope"],
+    text: "A wooden box in the cell you choose: it stays there (it cannot be moved). Click it to open its 10 slots above your inventory and drag things in and out. With the hammer, take it apart when it is empty.",
+    label: "Chest",
+    cost: { wood: 6, rope: 2 },
+    time: 5,
+    order: 3,
+  },
   hoverable: true,                                  // lit up under the mouse, like the house and the cage
   draw(it) {                     // rough planks between round branch posts, a plank lid tied down with two ropes around the box
     const d = hash(it.i, 330) * TAU, x = it.x, y = it.y, L = 0.32, Wd = 0.22, Hh = 0.27, sem = it.o.sem ?? it.i;

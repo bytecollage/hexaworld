@@ -1,5 +1,8 @@
 // Lotus flower: sits on a water lily leaf, lakes only.
 defineFlora({
+  place: [
+    { order: 30, terrain: "water", match: c => c.lake && c.r < 0.5 / CELL_AREA * 2 },
+  ],
   id: "lotus",
   name: "Lotus flower",
   leaf: "waterLily",                                // drawn on top of a water lily leaf

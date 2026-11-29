@@ -32,9 +32,9 @@ function harvestAtNow(i) {                           // gathers everything harve
       continue;
     }
     if (!hasRoom(h.gives)) { full = true; continue; }   // does not fit: stays on the ground
-    const knife = h.knife && inHand() === "knife";        // e.g. tall grass cut with the knife: more of it
+    const knife = h.knife && enables(inHand(), "harvestBoost");        // e.g. tall grass cut with the knife: more of it
     sum(h.gives, Math.round(h.amount(o) * (knife ? h.knife.more : 1)));
-    if (knife) wearTool("knife");
+    if (knife) wearTool(inHand());
     if (o.wear) keepWear(h.gives, o.wear);               // e.g. the thrown axe keeps its wear
     if (h.remove) removeObject(o); else h.take(o);
   }

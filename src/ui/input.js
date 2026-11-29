@@ -90,6 +90,21 @@ canvas.addEventListener("wheel", e => {
   if (before && after) { cam.tx += before[0] - after[0]; cam.ty += before[1] - after[1]; normalizeCamera(); }
 }, { passive: false });
 
+function renderTerrainBrushes() {
+  const tools = $("tools");
+  for (const [index, def] of Registry.terrains.entries()) {
+    const button = document.createElement("button");
+    const swatch = document.createElement("span");
+    button.className = "tool";
+    button.dataset.tool = def.id;
+    button.title = `${def.name} (Shift+${index + 1})`;
+    swatch.className = "swatch";
+    swatch.style.background = `rgb(${def.color.join(",")})`;
+    button.append(swatch, def.name);
+    tools.append(button);
+  }
+}
+
 function selectTool(h) {
   currentTool = h;
   for (const b of document.querySelectorAll("#tools .tool")) b.classList.toggle("active", b.dataset.tool === h);
@@ -134,6 +149,17 @@ $("workshop").addEventListener("click", e => {
 $("newWorld").onclick = () => {
   withLoading("Creating a new world…", () => {          // the size changes only with the new world (the old one keeps moving until then)
     if (world.testMap) { world.testMap = false; world.N = RADIUS_MIN; }
+    const biomeBefore = biome();
+    world.biome = $("biomeChoice").value;
+    if (world.biome !== biomeBefore.id) {
+      player.inside = player.house = player.job = player.task = player.repeat = null;
+      buildMode = null;
+      closeChest();
+      closeCage();
+      hand.item = null;
+      hand.torchLeft = 0;
+      resetUpgrades();
+    }
     world.seed = 1 + Math.floor(Math.random() * 1e9); generate();
   });
 };
@@ -173,7 +199,7 @@ document.addEventListener("keydown", e => {
   if (/^Digit\d$/.test(e.code)) {                         // 1-9 and 0: inventory slots; with Ctrl, the basket's; with Shift, terrain brushes
     const n = +e.code.slice(5);
     e.preventDefault();
-    if (e.shiftKey) { const h = ["move", "deep", "medium", "water", "sand", "grass"][n]; if (h) selectTool(h); }
+    if (e.shiftKey) { const h = ["move", ...TERRAINS][n]; if (h) selectTool(h); }
     else if (e.ctrlKey) { if (!player.dead && n >= 1 && SLOTS + n - 1 < inventory.length) swapSlot(SLOTS + n - 1); }   // Ctrl+1…5: the basket's slots
     else if (!player.dead) swapSlot((n + 9) % 10);
     return;

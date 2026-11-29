@@ -1,7 +1,19 @@
 // Campfire: lights the night until dawn; keeps predators away.
 defineStructure({
+  station: "fire",
+  recover: {  },
+  accepts: { feed: true, dismantle: { time: 1 } },
+ 
   id: "campfire",
   name: "Campfire",
+  recipe: {
+    placement: "fire",
+    group: "fire",
+    text: "Choose its cell: the character lights it there. Burns all night (it does not move). Lights up a bit more around it. Keeps predators away.",
+    cost: { wood: 3 },
+    time: 4,
+    order: 1,
+  },
   draw(it) {                     // crossed logs; lit, dancing flames; extinguished, ashes
     const [scl, tall] = sizes(it), { p } = it, o = it.o, alive = burning(o), t = performance.now() / 1000;
     ctx.beginPath(); groundEllipse(it.x, it.y, 0.3, 0.22); ctx.fillStyle = alive ? "rgba(40,25,10,.45)" : "rgba(70,70,70,.55)"; ctx.fill();

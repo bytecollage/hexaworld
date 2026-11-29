@@ -138,12 +138,12 @@ function small(it, c) {          // small four-legged animal (coati, raccoon, op
     if (top && foot) { ctx.beginPath(); ctx.moveTo(top[0], top[1]); ctx.lineTo(foot[0], foot[1]); ctx.stroke(); }
   }
   const T = P(-L * 0.9, 0, zb + Hh * 0.2), H = P(L * 0.95, 0, zb + Hh * 0.3 - (a.action ? Hh * 0.8 : 0));   // lowers its head when eating or drinking
-  const tail = () => T && c.tail(T[0], T[1], s, scl, tall);
+  const tail = () => T && c.tail?.(T[0], T[1], s, scl, tall);
   const head = () => {
     if (!H) return;
     circle(H[0], H[1], scl * 0.05, c.head);
     circle(H[0] - s * scl * 0.02, H[1] - scl * 0.045, scl * 0.018, c.dark);   // ear
-    c.face(H[0] + s * scl * 0.03, H[1], s, scl);
+    c.face?.(H[0] + s * scl * 0.03, H[1], s, scl);
   };
   // a cross-section of the body at u = uf × length, from angle `from` to `to` (0: its right side, π/2: the top, π: its left side)
   const ring = (uf, from = 0, to = Math.PI) => { for (let k = 0; k <= 12; k++) {

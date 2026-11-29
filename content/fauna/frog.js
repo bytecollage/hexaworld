@@ -16,7 +16,7 @@ defineFauna({
     },
   },
   nightRest: "lake",                                // goes back into the lake and stays still at night
-  grab: { meat: () => 1 },                          // caught by hand: alive, or as meat with the knife in the hand
+  grab: { amount: [1, 1], meat: () => 1 },                          // caught by hand: alive, or as meat with the knife in the hand
   live: { icon: "🐸", name: "Live frog", diet: ["flowers", "berries"], needs: { thirst: 1, hunger: 1.5, dies: 6 } },
   draw(it) {                       // green body with eyes; hops when moving
     const [scl, tall] = sizes(it), a = it.a;

@@ -1,7 +1,20 @@
 // Bonfire: ring of stones; brightest fire, can be stoked with wood or grass.
 defineStructure({
+  station: "fire",
+  recover: { stones: 5 },
+  accepts: { feed: true, dismantle: { time: 2 } },
+ 
   id: "bonfire",
   name: "Bonfire",
+  recipe: {
+    placement: "fire",
+    group: "fire",
+    requires: ["campfire"],
+    text: "Choose its cell: the character builds it there. Burns all night and gives more light. It does not move. When it goes out the stones remain: relight it by adding wood or grass (it lasts according to what you add). Keeps predators away.",
+    cost: { stone: 5, wood: 3 },
+    time: 7,
+    order: 2,
+  },
   draw(it) {                    // ring of stones with a big fire; extinguished, only stones and embers
     const [scl, tall] = sizes(it), { p } = it, o = it.o, alive = burning(o), t = performance.now() / 1000;
     ctx.beginPath(); groundEllipse(it.x, it.y, 0.4, 0.3); ctx.fillStyle = "rgba(30,22,15,.55)"; ctx.fill();

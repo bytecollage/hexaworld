@@ -11,11 +11,11 @@ function useHandOn(k, z = "inv") {
   if (!r || player.dead || player.sleeping) return;
   const name = t => (RESOURCE_NAME[t] || t).toLowerCase();
   if (!tool) { notify("I have nothing in my hand to use on it"); return; }
-  if (tool === "knife" && LIVE.has(r.type) && r.living?.length) {      // a live animal: its meat (with hide and bones)
+  if (enables(tool, "cut") && LIVE.has(r.type) && r.living?.length) {      // a live animal: its meat (with hide and bones)
     work("meat", 1.5, () => butcherLive(z, r.type));
     return;
   }
-  const rule = DEF[r.type]?.useWith?.[tool], take = rule?.take || 1, gives = rule?.amount || 1;
+  const rule = DEF[r.type]?.accepts?.combine?.[tool], take = rule?.take || 1, gives = rule?.amount || 1;
   if (!rule) { notify(`I cannot do anything with the ${name(tool)} on the ${name(r.type)}`); return; }
   if (r.amount < take) { notify(`I need ${take} ${name(r.type)} for that`); return; }
   if (z !== "inv" && roomFor(list, rule.gives) + (countIn(list, r.type) <= take ? capOf(list) : 0) + roomFor(inventory, rule.gives) < gives) {
@@ -44,7 +44,7 @@ function giveTo(z, type, n) {                          // into that container (w
 }
 function butcherLive(z, type) {
   const list = zoneList(z); if (!list) return;
-  const k = list.findIndex(x => x && x.type === type && x.living?.length); if (k < 0 || inHand() !== "knife") return;
+  const k = list.findIndex(x => x && x.type === type && x.living?.length); if (k < 0 || !enables(inHand(), "cut")) return;
   const r = list[k], ind = r.living.shift(); r.amount = r.living.length; if (!r.amount) list[k] = null;
   const e = SPECIES[type], a = { type, born: ind.born ?? 0 }, n = e.grab ? e.grab.meat(a) : MEAT[type] ?? 1;   // turtles: by their size
   recordDeath(a, "hunted by the character");
@@ -53,6 +53,6 @@ function butcherLive(z, type) {
 }
 function partsInto(z, a) {                             // hide and bones of an animal killed in a container: into that container
   const e = SPECIES[a.type], got = [];
-  for (const [t, n] of [["hide", e.hide], ["bones", e.bones]]) if (n) { giveTo(z, t, n); got.push(`${n} ${n === 1 && t === "bones" ? "bone" : RESOURCE_NAME[t].toLowerCase()}`); }
+  for (const [t, n] of animalParts(e)) if (n) { giveTo(z, t, n); got.push(`${n} ${n === 1 ? DEF[t].animalPart.singular : RESOURCE_NAME[t].toLowerCase()}`); }
   return got.length ? ", " + got.join(", ") : "";
 }

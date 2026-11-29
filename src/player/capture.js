@@ -1,12 +1,11 @@
 // =====================================================================================
 //  CAPTURE: TRAPS, CAGES, CAPTIVE ANIMALS AND WATER (JAR)
 // =====================================================================================
-const JAR_WATER = 5, CAGE_STORAGE = 5, CAGE_STORAGE_MAX = 10;   // water in a full jar; the cage's slots (live animals, food, jars of water): 5, up to 10
+const CAGE_STORAGE = 5, CAGE_STORAGE_MAX = 10;   // water in a full jar; the cage's slots (live animals, food, jars of water): 5, up to 10
 const CAGE_SLOT_COST = { branches: 2, rope: 1 };       // each slot added with the + button
 const TRAP_ESCAPE_DAYS = 1;                            // a trapped animal escapes after a whole day without being picked up
 const THIRST_DEATH_DAYS = 3;                            // days without drinking until death (in the inventory, in a trap or in a cage)
 const captiveDiet = t => { const d = CAPTIVE_DIET[t] || ["fruit", "berries", "flowers"]; return d.includes("fruit") ? [...d, "openCoconut"] : d; };   // fruit eaters eat open coconut too
-const BAITS = ["fruit", "berries", "openCoconut"];
 
 // ---- inventory room (so nothing is destroyed if it does not fit)
 function hasRoom(type) {                              // does at least one more of it fit (hand or inventory)?
@@ -167,23 +166,25 @@ function updateCaptives() {
 
 // ---- water: fill the jar at a lake
 function fillJar() {
-  const v = inHand() === "jar" ? hand.item : null;
-  if (!v) return;
-  v.water = JAR_WATER * v.amount;
-  wearTool("jar");
+  const v = enables(inHand(), "fill") ? hand.item : null;
+  const rule = DEF[v?.type]?.tool?.fill;
+  if (!rule) return;
+  v.water = rule.amount * v.amount;
+  wearTool(inHand());
   notify(`I filled the jar: ${v.water} water`);
   renderInventory();
 }
 
 // ---- pickaxe: breaks rock off the outcrop; the stones fall around (they must be picked up) and the outcrop never runs out
-function mine(y) {
+function mine(y, tool = inHand()) {
   if (y.removed) return;
   const around = [...new Set(y.cells.flatMap(c => world.neighbors[c]))]
     .filter(i => i !== undefined && world.outcropAt[i] < 0 && !isWater(terrain(i)) && objs(i).length < MAX_PER_CELL)
     .sort(() => Math.random() - 0.5);
-  const n = Math.min(2, around.length);
-  for (const i of around.slice(0, n)) addObject(i, "stones");
-  wearTool("pickaxe");
+  const rule = DEF[y.type].accepts.mine;
+  const n = Math.min(rule.amount, around.length);
+  for (const i of around.slice(0, n)) addObject(i, rule.gives);
+  wearTool(tool);
   notify(n ? "The rock breaks: stones to pick up around it" : "There is no room around for more stones");
 }
 function walkableNeighbor(i) {                           // free cell next to one that cannot be walked on (outcrop, deep water)
@@ -204,8 +205,8 @@ function dig(i) {
 function plantSapling(t, i) {
   const type = t.slice("sapling_".length), nowDay = gameDay();
   if (amountOf(t) === 0) return;
-  const ground = DEF[type].sapling?.ground || "grass";         // palms: sand
-  if (terrain(i) !== ground || world.outcropAt[i] >= 0 || objs(i).length >= MAX_PER_CELL) { notify(ground !== "grass" ? `${an(DEF[type].name.toLowerCase(), "A")} only grows on ${ground}` : "I cannot plant it here (it needs free grassland)"); return; }
+  const ground = DEF[type].sapling?.ground || biome().terrains.inland;         // palms: sand
+  if (terrain(i) !== ground || world.outcropAt[i] >= 0 || objs(i).length >= MAX_PER_CELL) { notify(ground !== biome().terrains.inland ? `${an(DEF[type].name.toLowerCase(), "A")} only grows on ${ground}` : "I cannot plant it here (it needs free grassland)"); return; }
   let o;
   if (TREES.has(type)) o = sproutTree(type, i);
   else if (DEF[type].berries) o = newBush(type, i);
@@ -231,7 +232,7 @@ const seedOf = t => (t && DEF[t]?.sprouts && DEF[DEF[t].sprouts.plant]) ? DEF[t]
 function sow(t, i) {
   const sp = seedOf(t);
   if (!sp || amountOf(t) === 0) return;
-  if (terrain(i) !== sp.ground || world.outcropAt[i] >= 0 || objs(i).length >= MAX_PER_CELL) { notify(sp.ground !== "grass" ? `${an(DEF[sp.plant].name.toLowerCase(), "A")} only grows on ${sp.ground}` : "I cannot sow it here (it needs free grassland)"); return; }
+  if (terrain(i) !== sp.ground || world.outcropAt[i] >= 0 || objs(i).length >= MAX_PER_CELL) { notify(sp.ground !== biome().terrains.inland ? `${an(DEF[sp.plant].name.toLowerCase(), "A")} only grows on ${sp.ground}` : "I cannot sow it here (it needs free grassland)"); return; }
   const o = TREES.has(sp.plant) ? sproutTree(sp.plant, i) : DEF[sp.plant].berries ? newBush(sp.plant, i, { bornAt: gameDay() }) : null;
   if (!o) return;
   spend(t, 1); renderInventory();
@@ -239,12 +240,11 @@ function sow(t, i) {
 }
 
 // ---- bow: shoots an arrow (it is used up) at a distant land animal
-const BOW_RANGE = 9;                               // cells (the axe reaches 4.5)
-function shoot(a) {
+function shoot(a, tool = inHand()) {
   const d = Math.hypot(...wrapDelta(a.x - player.x, a.y - player.y)), [dx, dy] = wrapDelta(a.x - player.x, a.y - player.y);
   world.flyingAxe = { x: player.x, y: player.y, tx: player.x + dx, ty: player.y + dy, icon: "➶", straight: true };
-  wearTool("bow");
-  const prob = Math.min(0.9, 0.75 * (1 - d / (BOW_RANGE * SQ3) * 0.5) * (still(a) ? 1.2 : 1) * (a.inShelter ? 0.5 : 1) * (SPECIES[a.type].asTarget?.hit ?? 1));
+  wearTool(tool);
+  const prob = Math.min(0.9, 0.75 * (1 - d / (DEF[tool].tool.reach * SQ3) * 0.5) * (still(a) ? 1.2 : 1) * (a.inShelter ? 0.5 : 1) * (SPECIES[a.type].asTarget?.hit ?? 1));
   if (rnd() < prob) {
     Object.assign(a, { dead: true, deadAt: gameDay(), moving: false, fleeing: false, goal: null, action: null, cause: "hunted", stunnedUntil: 0 });
     if (SPECIES[a.type].needs) a.inShelter = false;

@@ -1,46 +1,6 @@
 // =====================================================================================
 //  CRAFTING (workshop), HAND, FIRE, NIGHT LIGHT AND TOOLS
 // =====================================================================================
-// wood = gathered branches (or wood from felled trees)
-// requires: what must have been made before (learned skills); tools: one of them must be carried (not used up)
-const RECIPES = [
-  { id: "torch", group: "fire", name: "Torch", cost: { branches: 1, grass: 1 },
-    text: "Lasts 1 night. Carried in the hand: gives little light, but it moves with you. Keeps predators away." },
-  { id: "campfire", group: "fire", name: "Campfire", cost: { branches: 3 },
-    text: "Choose its cell: the character lights it there. Burns all night (it does not move). Lights up a bit more around it. Keeps predators away." },
-  { id: "bonfire", group: "fire", name: "Bonfire", requires: ["campfire"], cost: { stones: 5, branches: 3 },
-    text: "Choose its cell: the character builds it there. Burns all night and gives more light. It does not move. When it goes out the stones remain: relight it by adding wood or grass (it lasts according to what you add). Keeps predators away." },
-  { id: "rope", group: "crafts", name: "Rope", cost: { grass: 3 },
-    text: "Grass twisted into rope. Needed for the axe, the bow, traps, cages, gates and the house." },
-  { id: "sharpStone", group: "crafts", name: "Sharp stone", cost: { stones: 3 },
-    text: "A stone knapped into an edge with two others. The blade of the knife and the axe." },
-  { id: "sharpBone", group: "crafts", name: "Sharpened bone", requires: ["knife"], cost: { bones: 1, stones: 1 },
-    text: "A bone ground to a point with a stone. Arrow points for the bow. Bones come with the meat of dead animals." },
-  { id: "tannedHide", group: "crafts", name: "Tanned hide", requires: ["knife", "campfire"], cost: { hide: 1, grass: 2 }, needsFire: true,
-    text: "A hide smoked over grass: only next to a lit campfire or bonfire. For the bow and the house. Hides come with the meat of big animals." },
-  { id: "resin", group: "crafts", name: "Resin", requires: ["campfire"], cost: { pineCone: 2 }, needsFire: true,
-    text: "Pine cones melted into resin: only next to a lit campfire or bonfire. Glue for the arrows of the bow; it also burns well." },
-  { id: "basket", group: "crafts", name: "Basket", requires: ["rope"], cost: { grass: 6, rope: 2 }, container: 5,
-    text: "A woven basket you carry with you: 5 more inventory slots, right after the other 10 (its icon at the right of the bar shows how long it lasts). Lasts half a year (10 days): then it breaks and what it held falls beside you. Lost if you die." },
-  { id: "knife", group: "tools", name: "Knife", requires: ["sharpStone"], cost: { sharpStone: 1, grass: 1 },
-    text: "With it in your hand, click a dead animal to cut its meat. Takes one inventory slot." },
-  { id: "axe", group: "tools", name: "Axe", requires: ["knife", "rope"], cost: { sharpStone: 1, branches: 2, rope: 1 },
-    text: "With it in your hand: click a tree to chop it down (gives wood); click a nearby animal to throw it and hunt it. Takes one inventory slot." },
-  { id: "hammer", group: "tools", name: "Hammer", requires: ["knife"], cost: { stones: 2, branches: 2 },
-    text: "With it in your hand: click something built (fence section, gate, house, cage, trap, bonfire, campfire) to dismantle it and recover its materials." },
-  { id: "pickaxe", group: "tools", name: "Pickaxe", requires: ["hammer"], cost: { stones: 4, branches: 2 },
-    text: "With it in your hand: click an outcrop to break off rock; the stones fall around it and must be picked up. The outcrop never runs out." },
-  { id: "shovel", group: "tools", name: "Shovel", requires: ["axe"], cost: { branches: 3, stones: 2 },
-    text: "With it in your hand: click a fruit bush, tall grass or flowers to dig it up and carry it; then, with the sapling in your hand, click where you want to replant it." },
-  { id: "bow", group: "tools", name: "Bow and arrows", requires: ["axe", "tannedHide", "sharpBone", "resin"], cost: { branches: 3, rope: 2, tannedHide: 1, sharpBone: 1, resin: 1 },
-    text: "Bow with its arrows (a single object). With it in your hand: click a land animal less than 9 cells away to shoot it (the axe only reaches 4.5). It also works against the jaguar." },
-  { id: "jar", group: "tools", name: "Jar", requires: ["knife"], cost: { openCoconut: 2 },
-    text: "Stores and carries water: with it in your hand, click a lake to fill it (5 water). Used for the cage's trough. Made from 2 open coconuts (break whole ones with a tool: Ctrl+click on them)." },
-  { id: "trap", group: "capture", name: "Trap", requires: ["knife", "rope"], cost: { branches: 4, rope: 1 },
-    text: "With it in your hand, click the ground to place it. It needs fruit or berries as bait: a small mammal goes in to eat and is trapped alive. Click it to pick it up (with whatever is inside)." },
-  { id: "cage", group: "capture", name: "Cage", requires: ["trap", "axe"], cost: { branches: 8, rope: 2 },
-    text: "With it in your hand, click the ground to place it. It holds 4 animals: click it to put in the ones from your inventory, give them food and water, take them out or pick it up." },
-];
 const FIRE = {                                       // light and protection radius (cells)
   torch: { light: 2.2, protects: 2 },
   campfire:   { light: 3.5, protects: 3 },
@@ -49,12 +9,42 @@ const FIRE = {                                       // light and protection rad
 const TORCH_DURATION = 0.55;                           // days of flame of a torch (a night and a bit)
 const hand = { item: null, torchLeft: 0 };        // the hand slot: { type, amount } or null (outside the inventory)
 const inHand = () => hand.item?.type ?? null;
-const amountOf = t => (inventory.find(r => r && r.type === t)?.amount || 0) + (inHand() === t ? hand.item.amount : 0);
+const amountOf = t => inventory.reduce((s, r) => s + (r && r.type === t ? r.amount : 0), 0) + (inHand() === t ? hand.item.amount : 0);   // every slot of that type, plus the hand
 // materials for crafting and building: what you carry plus what is in an open chest or the house you are in (no need to move it)
 const nearbyStores = () => [openChestRef?.storage, player.inside?.storage].filter(Boolean);
 const inStores = t => nearbyStores().reduce((s, l) => s + l.reduce((m, r) => m + (r && r.type === t && !r.living ? r.amount : 0), 0), 0);
 const available = t => amountOf(t) + inStores(t);
-const hasMaterials = r => Object.entries(r.cost).every(([t, n]) => available(t) >= n);
+// Exact ingredients reserve their units before material categories are allocated.
+function materialPayment(r) {
+  const payment = Object.create(null);
+  const costs = Object.entries(r.cost);
+  for (const [type, amount] of costs) {
+    if (DEF[type] || !MATERIAL_TYPES[type]) {
+      if (available(type) < amount) return null;
+      payment[type] = amount;
+    }
+  }
+  for (const [category, amount] of costs) {
+    if (DEF[category] || !MATERIAL_TYPES[category]) continue;
+    let left = amount;
+    for (const type of MATERIAL_TYPES[category]) {
+      const reserved = payment[type] || 0;
+      const take = Math.min(left, Math.max(0, available(type) - reserved));
+      if (take > 0) payment[type] = reserved + take;
+      left -= take;
+      if (!left) break;
+    }
+    if (left) return null;
+  }
+  return payment;
+}
+const hasMaterials = r => materialPayment(r) !== null;
+function payMaterials(r) {
+  const payment = materialPayment(r);
+  if (!payment) return false;
+  for (const [type, amount] of Object.entries(payment)) spendMaterial(type, amount);
+  return true;
+}
 function spendMaterial(t, n) {                       // from the inventory and the hand first, then from the open chest or the house
   const own = Math.min(n, amountOf(t)); if (own) spend(t, own);
   let left = n - own;
@@ -64,8 +54,10 @@ function spendMaterial(t, n) {                       // from the inventory and t
   });
   if (nearbyStores().length) renderContainers();
 }
-const FIRE_REACH = 2;                                // reference cells: "next to a fire" for recipes with needsFire
-const nearFire = () => player.i >= 0 && world.fires.some(o => burning(o) && wrapDistance(o.i, player.i) <= cellsFor(FIRE_REACH));
+const FIRE_REACH = 2;                                // reference cells: "next to a fire" for recipes that need a fire station
+const nearFire = () => player.i >= 0 && world.fires.some(o => DEF[o.type]?.station === "fire" && burning(o) && wrapDistance(o.i, player.i) <= cellsFor(FIRE_REACH));
+const STATIONS = { fire: nearFire };
+const atStation = r => !r.station || !!STATIONS[r.station]?.();
 const upgrades = new Set();                          // recipes with `container` already made (basket): made only once
 let basket = null, basketMadeAt = 0;                 // the basket: how many slots it adds to the inventory (null until it is made), and when
 const known = new Set();                             // recipes and builds made at least once: they stay in the workshop
@@ -76,15 +68,18 @@ const learned = r => toLearn(r).length === 0;
 const hasTool = r => !r.tools || r.tools.some(t => amountOf(t) > 0);
 const orList = l => l.map(t => an(nameOf(t))).join(" or ");
 const andList = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1];
-const canMake = r => learned(r) && hasTool(r) && hasMaterials(r) && (!r.needsFire || nearFire()) && !(r.container && upgrades.has(r.id));
+const canMake = r => workshopProduct(r.id) && learned(r) && hasTool(r) && hasMaterials(r) && atStation(r) && !(r.container && upgrades.has(r.id));
 function resetUpgrades() { upgrades.clear(); known.clear(); basket = null; inventory.length = SLOTS; inventory.fill(null); dropLadder(); }   // new game
 const cannotMake = r => !learned(r) ? `I do not know how yet: first I have to make ${andList(toLearn(r).map(id => an(nameOf(id))))}`
   : !hasTool(r) ? `I need ${orList(r.tools)} with me for that`
   : !hasMaterials(r) ? `For ${an(r.name.toLowerCase())} I need ${recipeText(r)}`
   : `I need a lit fire next to me for that`;
-function spend(type, n) {                            // takes n out of the inventory (and if it is not enough, from the hand); frees what becomes empty
-  const k = inventory.findIndex(r => r && r.type === type);
-  if (k >= 0) { const m = Math.min(n, inventory[k].amount); inventory[k].amount -= m; n -= m; if (!inventory[k].amount) inventory[k] = null; }
+function spend(type, n) {                            // takes n out of the inventory slots of that type, in order (and if it is not enough, from the hand); frees what becomes empty
+  for (let k = 0; k < inventory.length && n > 0; k++) {
+    const r = inventory[k];
+    if (!r || r.type !== type) continue;
+    const m = Math.min(n, r.amount); r.amount -= m; n -= m; if (!r.amount) inventory[k] = null;
+  }
   if (n > 0 && inHand() === type) { hand.item.amount -= n; if (hand.item.amount <= 0) hand.item = null; }
 }
 function swapSlot(k) {                            // key 1-0 or click: slot k goes to the hand and what was in the hand goes to that slot
@@ -110,7 +105,7 @@ function craftNow(id) {                              // tools, capture items and
   const r = RECIPES.find(r => r.id === id);
   if (!canMake(r)) { notify(cannotMake(r)); return; }
   if (!r.container && amountOf(id) === 0 && !inventory.includes(null) && hand.item) { notify(SAY.full); return; }
-  for (const [t, n] of Object.entries(r.cost)) spendMaterial(t, n);
+  if (!payMaterials(r)) return;
   learn(id);
   if (r.container) {                                 // a carried container instead of an item: it adds slots to the inventory
     inventory.push(...Array(r.container).fill(null)); basket = r.container; basketMadeAt = gameDay();   // more inventory slots
@@ -125,7 +120,7 @@ function lightFireAt(id, i) {                          // campfire or bonfire in
   const r = RECIPES.find(r => r.id === id);
   if (!canMake(r)) { notify(cannotMake(r)); return; }
   if (!canPlaceAt(i)) { notify("It will not fit there: I need a free spot"); return; }
-  for (const [t, n] of Object.entries(r.cost)) spendMaterial(t, n);
+  if (!payMaterials(r)) return;
   const o = addObject(i, id, { burnsUntil: nextDawn(), builtAt: gameDay() });
   world.fires.push(o); learn(id);
   const plantsNext = world.neighbors[i].some(j => j !== undefined && DEF[flammableAt(j)?.type]?.kind === "flora");   // they may catch fire (wildfire.js)
@@ -186,7 +181,7 @@ function dropBelongings(at) {
 }
 function safeSpot(awayFrom) {                          // a meadow away from where you fell, with no predator around and water not far
   const danger = i => { const [x, y] = toPixel(...world.cells[i]); return world.animals.some(a => SPECIES[a.type].hunt && !a.dead && !SPECIES[a.type].flies && Math.hypot(...wrapDelta(a.x - x, a.y - y)) < 12 * SQ3); };
-  const ok = (i, far) => terrain(i) === "grass" && !blockedForPlayer(i) && !objs(i).length && world.toWater[i] >= 3 && world.toWater[i] <= 12 &&
+  const ok = (i, far) => terrainHas(terrain(i), "inland") && !blockedForPlayer(i) && !objs(i).length && world.toWater[i] >= 3 && world.toWater[i] <= 12 &&
                           (awayFrom < 0 || wrapDistance(i, awayFrom) > cellsFor(far)) && !danger(i);
   for (const far of [15, 5, 0]) for (let t = 0; t < 400; t++) { const i = Math.floor(Math.random() * world.cells.length); if (ok(i, far)) return i; }
   return player.i;
@@ -267,7 +262,7 @@ function fireNear(x, y, margin = 0) {               // fire that protects that p
 }
 const FIRE_TYPES = ["campfire", "bonfire"];           // fires on the ground that can be fed
 // what goes on the fire: the plant-origin thing in the hand; otherwise wood, then grass, from the inventory
-const fuelToThrow = () => FUEL[inHand()] ? inHand() : amountOf("branches") > 0 ? "branches" : amountOf("grass") > 0 ? "grass" : null;
+const fuelToThrow = () => FUEL[inHand()] ? inHand() : AUTOMATIC_FUELS.find(type => amountOf(type) > 0) ?? null;
 function stokeNow(o) {                                  // throw one unit on a campfire or bonfire: it burns longer
   const t = fuelToThrow();
   if (!t) { notify(`I need something that burns (wood, grass…) for the ${o.type}`); return; }

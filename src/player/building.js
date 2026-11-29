@@ -1,20 +1,9 @@
 // =====================================================================================
 //  MAJOR BUILDINGS: HOUSE (SLEEP) AND FENCE BY POSTS (WITH GATE). Choosing where things go (also fires).
 // =====================================================================================
-const BUILDS = {
-  hut:     { name: "Hut", requires: ["rope", "knife"], cost: { branches: 12, grass: 20, rope: 3 }, dur: 10,
-            text: "A cone of branches and thatch over 3 cells. Choose where: the character builds it (10 s). Enter it to be safe from predators; from dusk you can sleep in it until dawn. No storage. Lasts 1 year." },
-  house:   { name: "House", hidden: true, requires: ["axe", "tannedHide"], cost: { branches: 30, stones: 15, rope: 6, tannedHide: 2 }, dur: 18,
-            text: "Marked green under the mouse if it fits. Choose where: the character builds it (18 s). Click it to enter: inside you are safe, you have a 20-slot storage and, at dusk or at night, you can sleep until dawn." },
-  fence:  { name: "Fence (by posts)", requires: ["rope"], tools: ["axe", "knife"], cost: { branches: 1, rope: 1 }, dur: 1,
-            text: "Click a cell to plant a post (1 wood + 1 rope; you need an axe or a knife with you). Each new post joins the nearest one with rails, filling the cells in between. No animal crosses it: yours do not get out and land predators do not get in. Keep marking cells until you press Esc or the icon again. With the hammer in your hand, click a post to take it out." },
-  chest: { name: "Chest", group: "capture", requires: ["axe", "rope"], cost: { branches: 6, rope: 2 }, dur: 5,   // shown in the Capture menu, next to the cage
-            text: "A wooden box in the cell you choose: it stays there (it cannot be moved). Click it to open its 10 slots above your inventory and drag things in and out. With the hammer, take it apart when it is empty." },
-  gate: { name: "Gate (post)", requires: ["fence"], tools: ["axe", "knife"], cost: { branches: 2, rope: 1 }, dur: 2,
-            text: "A fence post only the character can pass through. Costs 2 wood + 1 rope; you need an axe or a knife with you." },
-};
 const PLACED_FIRES = ["campfire", "bonfire"];
 const SHELTERS = ["house", "hut"];                    // built over several cells; entered to be safe (and sleep): see their `shelter` trait         // fires are also placed by choosing a cell
+const placementOf = type => DEF[type]?.build?.placement || DEF[type]?.recipe?.placement;
 let buildMode = null;                                  // "house" | "fence" | "gate" | "campfire" | "bonfire" | null: the next click chooses where
 let mouseWorld = null;                                // ground point under the mouse (to preview where things go)
 const FENCE_JOIN = 8;                                 // grid steps: a new post joins the nearest post this close
@@ -71,7 +60,7 @@ function pushOut(c) {                                 // animals standing on a c
   for (const a of world.animals) if (!SPECIES[a.type].flies && idxAt(a.x, a.y) === c) { const [dx, dy] = wrapDelta(x - a.x, y - a.y); a.x += dx; a.y += dy; a.moving = false; a.goal = null; }
 }
 const canBuild = id => learned(BUILDS[id]) && hasTool(BUILDS[id]) && hasMaterials(BUILDS[id]);
-function payBuild(id) { for (const [t, n] of Object.entries(BUILDS[id].cost)) spendMaterial(t, n); renderInventory(); }
+function payBuild(id) { payMaterials(BUILDS[id]); renderInventory(); }
 // the house is a rectangle of HOUSE_HALF world units around the anchor cell, along one of 6 directions (30° + 60°·k).
 // It takes every cell whose center falls under it. Small things on the ground are moved aside; trees, bushes or builds prevent it
 const STORAGE_SLOTS = 20, HOUSE_HALF = [1.45, 0.9];
@@ -90,7 +79,7 @@ function hutCells(a, k) {                             // the hut: a triangle of 
 const shelterCells = (type, a, k) => type === "hut" ? hutCells(a, k) : houseCells(a, k);
 function shelterFootprint(type, a) {                   // the cells it would take at a, turned the first way that fits (null if none)
   if (a === undefined) return null;
-  const free = i => i !== undefined && !isWater(terrain(i)) && world.outcropAt[i] < 0 && !world.houseAt.has(i) && !world.fenceAt?.has(i) &&
+  const free = i => i !== undefined && terrainHas(terrain(i), "buildable") && world.outcropAt[i] < 0 && !world.houseAt.has(i) && !world.fenceAt?.has(i) &&
                     objs(i).every(o => HOUSE_REMOVABLE.has(o.type));
   for (let k = 0; k < 6; k++) {
     const h = shelterCells(type, a, (k + (houseTurn || 0)) % 6);
@@ -141,24 +130,17 @@ function leaveHouse() {
   renderContainers(); renderWorkshop();
 }
 // ---- chest: built in a cell like a fire; its storage shows as a row above the inventory while it is open
-function placeChest(i) {
-  if (!canBuild("chest")) { notify(cannotMake(BUILDS.chest)); return; }
+function placeChest(i, type = "chest") {
+  if (!canBuild(type)) { notify(cannotMake(BUILDS[type])); return; }
   if (!canPlaceAt(i)) { notify("It will not fit there: I need a free spot"); return; }
-  for (const [t, n] of Object.entries(BUILDS.chest.cost)) spendMaterial(t, n);
-  const o = addObject(i, "chest", { storage: Array(CHEST_SLOTS).fill(null), builtAt: gameDay() });
-  if (buildMode === "chest") buildMode = null;
+  if (!payMaterials(BUILDS[type])) return;
+  const o = addObject(i, type, { storage: Array(CHEST_SLOTS).fill(null), builtAt: gameDay() });
+  if (buildMode === type) buildMode = null;
   renderInventory();
   if (o) world.chests.push(o);                         // it wears out in 2 years (durability.js)
-  if (o) { learn("chest"); notify(SAY.chestDone); openChest(o); }
+  if (o) { learn(type); notify(SAY.chestDone); openChest(o); }
 }
 // ---- hammer: dismantle what was built and recover its materials
-const RECOVERS = {                                    // what each thing gives back when dismantled
-  fence: BUILDS.fence.cost, gate: BUILDS.gate.cost, house: BUILDS.house.cost, hut: BUILDS.hut.cost, chest: BUILDS.chest.cost,
-  cage: { branches: 8, rope: 2 }, trap: { branches: 4, rope: 1 },
-  bonfire: { stones: 5 },                            // the wood already burned
-  campfire: {},                                         // only ashes remain
-};
-const DISMANTLE_DURATION = { chest: 2, fence: 1, gate: 1.5, house: 8, hut: 4, cage: 3, trap: 1, bonfire: 2, campfire: 1 };
 function allFit(types) {                          // is there room for one more of each of these at once? (roughly: a slot per new type)
   const newOnes = types.filter(t => !hasRoomWithoutSlot(t));
   return newOnes.length <= inventory.filter(r => !r).length + (hand.item ? 0 : 1);
@@ -174,7 +156,7 @@ function dismantle(o) {
   if (o.type === "house" && o.storage.some(Boolean)) { notify("I should empty the house first"); return; }
   if (DEF[o.type]?.shelter && (player.inside === o || player.house === o)) { notify("I have to get out first"); return; }
   if ((o.type === "chest" || o.type === "cage") && o.storage?.some(Boolean)) { notify(`I should empty the ${o.type} first`); return; }
-  const mat = { ...RECOVERS[o.type] };
+  const mat = { ...DEF[o.type].recover };
   if (o.type === "trap" && o.baitItem) mat[o.baitItem] = (mat[o.baitItem] || 0) + 1;
   const living = o.type === "trap" && o.prey ? [o.prey] : [];   // (a cage has to be emptied first)
   if (!allFit([...Object.keys(mat), ...living.map(v => v.type)])) { notify("I cannot carry what is inside"); return; }

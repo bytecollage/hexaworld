@@ -3,7 +3,7 @@ function restSpot(a, i) {                    // where each species spends the ni
   const where = SPECIES[a.type].nightRest;
   if (where === "water") return true;                                     // fish: wherever they are
   if (where === "lake") return world.lake[i] === 1;                       // frogs: inside the lake
-  const shore = terrain(i) === "sand" && world.toWater[i] === 1;             // turtles: at the edge of the beach…
+  const shore = terrainHas(terrain(i), "beach") && world.toWater[i] === 1;             // turtles: at the edge of the beach…
   return shore || (sizeOf(a) >= 1 && isWater(terrain(i)));                // …or, if adult, in the water
 }
 function nightRest(a) {                     // returns true if it is still, resting

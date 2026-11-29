@@ -1,5 +1,8 @@
 // Reeds: thin stems at lake edges.
 defineFlora({
+  place: [
+    { order: 10, terrain: "water", match: c => c.lake && c.toLand === 1 && c.r < 0.3 / CELL_AREA * 2 },
+  ],
   id: "reeds",
   name: "Reeds",
   draw(it) {                     // thin stems with brown spikes

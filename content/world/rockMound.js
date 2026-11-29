@@ -1,5 +1,7 @@
 // Outcrop: group of rounded rocks over 4 cells (stone source with the pickaxe).
 defineFeature({
+  biomes: ["temperate", "desert"],
+  accepts: { mine: { time: 3, gives: "stones", amount: 2 } },
   id: "rockMound",
   name: "Outcrop · rock mound",
   outcrop: true,

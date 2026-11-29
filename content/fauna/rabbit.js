@@ -1,6 +1,7 @@
 // Rabbits: Lives in burrows in meadows; eats tall grass and flowers.
 defineFauna({
   id: "rabbit",
+  home: "burrow",
   name: { one: "Rabbit", many: "Rabbits" },
   tags: ["huntable", "stunnable", "catchable", "smallPrey"],
   hide: 1, bones: 1,                                // given when its meat is cut

@@ -16,7 +16,10 @@ function diff(a, b, p) {
   if (typeof a !== "object" || a === null || typeof b !== "object" || b === null) { if (diffs++ < 40) console.log("DIFF", p, JSON.stringify(a), "→", JSON.stringify(b)); return; }
   for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) diff(a[k], b[k], p + "." + k);
 }
-if (base.length !== now.length) console.log("DIFF snapshot count", base.length, "→", now.length);
+if (base.length !== now.length) {
+  console.log("DIFF snapshot count", base.length, "→", now.length);
+  diffs++;
+}
 base.forEach((s, i) => diff(s, now[i], `[seed ${s.seed}${s.test ? " test" : ""} day ${Math.round(s.day)}]`));
 console.log(diffs ? `MISMATCH (${diffs} differences)` : `MATCH (${base.length} snapshots)`);
 process.exit(diffs ? 1 : 0);

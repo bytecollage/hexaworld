@@ -22,7 +22,7 @@ function visibleTo(p, d) {                            // can predator d see and 
   const at = SPECIES[p.type].needs;
   if (at?.house && p.inShelter) return false;            // in the burrow, safe
   if (at?.hidden && p.inShelter && !SPECIES[d.type].hunt?.findsHidden) return false;   // hidden in the forest: only the fox finds them
-  if (SPECIES[d.type].hunt?.fishInShallowOnly && FISH.has(p.type) && terrain(idxAt(p.x, p.y)) !== "water") return false;
+  if (SPECIES[d.type].hunt?.fishInShallowOnly && FISH.has(p.type) && !terrainHas(terrain(idxAt(p.x, p.y)), "shallow")) return false;
   return true;
 }
 function createAnimal(type, x, y, extra = {}) {         // creates an animal of any species with all its fields
@@ -46,19 +46,26 @@ function wellFed(a) {                            // to breed: no strong hunger i
   if (e.hunt) return gameDay() - a.lastMeal < e.hunt.cycle * 1.3;
   return true;
 }
-function flowersNear(i, radius) {                        // flower tufts at `radius` cells or less
+function foodPlantsNear(type, i, radius) {                        // flower tufts at `radius` cells or less
   const seenOnes = new Set([i]); let layer = [i], n = 0;
   for (let r = 0, R = radius * CELL_SCALE; r <= R; r++) {   // radius in reference cells
     const nextPt = [];
-    for (const c of layer) { n += howMany(c, "flowers"); for (const j of world.neighbors[c]) if (j !== undefined && !seenOnes.has(j)) { seenOnes.add(j); nextPt.push(j); } }
+    for (const c of layer) { n += howMany(c, type); for (const j of world.neighbors[c]) if (j !== undefined && !seenOnes.has(j)) { seenOnes.add(j); nextPt.push(j); } }
     layer = nextPt;
   }
   return n;
 }
-function updatePollination() {                     // fruit trees and bushes with a beehive within ≤6 cells and flowers within ≤3 give all their fruit
-  const cells = new Set(world.animals.filter(a => hasTag(a.type, "pollinator") && !a.toRemove).map(a => a.tree.i));
-  world.hiveDist = distances(i => cells.has(i));
-  world.flowerDist = distances(i => hasType(i, "flowers"));
+function updatePollination() {
+  world.pollination = Registry.fauna.filter(d => d.pollinates && activeInBiome(d)).map(d => {
+    const rule = d.pollinates;
+    const cells = new Set(world.animals.filter(a => a.type === d.id && !a.toRemove).map(a => a.tree.i));
+    return {
+      ...rule,
+      toPollinator: distances(i => cells.has(i)),
+      toFlower: distances(i => hasType(i, rule.flower)),
+    };
+  });
 }
-const pollinated = i => !!world.hiveDist && world.hiveDist[i] >= 0 && world.hiveDist[i] <= 6 &&
-                        world.flowerDist[i] >= 0 && world.flowerDist[i] <= 3;
+const pollinated = i => world.pollination?.some(rule =>
+  rule.toPollinator[i] >= 0 && rule.toPollinator[i] <= rule.radius &&
+  rule.toFlower[i] >= 0 && rule.toFlower[i] <= rule.flowerRadius);

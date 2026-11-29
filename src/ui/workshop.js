@@ -33,7 +33,12 @@ const RECIPE_ICON = {
   // the Tools group: the pickaxe (with a smaller head) and axe icons themselves, crossed
   toolsGroup: `<svg viewBox="0 0 24 24"><g transform="matrix(0.637 0.884 -0.884 0.637 15.67 -7.77)"><path d="M10.8 7.6 L13 7 L17.8 22 L15.6 22.6 Z" fill="#9a6a38" stroke="#4e3219" stroke-width=".9"/><g transform="translate(12 6.6) scale(0.62) translate(-12 -6.6)"><path d="M1.6 10.4 C4.4 6 9 4 12 4.4 C15 4 19.6 6 22.4 10.4 C18.8 8.6 15.4 8 12 8.6 C8.6 8 5.2 8.6 1.6 10.4 Z" fill="#8f8b84" stroke="#4f4c47" stroke-width="1"/><path d="M3 9.2 C6 7 9 6 12 6.2" fill="none" stroke="#c9c5bc" stroke-width=".8"/><path d="M10.6 6.2 L13.6 8.6 M13.6 6.2 L10.6 8.6" stroke="#c9a66b" stroke-width="1.3" stroke-linecap="round"/></g></g><g transform="matrix(0.848 -0.035 0.035 0.848 0.764 3.437)"><path d="M6.6 3.6 L8.8 2.6 L19.6 21.2 L17.4 22.2 Z" fill="#9a6a38" stroke="#4e3219" stroke-width=".9"/><path d="M9.6 6.6 C7 4 3.2 4.6 2 7.2 C3.6 9.4 3.4 12.6 2.6 14.6 C5.6 15.4 9.2 13.4 11.6 10.4 Z" fill="#8f8b84" stroke="#4f4c47" stroke-width="1"/><path d="M2.6 7.6 C4 9.8 3.8 12.4 3.2 14" fill="none" stroke="#d2cec6" stroke-width="1"/><path d="M8.6 7.4 L11.4 5.8 M9.6 9.2 L12.4 7.6 M10.6 11 L13.4 9.4" stroke="#c9a66b" stroke-width="1.3" stroke-linecap="round"/></g></svg>`,
 };
-const recipeText = r => Object.entries(r.cost).map(([t, n]) => `${n} ${t === "branches" ? "wood" : RESOURCE_NAME[t].toLowerCase()}`).join(" + ");
+const materialName = t => (t === "branches" ? "wood" : RESOURCE_NAME[t] || t).toLowerCase();
+const recipeText = r => Object.entries(r.cost).map(([t, n]) => {
+  const types = !DEF[t] && MATERIAL_TYPES[t]?.filter(id => activeInBiome(DEF[id]) || available(id) > 0);
+  const name = materialName(types?.length === 1 ? types[0] : t);
+  return types?.length > 1 ? `${n} ${name} (${types.map(materialName).join(" or ")})` : `${n} ${name}`;
+}).join(" + ");
 let workshopOpen = null, workshopNearFire = null;
 function watchFireForWorkshop() {                      // recipes made next to a fire light up when you get there (slow systems tick)
   const n = nearFire();
@@ -45,10 +50,11 @@ function watchFireForWorkshop() {                      // recipes made next to a
 const WORKSHOP_GROUPS = [["fire", "campfire", "Fire"], ["crafts", "craftsGroup", "Crafts"], ["tools", "toolsGroup", "Tools"], ["capture", "captureGroup", "Capture"], ["construction", "constructionGroup", "Construction"]];
 const APPEAR_MS = 700;                                  // a new rung's animation
 const groupAppearedAt = {};
-const recipeShown = r => !(r.container && upgrades.has(r.id)) && (world.testMap || known.has(r.id) || learned(r) && hasMaterials(r));
-const buildShown = id => !BUILDS[id].hidden && (world.testMap || known.has(id) || learned(BUILDS[id]) && hasMaterials(BUILDS[id]));   // hidden: not available yet (the house)
+const workshopProduct = id => !DEF[id].biomes || activeInBiome(DEF[id]);
+const recipeShown = r => workshopProduct(r.id) && !(r.container && upgrades.has(r.id)) && (world.testMap || known.has(r.id) || learned(r) && hasMaterials(r));
+const buildShown = id => workshopProduct(id) && !BUILDS[id].hidden && (world.testMap || known.has(id) || learned(BUILDS[id]) && hasMaterials(BUILDS[id]));   // hidden: not available yet (the house)
 const whyNot = r => !learned(r) ? `\n(first make: ${toLearn(r).map(nameOf).join(", ")})` : !hasTool(r) ? `\n(carry ${orList(r.tools)})`
-  : !hasMaterials(r) ? "\n(missing materials)" : r.needsFire && !nearFire() ? "\n(go next to a lit campfire or bonfire)" : "";
+  : !hasMaterials(r) ? "\n(missing materials)" : !atStation(r) ? "\n(go next to a lit campfire or bonfire)" : "";
 const needsText = r => (r.requires ? `\nLearned from: ${r.requires.map(nameOf).join(", ")}` : "") + (r.tools ? `\nTool: ${orList(r.tools)}` : "");
 function dropLadder() {                                 // (re)plays the ladder falling from the clock
   for (const g in groupAppearedAt) delete groupAppearedAt[g];
@@ -66,7 +72,7 @@ function renderWorkshop() {                             // one rung per group; o
     const options = recipes.map(r => {
       const ok = canMake(r);
       return `<button class="slot recipe ${ok ? "ready" : ""} ${buildMode === r.id ? "building" : ""}" data-recipe="${r.id}"
-                  title="${r.name} — ${recipeText(r)}${r.needsFire ? " (next to a lit fire)" : ""}\n${r.text}${needsText(r)}${ok ? "" : whyNot(r)}">${RECIPE_ICON[r.id]}</button>`;
+                  title="${r.name} — ${recipeText(r)}${r.station ? " (next to a lit fire)" : ""}\n${r.text}${needsText(r)}${ok ? "" : whyNot(r)}">${RECIPE_ICON[r.id]}</button>`;
     }).concat(buildButtons);
     if (!options.length) continue;                    // nothing to show yet: no rung
     groupAppearedAt[g] ??= now;

@@ -1,6 +1,16 @@
 // Loose stones: scattered and around outcrops; gathered as stones.
 defineItem({
+  tool: { verbs: ["stun"], reach: 4.5 },
+  outcropPlacement: { count: 4 },
+  place: [
+    { order: 90, terrain: "dune", fallback: true, match: c => hash(c.i, 68) < 0.06 / CELL_AREA },
+    { order: 80, terrain: "grass", fallback: true, match: c => hash(c.i, 68) < 0.015 / CELL_AREA },
+    { order: 20, terrain: "sand", match: c => c.r2 > 1 - 0.05 / CELL_AREA },
+  ],
+  materials: ["stone"],
+ 
   id: "stones",
+  biomes: ["temperate", "desert"],
   name: "Stones",
   icon: "🪨",
   groundName: "Loose stones",

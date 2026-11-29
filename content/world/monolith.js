@@ -1,5 +1,7 @@
 // Outcrop: a single tall rock over 4 cells (stone source with the pickaxe).
 defineFeature({
+  biomes: ["temperate", "desert"],
+  accepts: { mine: { time: 3, gives: "stones", amount: 2 } },
   id: "monolith",
   name: "Outcrop · stone monoliths",
   outcrop: true,

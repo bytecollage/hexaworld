@@ -211,7 +211,7 @@ Every species, plant, item, world feature and structure is **one file** that cal
 | `name`, `groundName`, `icon` | Display name (for items, the inventory name), name when lying on the ground, inventory icon. |
 | `layer: "low" \| "flat"` | Drawn flat on the ground without depth sorting / flat on the water under everything. |
 | `chart` | Label in the population chart. |
-| `tree: { life, fruit, fallFruit, fallCount, chopFruit(o, adult), shelter, sows, beehives, nests, sway }` | Trees: lifespan, fruit dropped in summer, fruit left when it dies (and how many), what chopping gives besides wood, counts for groves, autumn sowing chance, hosts beehives / eagle nests, how much it bends with the wind. |
+| `tree: { life, fruit, fallFruit, fallCount, shelter, sows, sway }` | Trees: lifespan, fruit dropped in summer, fruit left when it dies (and how many), what chopping gives besides wood, counts for groves, autumn sowing chance, how much it bends with the wind. |
 | `harvest: { gives, time, amount(o), ready(o), remove, take(o), stack(o) }` | What gathering it gives: item id, seconds, how many, whether it is ready, and whether the object is removed or changed (`take`). `stack(o)` instead gives back a whole inventory stack (the `pile` left by a fallen house). |
 | `food: { whole \| from: "fruit" \| units, preference, overgrazing }` | How animals eat it: whole (fruit), fruit by fruit (bush) or by units (grass 5, flowers 1); lower `preference` is eaten first; overgrazing kills it. |
 | `berries: { perSeason, withoutBees }` | Fruit at the start of spring and summer (bush). |
@@ -219,7 +219,7 @@ Every species, plant, item, world feature and structure is **one file** that cal
 | `plantable`, `sapling: { icon, name, ground }`, `movedByHouse`, `leaf`, `sprouts: { plant, ground, chance }`, `outcrop` | Dug up with the shovel; sapling item; pushed aside by a house; drawn on top of another plant's leaf; what a rotting fruit may sprout into (and what it is sown as from the hand); an outcrop kind. |
 | `harvest.knife: { more, faster }` | With the knife in the hand: the harvest gives `more` × the amount in `faster` × the time (tall grass). |
 | `strip: { gives, amount, adultAmount, time, rest }` | With the knife: a click cuts `amount` of `gives` from the plant without removing it (`adultAmount` from an adult tree; `stripNow`, tools.js), again after `rest` days (pine, fruit tree, bush). |
-| `useWith: { <hand item>: { take, gives, amount, time } }` | Items: Ctrl+click on a stack of it (in the inventory or an open container; the result stays in that container) with that item in the hand turns `take` of it into `amount` of `gives`, with the notice `say` (pine cones + torch → resin; coconut + a tool → open coconut; `useHandOn`, combine.js). The knife on any live animal is a rule of the engine. |
+| `accepts.combine: { <hand item>: { take, gives, amount, time } }` | Items: Ctrl+click on a stack of it (in the inventory or an open container; the result stays in that container) with that item in the hand turns `take` of it into `amount` of `gives`, with the notice `say` (pine cones + torch → resin; coconut + a tool → open coconut; `useHandOn`, combine.js). The knife on any live animal is a rule of the engine. |
 | (captives) | `captiveHealth(ind)` (capture.js): food/water left of a live animal and which runs out first; `healthBar(r)` for inventory slots and `worldBar()` (primitives.js) over traps and cages. |
 | `hoverable: true` | Structures: lit up (drawn brighter, with a golden outline on its cell) when the mouse is over it, and the pointer becomes a hand (chest, cage, trap; the house and the hut always are). |
 | `fuel` | Days of fire one unit adds when thrown on a campfire or bonfire (anything of plant origin; saplings use `sapling.fuel`). |
@@ -274,14 +274,14 @@ Delete (or comment out) its line in `content/registry.js`. The engine skips unre
 
 These are deliberate. They are core game mechanics, not species.
 
-- **Core resources of the player's crafting and tools.** Recipes and actions use `branches`, `stones`, `grass`, `berries`, `fruit`, `coconut`, `pineCone`, `hide`, `bones` and the crafts (`rope`, `sharpStone`, `sharpBone`, `tannedHide`, `resin`) by id (recipes, bait, stoking the bonfire, throwing stones). A recipe with `needsFire: true` is made only next to a burning campfire or bonfire.
+- **Core resources of the player's crafting and tools.** Actions use `branches`, `stones`, `grass`, `berries`, `fruit`, `coconut`, `pineCone`, `hide`, `bones` and the crafts (`rope`, `sharpStone`, `sharpBone`, `tannedHide`, `resin`) by id (recipes, bait, stoking the bonfire, throwing stones). A recipe with `station: "fire"` is made only next to a burning campfire or bonfire.
 - **Stacks:** `STACK_LIMIT` and `capOf(list)` (player/inventory.js) give a list's per-slot limit (inventory 20, chest 50, house 100, cage 10); `addStack(list, r)` puts a stack in, piling up with its type and then taking free slots, and leaves in `r` what did not fit; live animals and jars are `single` (one per slot). `store`, `storeStack`, `storeIndividual`, `moveBetween`, `quickMove` and `mergeSame` go through them; `store` leaves what does not fit on the ground (`dropStack`, world/cells.js: a pile as close as there is room).
 - **Shelters:** a structure with `shelter: { life, decayFrom, storage, nightOnly }` (house, hut) is built over cells (`SHELTERS`, `shelterFootprint`, `buildShelter`), listed in `world.houses`/`world.houseAt`, entered, slept in, worn and collapsed the same way. `BUILDS[id].hidden` keeps the house out of the menu.
 - **Curtain** (src/ui/loading.js): `curtain(down)` puts a black screen over everything but the clock (sleeping, Next day, waking up after death); the map is not drawn while it is down. `simulate(..., onYield)` pauses briefly every few steps so the clock is seen moving.
 - **Death** (crafting.js): `killPlayer` drops what you carry (`dropBelongings`); `wakeAfterDeath` runs to the next dawn and puts you in `safeSpot()` of the same map.
 - **Animal icons** (src/render/animalIcons.js): at boot each catchable species is drawn with its `draw` on the map canvas and copied to a small canvas (`ANIMAL_ICON`); slots use it as an image (`animalIconHTML`), cages and traps draw it (`drawAnimalIcon`). `drawItemIcon` draws any item's inventory icon in the world (piles).
-- **Materials:** `hasMaterials(r)` uses `available(t)`: the inventory and the hand plus an open chest or the house the character is in (`nearbyStores`); costs are paid with `spendMaterial(t, n)` (own things first). Opening or closing them re-renders the workshop.
-- **Skills:** a recipe (`RECIPES`, crafting.js) or build (`BUILDS`, building.js) may have `requires: [ids]` (things that must have been made before: the `known` set) and `tools: [ids]` (one of them carried, not used up). `canMake`/`canBuild` check them; `cannotMake(r)` gives the reason in the character's voice; the workshop (`recipeShown`, `whyNot`, `needsText`) shows only learned things and lists both in the hover text.
+- **Materials:** `hasMaterials(r)` uses `available(t)`: the inventory and the hand plus an open chest or the house the character is in (`nearbyStores`); `materialPayment(r)` reserves exact ingredients first and resolves category costs against the registered items. Exact IDs take precedence over category names. Costs are paid with `spendMaterial(t, n)` (own things first). Opening or closing them re-renders the workshop.
+- **Skills:** a recipe or build is declared on its content definition and indexed as `RECIPES` or `BUILDS` by `finalizeRegistry()`. Each may have `requires: [ids]` (things that must have been made before: the `known` set) and `tools: [ids]` (one of them carried, not used up). `canMake`/`canBuild` check them; `cannotMake(r)` gives the reason in the character's voice; the workshop (`recipeShown`, `whyNot`, `needsText`) shows only learned things and lists both in the hover text.
 - **Player structures.** Fire, trap, cage, fence and house logic lives in `src/player/` (crafting.js, capture.js, building.js). Their content files only hold the name and the drawing. Fence posts and gates are cell objects listed in `world.fenceAt`; a post cell is blocked for animals (`blocked`, `landZone`) and, unless it is a gate, for the character.
 - **Wear** (`src/player/durability.js`): uses per tool (`WEAR_PER_USE`), lifespans of structures (`LIFE_DAYS`: cages and chests, listed in `world.cages` and `world.chests`, 2 years), the house's 5 years (`HOUSE_LIFE`); `updateWear()` runs with the slow systems. Inventory stacks and built objects carry `wear` (0 new … 1 broken).
 - **The vegetation placement rules** (`src/world/placement.js`) and the test map setup.
@@ -325,6 +325,16 @@ Other dev-only files in `tools/`:
 | `rename.js`, `words.json` | The token-aware renamer and the Spanish→English word map used for the translation. |
 | `fingerprint.js`, `fp-adapter-*.js`, `run-fp.sh` | The pieces the commands above use. |
 
+The desert baseline was recorded with Node 20.11.0. To reproduce it, run `FP_BIOME=desert node --jitless tools/fingerprint-node.js > /tmp/desert.json` and compare with `node tools/compare-fp.js /tmp/desert.json tools/baseline-desert.json`. Use the same runtime when comparing interpreter fingerprints.
+
+## Biomes and player verbs
+
+- `defineTerrain()` registers color, rendering level, movement and terrain capabilities. The biome supplies the terrain IDs used by generation, the vegetation noise channels, water-source count and seasonal light.
+- `defineBiome()` registers a world preset. Definitions with `biomes` opt into those presets. Definitions without biome membership default to the temperate world for placement and spawning. Crafting remains shared.
+- `src/player/verbs.js` dispatches clicks in priority order. The held item declares `tool.verbs`; targets use `accepts` or an existing trait such as `harvest`, `grab` or `plantable`. Work and arrival checks run through the existing task system.
+- Placement rules are indexed by terrain. The primary pass stops at the first matching rule, then checks the fallback rules if the cell is still free. Grove, outcrop and test-map passes follow.
+- `node tools/validate.js` checks content before the element map is generated. `node tools/new-element.js fauna example --like deer --biome desert` scaffolds an editable definition from a registered file.
+
 ## The element map
 
 `hexaworld.html` is a static page (open it by double-click) that shows the crafting tree, where each resource comes
@@ -333,11 +343,11 @@ It is **generated**; never edit it by hand. The comment at its top explains it.
 
 | Command | What it does |
 |---|---|
-| `node tools/elements/build.js` | Rewrites `hexaworld.html` from the content definitions (`tools/elements/extract.js` reads them without a browser), `RECIPES` and `BUILDS`. |
-| `tools/elements/capture.sh` | Draws every animal, plant and world feature with the game (headless Chrome, fixed seeds, no wind) and saves them with the inventory and workshop icons in `tools/elements/pictures.json`. Run it when a drawing or an icon changes. |
+| `node tools/elements/build.js` | Rewrites `hexaworld.html` and its classic-script assets under `docs/elements/` from the content definitions (`tools/elements/extract.js` reads them without a browser), `RECIPES` and `BUILDS`. |
+| `tools/elements/capture.sh` | Draws every animal, plant and world feature with the game (headless Chrome, fixed seeds in each biome, no wind) and saves them with the inventory and workshop icons in `tools/elements/pictures.json`. Run it when a drawing or an icon changes. |
 
 - The page layout is `tools/elements/template.html`.
-- Rules coded in the engine rather than in traits (what chopping gives, what each tool does, a few ecosystem links) are written by hand in `tools/elements/build.js` ("ENGINE RULES"). **When such a rule changes, update it there too** and regenerate. [CONTENT_MODEL_PLAN.md](CONTENT_MODEL_PLAN.md) describes how to turn them into traits.
+- The map reads interaction and ecology traits from content. Felling yields, dismantling times and returns, animal-part yields, wildfire residues and water capacity are declared on the corresponding definitions.
 
 ## Conventions
 

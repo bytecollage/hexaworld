@@ -1,5 +1,5 @@
 function generate() {
-  const N = world.N;
+  const N = world.N, ground = biome().terrains;
   world.mirrors = computeMirrors(N);
   world.cells = []; world.index.clear();
   for (let q = -N; q <= N; q++) for (let r = -N; r <= N; r++) if (dist(q, r) <= N) {
@@ -57,14 +57,14 @@ function generate() {
     for (let i = 0; i < n; i++) if (!isLand[i] && toContinent[i] + toIsland[i] <= shortest + cellsFor(1.5) + wobble[i] * cellsFor(2.5)) shelf[i] = 1;
   }
   world.base = Array.from({ length: n }, (_, i) => {
-    if (isLand[i]) return toWater[i] === 1 || (toWater[i] === 2 && fine[i] > 0.6) ? "sand" : "grass";
+    if (isLand[i]) return toWater[i] === 1 || (toWater[i] === 2 && fine[i] > 0.6) ? ground.shore : ground.inland;
     const d = seaSteps[i] / CELL_SCALE + (wobble[i] - 0.5) * 3;         // distance to land, in reference cells, bent
-    if (sea[i] !== seaId || toLand[i] <= 1 || d <= 2 || shelf[i]) return "water";   // lakes, the strip along the coast, the shelves
-    return d <= 5 + fine[i] * 3 ? "medium" : "deep";                     // then medium depth and, further out to sea, ocean
+    if (sea[i] !== seaId || toLand[i] <= 1 || d <= 2 || shelf[i]) return ground.shallow;   // lakes, the strip along the coast, the shelves
+    return d <= 5 + fine[i] * 3 ? ground.medium : ground.deep;                     // then medium depth and, further out to sea, ocean
   });
   if (world.testMap) {                              // test map: a guaranteed lake near the center
     const l = idx(cellsFor(5), cellsFor(-3)), [lq, lr] = world.cells[l];
-    for (let i = 0; i < n; i++) if (dist(...canon(world.cells[i][0] - lq, world.cells[i][1] - lr)) <= cellsFor(1)) world.base[i] = "water";
+    for (let i = 0; i < n; i++) if (dist(...canon(world.cells[i][0] - lq, world.cells[i][1] - lr)) <= cellsFor(1)) world.base[i] = ground.shallow;
   }
   world.fine = fine;
   world.painted.clear();
@@ -72,14 +72,16 @@ function generate() {
   world.outcropAt = new Int32Array(n).fill(-1);  // cell -> outcrop occupying it (-1: none)
   world.outcrops = [];
   recomputeDistances();
-  if (!world.lake.some(Boolean)) {                   // always a lake (land animals need one to drink, or none are placed):
+  const waterSources = biome().waterSources ?? 1;
+  const existingSources = world.freshWater.some(Boolean) ? 1 : 0;
+  for (let source = existingSources; source < waterSources; source++) {                   // always a lake (land animals need one to drink, or none are placed):
     let c = -1;                                      // dug at the land cell farthest from the water
-    for (let i = 0; i < n; i++) if (terrain(i) === "grass" && (c < 0 || world.toWater[i] > world.toWater[c])) c = i;
+    for (let i = 0; i < n; i++) if (terrainHas(terrain(i), "inland") && (c < 0 || world.toWater[i] > world.toWater[c])) c = i;
     if (c >= 0 && world.toWater[c] >= 3) {
       const r = Math.min(cellsFor(2), cellsFor(world.toWater[c] - 2));
-      for (const i of cellsAround(c, r)) world.base[i] = "water";
+      for (const i of cellsAround(c, r)) world.base[i] = ground.shallow;
       recomputeDistances();
-    }
+    } else break;
   }
 
   $("radius").textContent = N;
@@ -106,6 +108,8 @@ function computeLakes() {               // lake = water not connected to the sea
   for (let i = 0; i < n; i++) if (water(i)) sz[comp[i]] = (sz[comp[i]] || 0) + 1;
   const sea = Object.keys(sz).length ? +Object.entries(sz).sort((a, b) => b[1] - a[1])[0][0] : -2;
   world.lake = new Uint8Array(n); world.lakeShore = new Uint8Array(n); world.lakeEdge = new Uint8Array(n);
+  world.drinkEdge = world.lakeEdge;
+  world.freshWater = world.lake;
   for (let i = 0; i < n; i++) if (water(i) && comp[i] !== sea) world.lake[i] = 1;
   // shore: the land strip next to a lake (as wide as the beach around it, 2 steps); edge: the cells touching the water (to drink)
   const toLake = stepDistances(i => world.lake[i] === 1);
@@ -121,13 +125,8 @@ function colorOf(i) {
     const v = (hash(i, 9) - 0.5) * 14;
     return [128 + v, 120 + v, 104 + v].map(x => Math.round(x));
   }
-  const t = terrain(i), [r, g, b] = TERRAIN_COLOR[t], dT = world.toLand[i], dA = world.toWater[i], f = world.fine[i];
-  let v = 0;
-  if (t === "water") v = 14 - Math.min(dT, 4) * 6 + (f - 0.5) * 8;          // lighter next to the shore
-  else if (t === "medium") v = 8 - (dT - 3) * 2.5 + (f - 0.5) * 6;
-  else if (t === "deep") v = 6 - Math.min(dT - 6, 14) * 1.8;           // darker further out to sea
-  else if (t === "sand") v = (f - 0.5) * 14;
-  else v = 6 - Math.min(dA, 12) * 1.4 + (f - 0.5) * 22;                    // somewhat darker inland
+  const def = TERRAIN[terrain(i)], [r, g, b] = def.color;
+  let v = def.shade?.({ toLand: world.toLand[i], toWater: world.toWater[i], fine: world.fine[i] }) ?? 0;
   v += (hash(i, 9) - 0.5) * 8;
   return [r + v, g + v, b + v].map(x => Math.max(0, Math.min(255, Math.round(x))));
 }

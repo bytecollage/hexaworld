@@ -10,7 +10,7 @@ defineItem({
   movedByHouse: true,
   harvest: { gives: "coconut", time: 0.5, amount: () => 1, remove: true },
   sprouts: { plant: "palm", ground: "sand", chance: 0.8 },
-  useWith: { knife: OPEN_COCONUT, axe: OPEN_COCONUT, hammer: OPEN_COCONUT, pickaxe: OPEN_COCONUT, stones: OPEN_COCONUT },
+  accepts: { combine: { knife: OPEN_COCONUT, axe: OPEN_COCONUT, hammer: OPEN_COCONUT, pickaxe: OPEN_COCONUT, stones: OPEN_COCONUT } },
   draw(it) {                       // coconut fallen at the foot of the palm
     const p = it.p, scl = cam.zoom * p[2], tall = scl * Math.max(Math.sin(cam.tilt * Math.PI / 180), 0.45);
     ctx.beginPath(); groundEllipse(it.x, it.y, 0.12, 0.09); ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.fill();

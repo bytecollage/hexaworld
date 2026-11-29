@@ -6,7 +6,7 @@ A plan to execute later: **every element of the game declares everything about i
 - the documentation ([hexaworld.html](hexaworld.html), the element map) is derived from the definitions with no rule written by hand;
 - another developer can add a tree, an animal, a resource or **a whole new ecosystem (desert, arctic…)** with new files only.
 
-Status: **proposal, not started** (written 2026-11-27). Phase 0 (the element map) is done. Read [ARCHITECTURE.md](ARCHITECTURE.md) and [BEHAVIOR.md](BEHAVIOR.md) first.
+Status: The version 2 implementation includes registry-driven recipes, verb dispatch, placement rules, terrain and biome definitions, content validation, a desert preset and the element map workflow. Content now also declares felling yields, animal parts, wildfire residues, filling capacity and dismantling effects. Read [ARCHITECTURE.md](ARCHITECTURE.md) and [BEHAVIOR.md](BEHAVIOR.md) first.
 
 ---
 
@@ -271,6 +271,23 @@ Each phase is one pull request, verified with the fingerprints (quick on the PR,
 Phases 1–3 can each be done independently; 4 must come before 5; 6 can start any time after 2.
 
 ---
+
+## Version 2 implementation checklist
+
+- [x] Register recipes and builds with content and resolve workshop material categories.
+- [x] Dispatch world clicks through ordered verbs, with tool capabilities, ranges and wear declared in content.
+- [x] Index terrain placement rules and move key fertilization, pollination and seed-dispersal rules into content.
+- [x] Register terrain capabilities, rendering levels and movement costs.
+- [x] Select one biome per world and apply biome-specific generation, population and seasons.
+- [x] Provide shared animal archetypes, a scaffolding command and a Node validator.
+- [x] Provide the desert's dunes, oases, plants, animals and crafting materials.
+- [x] Generate the element map and its assets, filter by biome and compare relations in CI.
+- [x] Move felling, dismantling, filling, animal-part and wildfire outputs into content and derive their element-map relations.
+- [x] Validate nested declarations and resolve exact ingredients, material categories, tools, stations and prerequisites per biome.
+- [x] Capture the new desert elements with the game renderer.
+- [x] Verify the complete browser fingerprint suite in Chrome. All 10 snapshots matched the baseline.
+
+The element-map validation, regeneration, and relation diff were also exercised locally. This copy has no GitHub remote on which to run the workflow.
 
 ## 8. Risks and how to handle them
 

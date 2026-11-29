@@ -1,8 +1,21 @@
 // Trap: baited with fruit or berries, catches a small mammal alive.
 const TRAP_LID_SECONDS = 0.35;                      // how long the lid takes to fall when an animal goes in
 defineStructure({
+  tool: { wear: 0.2 },
+  recover: { branches: 4, rope: 1 },
+  accepts: { bait: true, place: true, dismantle: { time: 1 } },
+ 
   id: "trap",
   name: "Trap",
+  recipe: {
+    placement: "carry",
+    group: "capture",
+    requires: ["knife", "rope"],
+    text: "With it in your hand, click the ground to place it. It needs fruit or berries as bait: a small mammal goes in to eat and is trapped alive. Click it to pick it up (with whatever is inside).",
+    cost: { wood: 4, rope: 1 },
+    time: 3,
+    order: 16,
+  },
   hoverable: true,                                  // lit up under the mouse, like the house, the chest and the cage
   draw(it) {                     // box of sticks (turned its own way in the world) with its lid propped open; the bait on the floor;
                                  // when an animal goes in, the lid falls shut over the opening

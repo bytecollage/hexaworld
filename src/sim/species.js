@@ -8,4 +8,4 @@ const sizeOf = a => {
   return c ? lerp(c.min, 1, Math.min(1, Math.max(0, (gameDay() - a.born) / c.days))) : 1;
 };
 const zoneOf = a => { const e = SPECIES[a.type]; return e.animalZone ? (i => e.animalZone(i, a)) : e.zone; };
-const landZone = i => world.outcropAt[i] < 0 && !world.houseAt?.has(i) && !world.fenceAt?.has(i) && (terrain(i) === "grass" || world.lakeShore[i] === 1);
+const landZone = i => world.outcropAt[i] < 0 && !world.houseAt?.has(i) && !world.fenceAt?.has(i) && (terrainHas(terrain(i), "inland") || world.lakeShore[i] === 1);

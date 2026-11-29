@@ -1,14 +1,19 @@
 // Coconut palm: beach only; drops coconuts in summer.
 defineFlora({
+  biomes: ["temperate", "desert"],
+  place: [
+    { order: 10, terrain: "sand", match: c => c.toWater === 1 && c.r < 0.2 / CELL_AREA },
+  ],
   id: "palm",
+  pollinated: { full: [0.5, 1, 2], reduced: [0.4, 1, 0] },
   name: "Coconut palm",
   chart: "Palms",
+  accepts: { burn: { gives: "charcoal", amount: [2, 5] }, chop: { time: [3, 5], material: "branches", wood: [5, 10], fruit: "coconut", amount: [0, 10] } },
   tree: {
     sway: 0.07,                          // how much it bends with the wind (the grass bends far more)
     life: [200, 360],                               // days (10-18 years)
     fruit: "coconut",                               // dropped in summer
     fallFruit: "coconut",                           // left when it dies (adults: 1-2)
-    chopFruit: (o, adult) => ["coconut", adult ? 10 : 0],
   },
   sapling: { icon: "🌴", name: "Palm sapling", ground: "sand", fuel: 0.05 },
   draw(it) {                    // curved trunk, leaves and coconuts

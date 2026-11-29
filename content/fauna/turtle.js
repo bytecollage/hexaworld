@@ -25,7 +25,7 @@ defineFauna({
   },
   nightRest: "beach",                               // at night at the edge of the beach (adults also in the water)
   swimSpeed: 3,                                     // three times faster in the water
-  grab: { meat: a => sizeOf(a) >= 1 ? 3 : 1 },     // caught by hand: alive, or as meat with the knife in the hand
+  grab: { amount: [1, 3], meat: a => sizeOf(a) >= 1 ? 3 : 1 },     // caught by hand: alive, or as meat with the knife in the hand
   live: { icon: "🐢", name: "Live turtle", diet: ["fruit", "berries", "flowers"], needs: { thirst: 2, hunger: 2, dies: 10 } },
   draw(it) {                    // shell seen in perspective, head toward where it goes; grows with age
     const a = it.a, d = a.dir, f = sizeOf(a) * 1.25, step = a.moving ? Math.sin(a.phase * 6) * 0.05 * f : 0;

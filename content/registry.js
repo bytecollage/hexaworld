@@ -6,18 +6,43 @@
 //  that must come before the files that use them.
 // =====================================================================================
 const CONTENT = [
+  "biomes/temperate/terrains.js", "biomes/temperate/biome.js",
+  "biomes/desert/terrains.js", "biomes/desert/biome.js",
   // ---- fauna
-  "fauna/_smallMammal.js",
+  "archetypes/landAnimals.js", "fauna/_smallMammal.js",
   "fauna/deer.js", "fauna/coati.js", "fauna/raccoon.js", "fauna/opossum.js", "fauna/armadillo.js",
   "fauna/turtle.js", "fauna/frog.js", "fauna/fish.js", "fauna/school.js", /* "fauna/bigFish.js", (removed: only small fish and schools) */ "fauna/whale.js",
   "fauna/rabbit.js", "fauna/peccary.js", "fauna/crab.js", "fauna/parrot.js", "fauna/beehive.js",
   "fauna/jaguar.js", "fauna/fox.js", "fauna/eagle.js", "fauna/caiman.js", "fauna/shark.js", "fauna/heron.js", "fauna/gull.js", "fauna/vulture.js",
+  "biomes/desert/fauna/camel.js", "biomes/desert/fauna/jerboa.js", "biomes/desert/fauna/fennec.js",
+  "biomes/desert/fauna/lizard.js", "biomes/desert/flora/cactus.js", "biomes/desert/items/cactusSap.js",
+  "biomes/desert/flora/agave.js", "biomes/desert/items/agaveFiber.js",
   // ---- flora
   "flora/pine.js", "flora/fruitTree.js", "flora/palm.js", "flora/bush.js", "flora/tallGrass.js", "flora/flowers.js",
   "flora/waterLily.js", "flora/lotus.js", "flora/reeds.js",
   // ---- items (on the ground and in the inventory)
   "items/branches.js", "items/stones.js", "items/fruit.js", "items/coconut.js", "items/pineCone.js", "items/groundAxe.js", "items/pile.js",
-  "items/inventory.js",
+  "items/berries.js",
+  "items/grass.js",
+  "items/meat.js",
+  "items/hide.js",
+  "items/bones.js",
+  "items/rope.js",
+  "items/sharpStone.js",
+  "items/sharpBone.js",
+  "items/tannedHide.js",
+  "items/resin.js",
+  "items/openCoconut.js",
+  "items/charcoal.js",
+  "items/torch.js",
+  "items/knife.js",
+  "items/axe.js",
+  "items/hammer.js",
+  "items/pickaxe.js",
+  "items/shovel.js",
+  "items/bow.js",
+  "items/jar.js",
+  "items/basket.js",
   // ---- world features
   "world/nest.js", "world/burrow.js", "world/rockMound.js", "world/monolith.js",
   // ---- structures

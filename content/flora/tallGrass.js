@@ -1,5 +1,9 @@
 // Tall grass: 5 units of plant food per tuft; regrows, spreads in spring and dies if overgrazed.
 defineFlora({
+  testPlacement: { replace: { ground: "grass", minWater: 4, maxWater: 6 } },
+  place: [
+    { order: 60, terrain: "grass", match: c => c.meadow > 0.6 && c.r2 < 0.7 * (c.meadow > 0.7 ? 2.3 : 1) / CELL_AREA },
+  ],
   id: "tallGrass",
   name: "Tall grass",
   chart: "Tall grass tufts",

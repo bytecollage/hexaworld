@@ -99,7 +99,6 @@ function hurtFlash() {                                  // a red flash over the 
   el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
 }
 // fighting back: with the knife or the axe in the hand, a click on the predator attacking you strikes it (no throwing)
-const STRIKE = { knife: 35, axe: 50 };                  // damage per hit (its health: 100)
 const STRIKE_GAP = 0.8;                                 // game seconds between two strikes
 function attackerAt(px, py) { return animalAt(px, py, a => a.attacksPlayer && !a.dead, 1.5); }
 function strike(a, tool) {
@@ -109,7 +108,7 @@ function strike(a, tool) {
   player.struckAt = gameDay(); player.route = [];
   wearTool(tool);
   if (rnd() > 0.75) { notify("I missed!"); return; }
-  const left = hurt(a, STRIKE[tool], HEAL_PER_DAY.animal);
+  const left = hurt(a, DEF[tool].tool.strike, HEAL_PER_DAY.animal);
   if (left <= 0) {
     Object.assign(a, { dead: true, deadAt: gameDay(), moving: false, attacksPlayer: null, backOff: null, chaseTarget: null, cause: "hunted" });
     recordDeath(a, "killed by the character");

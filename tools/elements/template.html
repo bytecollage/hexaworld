@@ -144,7 +144,7 @@ aside li small{color:var(--mute)}
       <h1>hexaworld element map</h1>
       <p class="find" id="find">Every species, plant, item and building in the game, and how they depend on each other.</p>
     </div>
-    <div class="search"><label for="q">Find an element</label><input id="q" list="names" autocomplete="off" placeholder="bow, deer, resin…"><datalist id="names"></datalist></div>
+    <div class="search"><label for="biomeFilter">Biome</label><select id="biomeFilter"><option value="">All biomes</option></select><label for="q">Find an element</label><input id="q" list="names" autocomplete="off" placeholder="bow, deer, resin…"><datalist id="names"></datalist></div>
   </div>
   <nav class="tabs" aria-label="Views">
     <a href="#tree" data-v="tree">Crafting tree</a><a href="#sources" data-v="sources">Where things come from</a><a href="#eco" data-v="eco">Ecosystem</a><a href="#hand" data-v="hand">In your hand</a>
@@ -180,12 +180,37 @@ aside li small{color:var(--mute)}
   <aside id="card" aria-live="polite"></aside>
 </main>
 <footer class="foot">Generated on {{GENERATED}} from the game files. To refresh it, run <code>node tools/elements/build.js</code> (and <code>tools/elements/capture.sh</code> when a drawing changed). Rules: <a href="BEHAVIOR.md">BEHAVIOR.md</a> · code: <a href="ARCHITECTURE.md">ARCHITECTURE.md</a> · next steps: <a href="CONTENT_MODEL_PLAN.md">CONTENT_MODEL_PLAN.md</a> · <a href="index.html">play the game</a></footer>
+<script src="docs/elements/elements.js"></script>
+<script src="docs/elements/pictures.js"></script>
 <script>
 {
-const D = /*DATA*/null;
+const D = { ...ELEMENTS, img: ELEMENT_PICTURES };
+const biomeFilter = document.getElementById("biomeFilter");
+for (const b of D.biomes) biomeFilter.add(new Option(b.name, b.id));
+const chosenBiome = new URLSearchParams(location.search).get("biome") || "";
+biomeFilter.value = chosenBiome;
+biomeFilter.addEventListener("change", () => {
+  const next = new URL(location.href);
+  if (biomeFilter.value) next.searchParams.set("biome", biomeFilter.value);
+  else next.searchParams.delete("biome");
+  location.href = next.href;
+});
 const N = D.nodes;
-const KIND = { resource: "Resource", craft: "Craft", tool: "Tool", fire: "Fire", capture: "Capture", build: "Construction", plant: "Plant", animal: "Animal", predator: "Predator", feature: "World feature", special: "World" };
-const kc = id => { const n = N[id]; if (!n) return "--k-feature"; return n.sub === "water" && n.kind !== "predator" ? "--k-water" : "--k-" + n.kind; };
+if (chosenBiome) {
+  for (const id of Object.keys(N)) if (N[id].biomes && !N[id].biomes.includes(chosenBiome)) delete N[id];
+  D.tree = D.tree.filter(e => N[e.f] && N[e.t]);
+  D.eco = D.eco.filter(e => N[e.f] && N[e.t]);
+  D.src = D.src.filter(e => N[e.res] && (e.from === "workshop" || N[e.from]));
+  D.hand = D.hand.filter(e => N[e.hand] || !e.hand || ["hand", "seed", "ctrl"].includes(e.hand))
+    .map(e => ({ ...e, targets: e.targets.filter(id => N[id]) })).filter(e => e.targets.length);
+  D.danger = D.danger.filter(e => N[e.id]);
+  D.fuel = D.fuel.filter(e => N[e.id]);
+  D.captive = D.captive.filter(e => N[e.id]);
+  const terrainNames = Object.values(N).filter(d => d.kind === "terrain").map(d => d.name);
+  document.getElementById("find").textContent = terrainNames.join(" · ");
+}
+const KIND = { resource: "Resource", craft: "Craft", tool: "Tool", fire: "Fire", capture: "Capture", build: "Construction", plant: "Plant", animal: "Animal", predator: "Predator", feature: "World feature", special: "World", terrain: "Terrain" };
+const kc = id => { const n = N[id]; if (!n) return "--k-feature"; if (n.kind === "terrain") return "--k-feature"; return n.sub === "water" && n.kind !== "predator" ? "--k-water" : "--k-" + n.kind; };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const nm = id => N[id]?.name ?? id;
 const hex = id => `<i class="hex" style="--c:var(${kc(id)})"></i>`;
@@ -197,8 +222,23 @@ let sel = "bow", view = "tree";
 // ---- derived facts about the crafting tree
 const prodSet = new Set(D.tree.map(e => e.t));
 const costOf = id => D.tree.filter(e => e.t === id && e.r === "cost");
+function costGroups(id) {
+  const groups = new Map();
+  for (const e of costOf(id)) {
+    const key = e.category ? "category:" + e.category : e.f;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(e);
+  }
+  return [...groups.values()];
+}
 function rawTotals(id, mult = 1, acc = {}) {
-  for (const e of costOf(id)) { if (costOf(e.f).length) rawTotals(e.f, mult * e.q, acc); else acc[e.f] = (acc[e.f] || 0) + mult * e.q; }
+  for (const group of costGroups(id)) {
+    if (group.length > 1) return null;
+    const [edge] = group;
+    if (costOf(edge.f).length) {
+      if (!rawTotals(edge.f, mult * edge.q, acc)) return null;
+    } else acc[edge.f] = (acc[edge.f] || 0) + mult * edge.q;
+  }
   return acc;
 }
 function closure(id, dir, rels, edges) {
@@ -214,9 +254,9 @@ Object.keys(N).forEach(id => { if (prodSet.has(id) || D.tree.some(e => e.f === i
 const learnPath = id => [...closure(id, "up", ["learn"], D.tree)];
 {
   const deepest = Object.keys(tier).sort((a, b) => tier[b] - tier[a] || learnPath(b).length - learnPath(a).length)[0];
-  const rt = rawTotals(deepest), units = Object.values(rt).reduce((a, b) => a + b, 0);
+  const rt = rawTotals(deepest), units = Object.values(rt || {}).reduce((a, b) => a + b, 0);
   const rel = D.tree.length + D.eco.length + D.src.length;
-  document.getElementById("find").innerHTML = `<b>${Object.keys(N).length}</b> elements joined by <b>${rel}</b> relations, all read from the content files. The longest chain ends in the <b>${esc(nm(deepest))}</b>: ${learnPath(deepest).length} things to make first and ${units} units of raw material.`;
+  document.getElementById("find").innerHTML = `<b>${Object.keys(N).length}</b> elements joined by <b>${rel}</b> relations, all read from the content files. The longest chain ends in the <b>${esc(nm(deepest))}</b>: ${learnPath(deepest).length} things to make first ${rt ? "and " + units + " units of raw material" : "with several choices of raw material"}.`;
 }
 
 // ---- layered graph
@@ -330,14 +370,15 @@ function drawCard() {
   const im = D.img?.[id], pic = !im ? hex(id) : `<span class="pic${im.map ? "" : " ui"}" style="--c:var(${kc(id)})">${im.src ? `<img src="${esc(im.src)}" alt="">` : `<span>${esc(im.emoji)}</span>`}</span>`;
   let h = `<h2>${pic}${esc(n.name)}</h2><p class="kind">${KIND[n.kind] || n.kind}${n.sub === "tree" ? " · tree" : n.sub === "water" ? " · water" : ""}${tier[id] ? ` · step ${tier[id]} of the crafting tree` : ""}</p>`;
   if (ex.text) h += `<p class="note" style="margin:0 0 6px">${esc(ex.text)}</p>`;
-  const cost = T.filter(e => e.t === id && e.r === "cost").map(e => `<li>${e.q} × ${lk(e.f)}</li>`);
+  if (n.summary) h += `<p>${esc(n.summary)}</p>`;
+  const cost = costGroups(id).map(group => `<li>${group[0].q} × ${group.map(e => lk(e.f)).join(" or ")}</li>`);
   const learn = T.filter(e => e.t === id && e.r === "learn").map(e => `<li>${lk(e.f)}</li>`);
   const tools = T.filter(e => e.t === id && e.r === "tool").map(e => `<li>${lk(e.f)}</li>`);
   h += sec("Costs", cost) + sec("Make first", learn) + sec("Carry one of", tools);
   if (ex.fire) h += `<p class="note">Only next to a lit campfire or bonfire.</p>`;
   if (ex.hidden) h += `<p class="note">Hidden from the build menu for now.</p>`;
   const rt = rawTotals(id), lp = learnPath(id);
-  if (Object.keys(rt).length && cost.length) h += `<h3>All raw materials, crafts included</h3><div class="totals">${Object.entries(rt).map(([k, v]) => `<span>${v} ${esc(nm(k))}</span>`).join("")}</div>`;
+  if (rt && Object.keys(rt).length && cost.length) h += `<h3>All raw materials, crafts included</h3><div class="totals">${Object.entries(rt).map(([k, v]) => `<span>${v} ${esc(nm(k))}</span>`).join("")}</div>`;
   if (lp.length > 1) h += `<h3>Whole learning path (${lp.length})</h3><p style="margin:0">${lp.sort((a, b) => tier[a] - tier[b]).map(lk).join(", ")}</p>`;
   const usedIn = T.filter(e => e.f === id).map(e => `<li>${lk(e.t)} <small>${e.r === "cost" ? e.q + " used up" : e.r === "learn" ? "learned from it" : "carried"}</small></li>`);
   h += sec("Opens", usedIn);

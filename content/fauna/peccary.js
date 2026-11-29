@@ -1,6 +1,7 @@
 // Peccaries: Omnivore in herds; competes with deer for fruit and tall grass.
 defineFauna({
   id: "peccary",
+  home: "grove",
   name: { one: "Peccary", many: "Peccaries" },
   tags: ["huntable", "bigPrey"],
   meat: 3,

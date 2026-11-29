@@ -1,5 +1,8 @@
 // Water lily: floating leaf, lakes only.
 defineFlora({
+  place: [
+    { order: 20, terrain: "water", match: c => c.lake && c.r < 0.35 / CELL_AREA * 2 },
+  ],
   id: "waterLily",
   name: "Water lily",
   layer: "flat",                                    // drawn flat on the water, under everything else
