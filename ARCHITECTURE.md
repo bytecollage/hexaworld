@@ -306,7 +306,7 @@ The simulation is deterministic for a given seed, so a "fingerprint" of a run ca
 | `node tools/compare-fp.js /tmp/fp.json tools/baseline.json` | Compares a full run with its baseline. |
 | `tools/smoke.sh index.html /tmp/shot.png` | Loads the real page, saves a screenshot and prints script errors and registry warnings. |
 
-The current baselines were recorded on 2026-11-27 from `index.html` with normal maps of radius 100 (`FP_RADIUS`): quick run about 1.5 min, full run about 1.5 h on a Mac (the simulation has grown since the first ones).
+The current baselines were recorded on 2026-11-29 from `index.html` (after the jaguars and foxes started wading after fish) with normal maps of radius 100 (`FP_RADIUS`): quick run about 1.5 min, full run about 1.5 h on a Mac (the simulation has grown since the first ones).
 
 Notes on the tools:
 
