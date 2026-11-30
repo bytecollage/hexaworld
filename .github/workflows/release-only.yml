@@ -1,0 +1,20 @@
+# main only accepts pull requests from `release` (see ARCHITECTURE.md, "Branches and releases"). Merging to main
+# publishes the game on GitHub Pages. Required to merge.
+name: Only from release
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  from-release:
+    name: Only from release
+    runs-on: ubuntu-latest
+    steps:
+      - name: The pull request comes from release
+        env:
+          HEAD: ${{ github.head_ref }}
+        run: |
+          if [ "$HEAD" = release ]; then echo "From release: OK"; exit 0; fi
+          echo "::error::main only accepts pull requests from release (this one comes from $HEAD). Open it against release instead."
+          exit 1

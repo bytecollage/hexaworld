@@ -1,32 +1,49 @@
+# Element map: checks that the files behind hexaworld.html (docs/elements/elements.js and pictures.js, and the page
+# itself) are generated from the current content. See ARCHITECTURE.md, "The element map" and "Branches and releases".
+#  - On every pull request to `release`: validates the content, regenerates the map and fails if the committed files
+#    differ from the generated ones (the regenerated files are kept as an artifact). Required to merge. The run's
+#    summary lists the relations that change against the base branch.
+#  - By hand (Actions → Element map → Run workflow, on a working branch): regenerates the map, optionally refreshing
+#    the pictures with Chrome, and commits the result to that branch.
 name: Element map
+
 on:
   pull_request:
-  push:
-    branches: [main]
-    paths: ["content/**", "src/**", "tools/**", ".github/workflows/elements.yml"]
+    branches: [release]
   workflow_dispatch:
     inputs:
       pictures:
         type: boolean
         default: false
-        description: Refresh pictures with Chrome
+        description: Refresh the pictures with Chrome (capture.sh)
+
 permissions:
-  contents: write
+  contents: write                                  # only used when run by hand (commits the result to that branch)
+
 jobs:
   elements:
+    name: Element map
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - run: node tools/validate.js
-      - if: '${{ inputs.pictures }}'
+
+      - name: Validate the content
+        run: node tools/validate.js
+
+      - name: Refresh the pictures
+        if: ${{ inputs.pictures }}
         run: tools/elements/capture.sh
         env:
           CHROME: google-chrome
           CHROME_FLAGS: --no-sandbox
-      - run: node tools/elements/build.js
-      - if: github.event_name == 'pull_request'
+
+      - name: Generate the element map
+        run: node tools/elements/build.js
+
+      - name: Relations that change
+        if: github.event_name == 'pull_request'
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
@@ -43,9 +60,31 @@ jobs:
             diff -u /tmp/elements-old.txt /tmp/elements-new.txt || test "$?" = 1
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+
+      - name: The committed map is up to date
+        if: github.event_name == 'pull_request'
         run: |
+          # the generation date at the top of hexaworld.html does not count
+          if git diff --exit-code -I 'generated on [0-9-]*' -- hexaworld.html docs/elements tools/elements/pictures.json; then exit 0; fi
+          echo "::error::The element map is out of date: run 'node tools/elements/build.js' (and 'tools/elements/capture.sh' if a drawing changed) and commit hexaworld.html and docs/elements/"
+          { echo '### The element map is out of date'; echo "Run \`node tools/elements/build.js\` and commit \`hexaworld.html\` and \`docs/elements/\` (the generated files are in this run's artifacts)."; } >> "$GITHUB_STEP_SUMMARY"
+          exit 1
+
+      - name: Keep the generated files
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: element-map
+          path: |
+            hexaworld.html
+            docs/elements/
+            tools/elements/pictures.json
+
+      - name: Commit the result to this branch
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          case "$GITHUB_REF_NAME" in main|release) echo "::error::Run it on a working branch, not on $GITHUB_REF_NAME"; exit 1;; esac
           git add hexaworld.html docs/elements tools/elements/pictures.json
-          if git diff --cached --quiet; then exit 0; fi
+          if git diff --cached --quiet; then echo "The element map did not change"; exit 0; fi
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Regenerate element map'
           git push

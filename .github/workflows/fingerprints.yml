@@ -1,12 +1,14 @@
-# Fingerprints: runs the simulation for a few fixed worlds and compares the result with the saved baseline
-# (tools/baseline-quick.json or tools/baseline.json). See ARCHITECTURE.md, "Verifying a refactor".
-#  - On every pull request: the quick check (about 2 minutes).
+# Seeds (fingerprints): runs the simulation for a few fixed worlds (seeds) and compares the result with the saved
+# baselines (tools/baseline-quick.json or tools/baseline.json, and tools/baseline-desert.json). See ARCHITECTURE.md,
+# "Verifying a refactor" and "Branches and releases".
+#  - On every pull request to `release`: the quick check (about 2 minutes) and the desert check. Required to merge.
 #  - By hand (Actions → Fingerprints → Run workflow): quick or full (1-2 hours); with "update", the result is
 #    committed to that branch as the new baseline (after a change of behavior made on purpose).
 name: Fingerprints
 
 on:
   pull_request:
+    branches: [release]
   workflow_dispatch:
     inputs:
       run:
@@ -28,6 +30,7 @@ concurrency:
 
 jobs:
   fingerprints:
+    name: Seeds
     runs-on: ubuntu-latest
     timeout-minutes: 300
     env:
@@ -37,6 +40,10 @@ jobs:
       BASELINE: ${{ (github.event_name == 'pull_request' || inputs.run == 'quick') && 'tools/baseline-quick.json' || 'tools/baseline.json' }}
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4                # the desert baseline was recorded with this Node (interpreter fingerprints)
+        with:
+          node-version: 20.11.0
 
       - name: Chrome and Node versions
         run: $CHROME --version && node --version
@@ -56,6 +63,14 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Desert seed
+        if: ${{ !inputs.update }}
+        run: |
+          set -o pipefail
+          FP_BIOME=desert node --jitless tools/fingerprint-node.js > fp-desert.json
+          node tools/compare-fp.js fp-desert.json tools/baseline-desert.json | tee compare-desert.txt
+          { echo "### Desert seed"; echo '```'; tail -21 compare-desert.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Keep the result
         if: always()
         uses: actions/upload-artifact@v4
@@ -64,6 +79,8 @@ jobs:
           path: |
             fp-result.json
             compare.txt
+            fp-desert.json
+            compare-desert.txt
           if-no-files-found: ignore
 
       - name: Save it as the new baseline
