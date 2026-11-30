@@ -64,8 +64,8 @@ jobs:
       - name: The committed map is up to date
         if: github.event_name == 'pull_request'
         run: |
-          # the generation date at the top of hexaworld.html does not count
-          if git diff --exit-code -I 'generated on [0-9-]*' -- hexaworld.html docs/elements tools/elements/pictures.json; then exit 0; fi
+          # the generation date (top comment and footer of hexaworld.html) does not count
+          if git diff --exit-code -I '[Gg]enerated on [0-9-]*' -- hexaworld.html docs/elements tools/elements/pictures.json; then exit 0; fi
           echo "::error::The element map is out of date: run 'node tools/elements/build.js' (and 'tools/elements/capture.sh' if a drawing changed) and commit hexaworld.html and docs/elements/"
           { echo '### The element map is out of date'; echo "Run \`node tools/elements/build.js\` and commit \`hexaworld.html\` and \`docs/elements/\` (the generated files are in this run's artifacts)."; } >> "$GITHUB_STEP_SUMMARY"
           exit 1
