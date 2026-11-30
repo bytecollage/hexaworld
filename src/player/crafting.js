@@ -74,7 +74,7 @@ const learned = r => toLearn(r).length === 0;
 const hasTool = r => !r.tools || r.tools.some(t => amountOf(t) > 0);
 const orList = l => l.map(t => an(nameOf(t))).join(" or ");
 const andList = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1];
-const canMake = r => workshopProduct(r.id) && learned(r) && hasTool(r) && hasMaterials(r) && atStation(r) && !missingWorkTools(r).length && carriedFits(r);
+const canMake = r => workshopProduct(r.id) && !r.hidden && learned(r) && hasTool(r) && hasMaterials(r) && atStation(r) && !missingWorkTools(r).length && carriedFits(r);
 function resetUpgrades() { upgrades.clear(); known.clear(); basket = null; basketType = null; inventory.length = SLOTS; inventory.fill(null); dropLadder(); }   // new game
 const cannotMake = r => !learned(r) ? `I do not know how yet: first I have to make ${andList(toLearn(r).map(id => an(nameOf(id))))}`
   : !hasTool(r) ? `I need ${orList(r.tools)} with me for that`

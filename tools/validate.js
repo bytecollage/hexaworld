@@ -49,7 +49,7 @@ const nestedFields = {
   tool: "verbs reach wear strike dropped fill hit length",
   outcropPlacement: "count",
   sprouts: "plant ground chance",
-  recipe: "group text cost time order requires station container lasts placement",
+  recipe: "group text cost time order requires station container lasts placement hidden",
   build: "placement requires tools text label cost time order group hidden",
   shelter: "life decayFrom storage shape",
   terrains: "inland shore shallow medium deep",

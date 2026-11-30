@@ -1,5 +1,5 @@
-// Workbench: a rough table over 2 cells. Next to it, with the knife and the hammer, the axe, the pickaxe, the shovel, the
-// spear and the trap are made (recipes with station "workbench"); every job there wears the knife and the hammer.
+// Workbench: a rough table over 2 cells. Next to it, with the knife and the hammer, the axe, the shovel, the spear, the
+// trap and the cage are made (recipes with station "workbench"); every job there wears the knife and the hammer.
 defineStructure({
   accepts: { useWorkbench: true, dismantle: { time: 3 } },
   recover: { branches: 6, rope: 1 },
@@ -10,7 +10,7 @@ defineStructure({
   build: {
     placement: "workbench",
     requires: ["knife", "hammer"],
-    text: "A rough table over 2 cells, built where you choose (you can have several). Next to it, carrying the knife and the hammer, you make the axe, the pickaxe, the shovel, the spear and the trap: click it to open its menu. Every job wears the knife and the hammer. Lasts 2 years; the hammer takes it apart.",
+    text: "A rough table over 2 cells, built where you choose (you can have several). Next to it, carrying the knife and the hammer, you make the axe, the shovel, the spear, the trap and the cage (in their own menus). Every job wears the knife and the hammer. Lasts 2 years; the hammer takes it apart.",
     label: "Workbench",
     cost: { wood: 8, rope: 2 },
     time: 6,
