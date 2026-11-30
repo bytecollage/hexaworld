@@ -313,7 +313,7 @@ The current baselines were recorded on 2026-11-27 from `index.html` with normal 
 Notes on the tools:
 
 - They are **dev tools** (Node + headless Chrome), not part of the game. They use Chrome at its macOS path; set `CHROME` (and `CHROME_FLAGS`) to use another one, as GitHub Actions does.
-- **On GitHub** (`.github/workflows/fingerprints.yml`): every pull request runs the quick check against `tools/baseline-quick.json` and fails on any difference (the differences are in the run's summary). By hand (Actions → Fingerprints → Run workflow) you choose quick or full, and with **update** the result is committed to that branch as the new baseline. Each run keeps its `fp-result.json` and the comparison as a downloadable artifact.
+- **On GitHub** (`.github/workflows/fingerprints.yml`, check **Seeds**): every pull request to `release` runs the quick check against `tools/baseline-quick.json` and the desert check against `tools/baseline-desert.json` (with Node 20.11.0), and fails on any difference (the differences are in the run's summary); it is required to merge (see "Branches and releases"). By hand (Actions → Fingerprints → Run workflow) you choose quick or full, and with **update** the result is committed to that branch as the new baseline. Each run keeps its `fp-result.json` and the comparison as a downloadable artifact.
 - They run Chrome with **`--js-flags=--jitless`**. With V8's JIT, long runs drift after a few dozen game days, and the drift depends on the code's bytes (even a renamed string changes it). This points to some floating-point operation whose result depends on the compiler tier. With the interpreter only, results are exact and comparable.
 - Cases run **one at a time** in fresh pages: parallel or shared runs are not reproducible either.
 - **Behavior changes need new baselines.** After an intended change, record new ones by running the full and quick commands on the new code and copying the output over the baseline files, or run the GitHub workflow by hand with **update** on the branch.
@@ -347,7 +347,20 @@ It is **generated**; never edit it by hand. The comment at its top explains it.
 | `tools/elements/capture.sh` | Draws every animal, plant and world feature with the game (headless Chrome, fixed seeds in each biome, no wind) and saves them with the inventory and workshop icons in `tools/elements/pictures.json`. Run it when a drawing or an icon changes. |
 
 - The page layout is `tools/elements/template.html`.
+- **On GitHub** (`.github/workflows/elements.yml`, check **Element map**): every pull request to `release` validates the content, regenerates the map and fails if the committed `hexaworld.html`, `docs/elements/` or `pictures.json` differ from the generated ones (the generation date does not count); the run's summary lists the relations that change. So regenerate and commit the map in the same pull request as the content change. Run by hand on a working branch, it regenerates the map (optionally the pictures too) and commits it there.
 - The map reads interaction and ecology traits from content. Felling yields, dismantling times and returns, animal-part yields, wildfire residues and water capacity are declared on the corresponding definitions.
+
+## Branches and releases
+
+```
+work branch ──PR──▶ release ──PR──▶ main ──▶ GitHub Pages (https://bytecollage.github.io/hexaworld/)
+```
+
+- **Every change goes in a pull request to `release`**, from a work branch. It can be merged when its required checks pass:
+  - **Seeds** (`fingerprints.yml`): the quick fingerprints and the desert one match their baselines. After a change of behavior made on purpose, commit new baselines in the same pull request (see "Verifying a refactor").
+  - **Element map** (`elements.yml`): the content is valid and the committed element map is the generated one.
+- **`main` only accepts pull requests from `release`**: the check **Only from release** (`release-only.yml`) fails for any other source branch. Merging to `main` publishes the game: GitHub Pages serves `main` as it is (no build step).
+- Both branches are protected on GitHub: no direct pushes, merges only through pull requests with those checks green.
 
 ## Conventions
 
