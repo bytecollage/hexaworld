@@ -65,7 +65,7 @@ function craft(id) {                           // checks now; materials are spen
   if (PLACED_FIRES.includes(id)) { chooseBuild(id); return; }   // fires: the next click chooses the cell
   const r = RECIPES.find(r => r.id === id);
   if (player.job?.recipe) {                     // already making something: it waits its turn
-    if (r.container) { if (player.job.recipe !== id && !craftQueue.includes(id) && canMake(r)) { craftQueue.push(id); renderWorkshop(); } return; }   // the basket: only one
+    if (r.container) { if (player.job.recipe !== id && !craftQueue.includes(id) && canMake(r)) { craftQueue.push(id); renderWorkshop(); } return; }   // a carried container: only one
     if (!canMake(r)) { notify(cannotMake(r)); return; }
     craftQueue.push(id); renderWorkshop(); return;
   }

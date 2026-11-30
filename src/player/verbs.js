@@ -32,6 +32,15 @@ const CLICK_VERBS = {
       goAndDo(fromCell, { type: "posts", cells: plan.cells, what: buildMode }); return true;
     }
   },
+  buildWorkbench({ cell }) {
+    if (placementOf(buildMode) === "workbench") {                                          // workbench: over the chosen cell and a neighbor
+      const f = workbenchFootprint(cell);
+      if (!f) { notify("It will not fit there: a workbench needs 2 free cells side by side"); return true; }
+      const fromCell = approachOf(f.cells);
+      if (fromCell === undefined) { notify(SAY.noWay); return true; }
+      goAndDo(fromCell, { type: "placeWorkbench", i: cell, cells: f.cells, what: buildMode }); return true;
+    }
+  },
   buildChest({ cell }) {
     if (placementOf(buildMode) === "chest") {                                              // chest: in the chosen cell
       if (!canPlaceAt(cell)) { notify("It will not fit there: I need a free spot"); return true; }
@@ -68,6 +77,13 @@ const CLICK_VERBS = {
     if (chest && !enables(t, "dismantle")) {
       if (player.i === cell || world.neighbors[player.i]?.includes(cell)) { player.route = []; openChest(chest); return true; }   // already next to it
       goAndDo(approachOf([cell]) ?? cell, { type: "openChest", o: chest }); return true;
+    }
+  },
+  useWorkbench({ cell, t }) {
+    const bench = world.houseAt.get(cell);                                     // workbench: go next to it and open its menu
+    if (acceptsVerb(bench?.type, "useWorkbench") && !enables(t, "dismantle")) {
+      if (adjacent(bench)) { player.route = []; openWorkbench(); return true; }
+      goAndDo(approachOf(bench.cells), { type: "useWorkbench", o: bench }); return true;
     }
   },
   openCage({ cell }) {

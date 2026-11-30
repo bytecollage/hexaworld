@@ -3,7 +3,8 @@ defineItem({
   tool: { verbs: ["dig"], wear: 0.06 },
   id: "shovel", name: "Shovel",
   recipe: {
-    group: "tools",
+    group: "workbench",
+    station: "workbench",                           // made only at a workbench, with the knife and the hammer
     requires: ["axe"],
     text: "With it in your hand: click a fruit bush, tall grass or flowers to dig it up and carry it; then, with the sapling in your hand, click where you want to replant it.",
     cost: { wood: 3, stone: 2 },

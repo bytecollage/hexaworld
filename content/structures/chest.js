@@ -7,7 +7,7 @@ defineStructure({
   name: "Chest",
   build: {
     placement: "chest",
-    group: "capture",
+    group: "containers",
     requires: ["axe", "rope"],
     text: "A wooden box in the cell you choose: it stays there (it cannot be moved). Click it to open its 10 slots above your inventory and drag things in and out. With the hammer, take it apart when it is empty.",
     label: "Chest",

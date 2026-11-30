@@ -83,10 +83,10 @@ function renderInventory() {                         // the first slot (against 
   const handSlot = `<div class="slot hand ${t ? "filled" : ""}" data-hand="1" data-full="${t ? 1 : 0}"
       title="${t ? `In hand: ${RESOURCE_NAME[t]} · click: put away` : "Empty hand · key 1-0: take what is in that slot"}">
       ${t ? icon(t) : ""}${t && hand.item.amount > 1 ? `<span class="qty">${hand.item.amount}</span>` : ""}${t === "jar" ? `<span class="water">💧${hand.item.water || 0}</span>` : ""}${flame}${wearBar(hand.item)}${healthBar(hand.item)}</div>`;
-  const slot = (r, k) => {                          // keys 1-0 for the first 10; the basket's come after them, Ctrl+1…5
-    const inBasket = k >= SLOTS, key = inBasket ? k - SLOTS + 1 : (k + 1) % 10;
+  const slot = (r, k) => {                          // keys 1-0 for the first 10; the basket's or backpack's come after them, Ctrl+1…0
+    const inBasket = k >= SLOTS, key = inBasket ? (k - SLOTS + 1) % 10 : (k + 1) % 10;
     return `<div class="slot${inBasket ? " basketSlot" : ""}" data-k="${k}" data-full="${r ? 1 : 0}"
-      title="${r ? `${RESOURCE_NAME[r.type] || r.type}: ${r.amount} · ` : ""}${inBasket ? `basket · Ctrl+${key}` : `key ${key}`}"><span class="keyHint">${key}</span>` +
+      title="${r ? `${RESOURCE_NAME[r.type] || r.type}: ${r.amount} · ` : ""}${inBasket ? `${(RESOURCE_NAME[basketType] || "basket").toLowerCase()} · Ctrl+${key}` : `key ${key}`}"><span class="keyHint">${key}</span>` +
       (r ? `${icon(r.type)}<span class="qty">${r.amount}</span>${r.type === "jar" ? `<span class="water">💧${r.water || 0}</span>` : ""}${wearBar(r)}${healthBar(r)}` : "") + `</div>`;
   };
   const extra = inventory.length > SLOTS ? `<div class="basketSlots">${inventory.slice(SLOTS).map((r, k) => slot(r, SLOTS + k)).join("")}</div>` : "";
