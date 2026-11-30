@@ -85,7 +85,7 @@ function placeElements() {
     }
     const d = DEF[o.type];
     if (d.food?.units) o.food = d.food.units;           // plant food units (tall grass 5, flowers 1)
-    if (d.berries) { o.fruit = d.berries.perSeason; world.bushes.push(o); }
+    if (d.berries) { o.fruit = 0; world.bushes.push(o); }   // its berries ripen little by little from the start of spring
   }
-  world.seasonKey = 0;                                 // spring of year 1: bushes start with fruit
+  world.seasonKey = 0;                                 // spring of year 1
 }

@@ -5,6 +5,7 @@ const SMALL_MAMMAL = Object.freeze({
   bones: 1,                                         // given when its meat is cut (no hide: too small)
   needs: {
     thirst: 1, hunger: 1, dies: 5, hidden: true, fleeing: 2,
+    winterRest: 0.3,                                // winter lethargy: hunger and starving at 30% (there is little food then)
     diet: Object.assign(new Set(["fruit", "bush", "flowers"]), { takesBait: true }),   // trap bait (fruit or berries) attracts them
   },
   life: { min: 40, max: 60 },

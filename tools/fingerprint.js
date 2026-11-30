@@ -1,5 +1,5 @@
 // Deterministic fingerprint of the simulation, used to prove that a refactor did not change behavior.
-// Needs a global `FP` adapter (see fp-adapter-*.js) that exposes the game's internals under neutral names.
+// Needs a global `FP` adapter (see fp-adapter-new.js) that exposes the game's internals under neutral names.
 // Writes the result as JSON into <pre id="fp-out"> and sets document.title = "FP_DONE".
 const DEFAULT_FP_CASES = [
   { seed: 1, test: false, days: [0, 40, 120] },

@@ -164,7 +164,7 @@ const playerInDanger = () => player.i >= 0 && !player.dead && !player.sleeping &
 //      (live animals run off; the basket is lost); you wake up the next morning somewhere safe on the same map.
 function killPlayer(text) {
   if (player.dead) return;
-  player.dead = true; player.route = []; player.task = null; player.job = null; player.repeat = null;
+  player.dead = true; player.route = []; player.task = null; player.job = null; player.repeat = null; clearCraftQueue();
   closeChest(); closeCage(); buildMode = null;
   dropBelongings(player.i);
   $("deathText").textContent = text;
@@ -260,7 +260,6 @@ function fireNear(x, y, margin = 0) {               // fire that protects that p
   }
   return null;
 }
-const FIRE_TYPES = ["campfire", "bonfire"];           // fires on the ground that can be fed
 // what goes on the fire: the plant-origin thing in the hand; otherwise wood, then grass, from the inventory
 const fuelToThrow = () => FUEL[inHand()] ? inHand() : AUTOMATIC_FUELS.find(type => amountOf(type) > 0) ?? null;
 function stokeNow(o) {                                  // throw one unit on a campfire or bonfire: it burns longer

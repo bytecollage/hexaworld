@@ -1,6 +1,9 @@
 // Herons: Stalks fish, frogs and crabs in shallow water.
 defineFauna({
   id: "heron",
+  tags: ["bird"],
+  takesOff: 4,                                  // flies off when the character comes closer than 4 cells
+  feathers: 3,                                    // cut with the knife, with its meat, when it is hunted
   name: { one: "Heron", many: "Herons" },
   zone: i => terrain(i) === "water" || (!blocked(i) && world.toWater[i] <= 1), step: 1, speed: 0.7, wait: [4, 12],
   life: { min: 150, max: 220 },
@@ -18,6 +21,7 @@ defineFauna({
     },
   },
   draw(it) {                      // white long-legged bird built along its heading; when lying in wait it stretches its neck
+    if ((it.a.alt || 0) > 0.05 || it.a.dead) { bird(it, { wings: "#e9e9e3", torso: "#f4f4f0", head: "#ffffff", wingspan: 0.5, altitude: 2, flap: 3 }); return; }   // flying off from the character, or hunted
     const [scl] = sizes(it), a = it.a, d = a.dir, P = (u, v, z) => bodyPoint(it.x, it.y, d, u, v, z);
     const seg = (A, B) => { if (A && B) { ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); } };
     shadow(it.x, it.y, 0.16);

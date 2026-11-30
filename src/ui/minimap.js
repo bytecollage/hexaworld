@@ -53,12 +53,24 @@ function drawMinimap() {
   }
   mctx.restore();
   mctx.save(); mctx.globalCompositeOperation = "destination-in"; mctx.drawImage(base, 0, 0); mctx.restore();
+  mctx.setTransform(mScale, 0, 0, mScale, mini.width / 2, mini.height / 2);
+  for (const o of world.houses || []) drawMiniHouse(o, dpr);   // houses and huts: where the safe places are
   if (player.i >= 0) {
     const [x, y] = toPixel(...world.cells[player.i]);
     mctx.setTransform(mScale, 0, 0, mScale, mini.width / 2, mini.height / 2);
     mctx.beginPath(); mctx.arc(x, y, 4 * dpr / mScale, 0, TAU);
     mctx.fillStyle = "#e5534b"; mctx.fill(); mctx.lineWidth = 1.5 * dpr / mScale; mctx.strokeStyle = "#fff"; mctx.stroke();
   }
+}
+function drawMiniHouse(o, dpr) {                    // a small house (walls, roof and a lit door) on the parchment, its size fixed on screen
+  const [cx, cy] = toPixel(...world.cells[o.i]), x = cx + (o.ox || 0), y = cy + (o.oy || 0), s = 8 * dpr / mScale, px = dpr / mScale;
+  mctx.beginPath();
+  mctx.moveTo(x - s, y + s); mctx.lineTo(x - s, y - s * 0.2); mctx.lineTo(x, y - s * 1.2);
+  mctx.lineTo(x + s, y - s * 0.2); mctx.lineTo(x + s, y + s); mctx.closePath();
+  mctx.lineJoin = "round";
+  mctx.lineWidth = 4 * px; mctx.strokeStyle = "#fff"; mctx.stroke();      // a white halo first: the parchment's sepia filter mutes colors, so it stands out by contrast
+  mctx.fillStyle = "#2b1a0a"; mctx.fill();                                 // dark walls and roof, readable on sand, grass and water alike
+  mctx.fillStyle = "#ffb000"; mctx.fillRect(x - s * 0.3, y + s * 0.15, s * 0.6, s * 0.85);   // the lit door
 }
 mini.addEventListener("click", e => {
   const b = mini.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;

@@ -164,13 +164,14 @@ function choosePrey(a, e) {
   const c = e.hunt, max = c.view * SQ3;
   let best = null, mv = Infinity;
   for (const p of world.animals) {
-    if (!c.preys.has(p.type) || !visibleTo(p, a) || heldNow(p)) continue;   // not one another predator is holding
+    if (!huntsIt(c, p) || !visibleTo(p, a) || heldNow(p)) continue;   // not one another predator is holding
     if (c.onlyWeak?.has(p.type) && !weak(p)) continue;
     if (c.hungryBig && BIG.has(p.type) && !weak(p) && a.hunger < 1.5) continue;
     if (fireNear(p.x, p.y)) continue;                  // next to a fire, preys are safe
     const d = distA(a, p);
     if (d > max) continue;
-    if (!e.flies && !zoneOf(a)(idxAt(p.x, p.y))) continue;           // outside its terrain
+    const at = idxAt(p.x, p.y);
+    if (!e.flies && !zoneOf(a)(at) && !(c.wades && FISH.has(p.type) && wadable(e, at))) continue;   // outside its terrain (or the water it wades into)
     const v = d * (weak(p) ? 0.5 : 1);
     if (v < mv) { mv = v; best = p; }
   }
@@ -199,7 +200,7 @@ function eatPrey(a, p) {
 function pursue(a, e, dt) {
   const c = e.hunt, nowDay = gameDay();
   let p = a.chaseTarget;
-  if (p && (!visibleTo(p, a) || distA(a, p) > (c.view + 3) * SQ3)) { p = a.chaseTarget = null; a.sprintSince = 0; }
+  if (p && (!visibleTo(p, a) || !huntsIt(c, p) || distA(a, p) > (c.view + 3) * SQ3)) { p = a.chaseTarget = null; a.sprintSince = 0; }   // (a bird that took off is gone)
   if (!p) {
     if ((a.searchFrom || 0) > nowDay) return rest(a, e, dt, true);   // does not search at every instant
     a.searchFrom = nowDay + 0.01;
@@ -290,7 +291,7 @@ function threatNearby(a, e) {
   const desperate = e.needs && (a.thirst >= PRESSING || a.hunger >= PRESSING);   // very thirsty or hungry: it takes the risk
   for (const d of world.predatorsNow) {
     const de = SPECIES[d.type], c = de.hunt;
-    if (!c.preys.has(a.type) || !visibleTo(a, d)) continue;
+    if (!huntsIt(c, a) || !visibleTo(a, d)) continue;
     if (desperate && !d.chaseTarget) continue;            // only one coming for it makes it run
     if (de.flies && !d.chaseTarget) continue;             // a bird circling high is no threat until it dives
     const seen = d.chaseTarget ? (c.stealth ?? 1) : d.eating > 0 ? 0.5 : d.moving ? 1 : 0.7;

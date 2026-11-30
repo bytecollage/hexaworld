@@ -73,7 +73,6 @@ function renderBasketButton() {                         // at the right end of t
     if (basket) b.title = `Basket: ${basket} more slots in the inventory · ${Math.max(0, Math.ceil(BASKET_LIFE * (1 - basketWear())))} days of use left`;
   }
 }
-const renderHouse = renderContainers;                   // older name, still used by the house code
 document.addEventListener("click", e => {
   const b = e.target.closest?.("[data-container]"); if (!b || b.disabled) return;
   const a = b.dataset.container;

@@ -33,11 +33,3 @@ function addStack(list, r, cap = capOf(list)) {         // puts the stack r into
   while (r.amount > 0) { const k = list.indexOf(null); if (k < 0) break; const m = Math.min(cap, r.amount); list[k] = { ...r, amount: m }; r.amount -= m; }
   return r.amount > 0 ? r : null;
 }
-function mergeSame(list, cap = capOf(list)) {           // tidies a list: each type packed into as few full slots as it needs, in place
-  for (const t of new Set(list.filter(r => r && !single(r)).map(r => r.type))) {
-    const ks = list.map((r, k) => r && r.type === t && !single(r) ? k : -1).filter(k => k >= 0);
-    let total = ks.reduce((n, k) => n + list[k].amount, 0);
-    const wear = Math.max(...ks.map(k => list[k].wear || 0)), proto = list[ks[0]];
-    for (const k of ks) { const m = Math.min(cap, total); list[k] = m ? { ...proto, amount: m, wear } : null; total -= m; }
-  }
-}

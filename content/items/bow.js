@@ -1,3 +1,9 @@
+// NOT IN THE GAME FOR NOW: this file is left out of content/registry.js; the spear (spear.js) took its place.
+// TODO when the bow comes back, made another way:
+//   - the arrows will need FEATHERS (the `feathers` item, cut with the knife from birds hunted on the ground) for their
+//     fletching: add `feathers` to the cost, and probably make the arrows a separate, used-up item;
+//   - it should hunt birds on the ground like the spear (the "shoot" verb already does it);
+//   - register it again in content/registry.js and update BEHAVIOR.md (workshop, wear) and the element map.
 // Bow and arrows: shoots land animals up to 9 cells away.
 defineItem({
   tool: { verbs: ["shoot"], wear: 0.025, reach: 9 },

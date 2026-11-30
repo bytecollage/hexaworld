@@ -105,10 +105,19 @@ const CLICK_VERBS = {
     }
   },
   shoot({ px, py, t }) {
-    if (enables(t, "shoot")) {                                                      // bow: shoot a land animal
-      const a = animalAt(px, py, a => HUNTABLE.has(a.type) && !a.dead && !(SPECIES[a.type].needs?.house && a.inShelter), 1.2);
+    if (enables(t, "shoot")) {                                                      // spear: throw it at a land animal or a bird on the ground
+      const a = animalAt(px, py, a => (HUNTABLE.has(a.type) || onGround(a)) && !a.dead && !(SPECIES[a.type].needs?.house && a.inShelter), 1.2);
       if (a) {
-        if (Math.hypot(...wrapDelta(a.x - player.x, a.y - player.y)) <= DEF[t].tool.reach * SQ3) shoot(a, t); else notify("Too far for my bow");
+        if (Math.hypot(...wrapDelta(a.x - player.x, a.y - player.y)) <= DEF[t].tool.reach * SQ3) shoot(a, t); else notify("Too far to throw my spear");
+        return true;
+      }
+    }
+  },
+  fish({ px, py, t }) {
+    if (enables(t, "fish")) {                                                       // spear: catch a fish or a school in the water
+      const a = animalAt(px, py, a => FISH.has(a.type) && !a.toRemove, 1.2);
+      if (a) {
+        if (Math.hypot(...wrapDelta(a.x - player.x, a.y - player.y)) <= DEF[t].tool.reach * SQ3) spearFish(a, t); else notify("Too far to throw my spear");
         return true;
       }
     }
@@ -119,6 +128,18 @@ const CLICK_VERBS = {
       if (a) {
         if (Math.hypot(...wrapDelta(a.x - player.x, a.y - player.y)) <= DEF[t].tool.reach * SQ3) { throwStone(a, t); return true; }
         notify("Too far to throw a stone"); return true;
+      }
+    }
+  },
+  knock({ cell, t }) {
+    if (enables(t, "knock")) {                     // throw a stone at a fruit tree: its fruit falls
+      const o = objs(cell).find(o => DEF[o.type]?.tree?.knock && o.fellAt === undefined);
+      if (o) {
+        const [x, y] = objectSpot(o);
+        if (Math.hypot(...wrapDelta(x - player.x, y - player.y)) > DEF[t].tool.reach * SQ3) { notify("Too far to throw a stone"); return true; }
+        const why = noFruitToKnock(o);
+        if (why) notify(why); else knockFruit(o, t);
+        return true;
       }
     }
   },
@@ -139,7 +160,7 @@ const CLICK_VERBS = {
   throw({ px, py, t }) {
     if (enables(t, "throw")) {                        // throw the axe at a nearby animal
       const a = animalAt(px, py, a => HUNTABLE.has(a.type) && !a.dead && !(SPECIES[a.type].needs?.house && a.inShelter), 1.1);
-      if (a && SPECIES[a.type].asTarget?.axeOnLand && isWater(terrain(idxAt(a.x, a.y)))) { notify("It is in the water: my axe would sink. Better the bow"); return true; }
+      if (a && SPECIES[a.type].asTarget?.axeOnLand && isWater(terrain(idxAt(a.x, a.y)))) { notify("It is in the water: my axe would sink. Better the spear"); return true; }
       if (a) {
         if (Math.hypot(...wrapDelta(a.x - player.x, a.y - player.y)) <= DEF[t].tool.reach * SQ3) { throwAxe(a, t); return true; }
         notify("Too far to throw my axe"); return true;

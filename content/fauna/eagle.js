@@ -1,6 +1,9 @@
 // Eagles: Day predator: circles over its nest and dives on small animals in sight.
 defineFauna({
   id: "eagle",
+  tags: ["bird"],
+  takesOff: 4,                                  // flies off when the character comes closer than 4 cells
+  feathers: 4,                                    // cut with the knife, with its meat, when it is hunted
   name: { one: "Eagle", many: "Eagles" },
   flies: true, zone: () => true, step: 6, speed: 2.5, wait: [1, 3],
   life: { min: 300, max: 400 },
