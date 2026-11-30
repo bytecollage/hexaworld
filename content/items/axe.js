@@ -3,9 +3,9 @@ defineItem({
   tool: { verbs: ["chop", "throw", "strike"], wear: 0.04, reach: 4.5, strike: 50, dropped: "groundAxe" },
   id: "axe", name: "Axe",
   recipe: {
-    group: "workbench",
-    station: "workbench",                           // made only at a workbench, with the knife and the hammer
-    requires: ["rope"],
+    group: "tools",
+    station: "workbench",                           // made only next to a workbench, carrying the knife and the hammer
+    requires: ["knife", "rope"],
     text: "With it in your hand: click a tree to chop it down (gives wood); click a nearby animal to throw it and hunt it. Takes one inventory slot.",
     cost: { sharpStone: 1, wood: 2, rope: 1 },
     time: 5,

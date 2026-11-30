@@ -41,7 +41,7 @@ const recipeText = r => Object.entries(r.cost).map(([t, n]) => {
   return types?.length > 1 ? `${n} ${name} (${types.map(materialName).join(" or ")})` : `${n} ${name}`;
 }).join(" + ");
 let workshopOpen = null, workshopNearFire = null, workshopNearBench = null;
-function watchFireForWorkshop() {                      // recipes made next to a fire light up when you get there (slow systems tick); the workbench's rung comes and goes
+function watchFireForWorkshop() {                      // recipes made next to a fire or a workbench light up when you get there (slow systems tick)
   const n = nearFire(), b = nearWorkbench();
   if (n !== workshopNearFire || b !== workshopNearBench) {
     workshopNearFire = n; workshopNearBench = b;
@@ -49,15 +49,17 @@ function watchFireForWorkshop() {                      // recipes made next to a
     renderWorkshop();
   }
 }
-function openWorkbench() {                             // a click on a workbench, from next to it: its menu unfolds
-  workshopNearBench = true; workshopOpen = "workbench"; renderWorkshop();
+function openWorkbench() {                             // a click on a workbench, from next to it: what it enables lights up in its own menus
+  workshopNearBench = true; renderWorkshop();
   const missing = missingWorkTools({ station: "workbench" });
-  if (missing.length) notify(`To work at the workbench I need my ${andList(missing.map(nameOf))}`);
+  notify(missing.length ? `To work at the workbench I need my ${andList(missing.map(nameOf))}`
+    : "At the workbench: now I can make tools, traps and cages (in their menus)");
 }                             // open menu: "fire", "tools" or none
 // ---- the workshop is a rope ladder hanging from the clock: it drops down when the game starts, and each group gets a rung
 //      when it first has something to show. Only what can be made now or was already made once (known) is shown
 //      (on the test map everything is shown, greyed out when it cannot be made).
-// the Containers group shows the chest; the Workbench group, the workbench (its rung appears only next to a workbench)
+// the Containers group shows the chest. The Workbench group is empty for now (a rung only appears with something to show, and only
+// next to a workbench): the workbench enables recipes with station "workbench" in their own groups (tools, containers)
 const WORKSHOP_GROUPS = [["fire", "campfire", "Fire"], ["crafts", "craftsGroup", "Crafts"], ["containers", "chest", "Containers"], ["tools", "toolsGroup", "Tools"],
                          ["construction", "constructionGroup", "Construction"], ["workbench", "workbench", "Workbench"]];
 const APPEAR_MS = 700;                                  // a new rung's animation

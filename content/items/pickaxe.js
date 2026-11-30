@@ -3,8 +3,9 @@ defineItem({
   tool: { verbs: ["mine"], wear: 0.06 },
   id: "pickaxe", name: "Pickaxe",
   recipe: {
-    group: "workbench",
-    station: "workbench",                           // made only at a workbench, with the knife and the hammer
+    group: "tools",
+    station: "workbench",                           // made only next to a workbench, carrying the knife and the hammer
+    requires: ["hammer"],
     text: "With it in your hand: click an outcrop to break off rock; the stones fall around it and must be picked up. The outcrop never runs out.",
     cost: { stone: 4, wood: 2 },
     time: 5,

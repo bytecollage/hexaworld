@@ -9,9 +9,9 @@ defineStructure({
   name: "Trap",
   recipe: {
     placement: "carry",
-    group: "workbench",
-    station: "workbench",                           // made only at a workbench, with the knife and the hammer
-    requires: ["rope"],
+    group: "containers",
+    station: "workbench",                           // made only next to a workbench, carrying the knife and the hammer
+    requires: ["knife", "rope"],
     text: "With it in your hand, click the ground to place it. It needs fruit or berries as bait: a small mammal goes in to eat and is trapped alive. Click it to pick it up (with whatever is inside).",
     cost: { wood: 4, rope: 1 },
     time: 3,

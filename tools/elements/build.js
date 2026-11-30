@@ -182,7 +182,7 @@ H("hand", D.item.filter(d => d.harvest).map(d => d.id).concat(D.flora.filter(d =
 H("hand", ids(d => d.grab), "grab it", "a live animal", "src/player/tools.js");
 H("hand", D.structure.filter(d => d.accepts?.feed).map(d => d.id), "feed it", "throws one unit of fuel", "src/player/work.js");
 H("hand", D.structure.filter(d => d.accepts?.enter || d.accepts?.openChest || d.accepts?.openCage).map(d => d.id), "enter or open", "safety, sleep, storage", "src/ui/containers.js");
-H("hand", D.structure.filter(d => d.accepts?.useWorkbench).map(d => d.id), "use it", "its menu: " + D.recipes.filter(r => r.station === "workbench").map(r => r.name.toLowerCase()).join(", "), "src/ui/workshop.js");
+H("hand", D.structure.filter(d => d.accepts?.useWorkbench).map(d => d.id), "stand next to it", "enables, in their own menus: " + D.recipes.filter(r => r.station === "workbench").map(r => r.name.toLowerCase()).join(", "), "src/ui/workshop.js");
 for (const d of D.item) for (const [tool, rule] of Object.entries(d.accepts?.combine || {})) {
   H(tool, [d.id], "Ctrl+click in a slot", rule.gives, "src/player/combine.js");
 }
