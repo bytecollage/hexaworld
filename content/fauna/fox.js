@@ -8,9 +8,10 @@ defineFauna({
   hide: 1, bones: 1,                              // also given when its meat is cut
   life: { min: 80, max: 120 },
   hunt: {
-    preys: new Set(["coati", "raccoon", "opossum", "armadillo", "rabbit", "frog", "crab", "nest"]), cycle: 2.5, dies: 7,
+    preys: new Set(["coati", "raccoon", "opossum", "armadillo", "rabbit", "frog", "crab", "nest", "fish", "school"]), cycle: 2.5, dies: 7,
     active: "night", mode: "chase", view: 8, attack: 1.6, huntSpeed: 3.2, success: 0.25, restTime: 0.3, chaseTime: 8, radius: 6,
     stealth: 0.5, reach: 0.6,
+    wades: 2,                                       // into shallow water up to 2 cells from the shore, after fish
     findsHidden: true,                              // the only one that finds small mammals hidden among the pines
     fallbackFood: "fruit",                          // with no preys it eats fallen fruit
   },

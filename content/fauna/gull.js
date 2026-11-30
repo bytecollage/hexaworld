@@ -1,6 +1,7 @@
 // Gulls: sea birds; by day they circle over the coast and dive for fish and crabs; at night they rest on the beach.
 defineFauna({
   id: "gull",
+  tags: ["bird"],
   name: { one: "Gull", many: "Gulls" },
   flies: true, zone: () => true, step: 6, speed: 2.4, wait: [1, 3],
   life: { min: 100, max: 160 },

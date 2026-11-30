@@ -115,7 +115,8 @@ const E = (f, t, r, note) => { if (N[f] && N[t]) eco.push({ f, t, r, note }); };
 for (const d of D.fauna) {
   for (const x of S(d.needs?.diet)) E(x, d.id, "eats");
   for (const x of S(d.needs?.hungryDiet)) E(x, d.id, "starving", "only when very hungry");
-  for (const x of S(d.hunt?.preys)) E(x, d.id, "hunts");
+  for (const x of S(d.hunt?.preys)) E(x, d.id, "hunts", d.hunt.wades && D.fauna.find(f => f.id === x && S(f.tags).includes("fish")) ? `wading up to ${d.hunt.wades} cells from the shore` : undefined);
+  if (d.hunt?.groundBirds) for (const b of D.fauna) if (S(b.tags).includes("bird") && b.id !== d.id) E(b.id, d.id, "hunts", "when it stands on the ground");
   if (d.hunt?.fallbackFood) E(d.hunt.fallbackFood, d.id, "starving", "when it finds no prey");
   for (const x of S(d.chasesOff?.ids)) E(d.id, x, "rival", "chases it off");
   if (S(d.tags).includes("bigPrey") || d.leavesCarcass) E(d.id, "carcass", "carcass", S(d.tags).includes("bigPrey") ? "left when it is hunted" : "left when it dies");

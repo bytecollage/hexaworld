@@ -146,6 +146,10 @@ $("workshop").addEventListener("click", e => {
   const o = e.target.closest("[data-build]"); if (o) { chooseBuild(o.dataset.build); return; }
   const b = e.target.closest("[data-recipe]"); if (b) craft(b.dataset.recipe);
 });
+$("workshop").addEventListener("contextmenu", e => {     // right click on a recipe: one less in the production queue
+  const b = e.target.closest("[data-recipe]"); if (!b) return;
+  e.preventDefault(); unqueue(b.dataset.recipe);
+});
 $("newWorld").onclick = () => {
   withLoading("Creating a new world…", () => {          // the size changes only with the new world (the old one keeps moving until then)
     if (world.testMap) { world.testMap = false; world.N = RADIUS_MIN; }

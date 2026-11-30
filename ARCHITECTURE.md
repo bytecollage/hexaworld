@@ -40,8 +40,6 @@ tools/                verification scripts (see "Verifying a refactor")
   elements/           generator of hexaworld.html (see "The element map")
 hexaworld.html        the element map: how every element depends on and interacts with the others (generated)
 CONTENT_MODEL_PLAN.md plan to make every definition declare all its relations (traits, verbs, terrains, biomes)
-world.old.html        the original single-file game in Spanish (reference and source of the baseline)
-index.old.html        the earlier hex-map prototype (reference)
 ```
 
 ## Load order and boot
@@ -160,7 +158,7 @@ Every species, plant, item, world feature and structure is **one file** that cal
 | `DRAW` | Each definition's `draw(it)`. |
 | `ICONS`, `RESOURCE_NAME` | `icon` and `name`, `live`, `sapling`. |
 | `SINGULAR`, `MEAT`, `CAPTIVE_DIET` | `name.one`, `meat`, `live.diet`. |
-| Tag sets: `HUNTABLE`, `STUNNABLE`, `LIVE`, `BIG`, `FLAT`, `FISH`, `AQUATIC` | `tags`. |
+| Tag sets: `HUNTABLE`, `STUNNABLE`, `LIVE`, `BIG`, `FLAT`, `FISH`, `AQUATIC`, `BIRD` | `tags`. |
 | `LOW`, `HOUSE_REMOVABLE`, `GATHER_DURATION` | `layer: "low"`, `movedByHouse`, `harvest.time`. |
 | `TREES`, `TREE_LIFE`, `FRUIT_OF`, `FRUIT_ON_FALL` | `tree`. |
 | `PLANTABLE` | `plantable`. |
@@ -174,14 +172,14 @@ Every species, plant, item, world feature and structure is **one file** that cal
 | Field | Meaning |
 |---|---|
 | `id`, `name: { one, many }` | Id used everywhere; display names. |
-| `tags` | `huntable` (axe/bow), `stunnable` (stones), `catchable` (taken alive), `smallMammal` (spawned together, see `_smallMammal.js`), `smallPrey` (counted to size fox/eagle populations), `bigPrey` (leaves a carcass when hunted), `fish`, `underwater`, `drawnInWater`, `pollinator`. |
+| `tags` | `huntable` (axe/bow), `stunnable` (stones), `catchable` (taken alive), `smallMammal` (spawned together, see `_smallMammal.js`), `smallPrey` (counted to size fox/eagle populations), `bigPrey` (leaves a carcass when hunted), `fish`, `underwater`, `drawnInWater`, `pollinator`, `bird` (a land predator with `hunt.groundBirds` catches it when it stands on the ground). |
 | `zone(i)`, `animalZone(i, a)` | Cells it can be in; `animalZone` overrides per individual (turtles go deeper as they grow). |
 | `step`, `speed`, `walk`, `wait: [min, max]`, `flies` | Movement: reference cells per hop, reference cells per second (fleeing and hunting are relative to `speed`), calm walking pace (wandering, trips to eat and drink, strolls; defaults to `speed`), seconds between hops, flying. |
 | `life: { min, max }`, `grows: { min, days }` | Lifespan in days; size at birth and age when fully grown. |
 | `breed: { seasons, pct, litter, food, cap, nest, spawning, maturity }` | Breeding: seasons (0-3), share of pairs, litter size, only when well fed, carrying capacity × initial population, lays a nest (turtle), spawns in shallow water (fish). |
 | `alert`, `fleeing`, `defense` | Distance at which it notices a hunting predator; distance at which it flees from the character; catch-probability factor (armadillo 0.5). |
 | `needs: { thirst, hunger, dies, diet, hungryDiet, hidden, house, fleeing }` | Animals that eat and drink in the game: days until thirsty/hungry, days to starve, what they eat (ids of plants and items with `food`), what they eat when very hungry, hides in forests, lives in a burrow, distance at which the character makes them wary (`reactToPlayer`, src/sim/herbivores.js: they run only within half of it; otherwise trips are re-planned around the character with `avoidingPlayer`, which every `planTrip` route uses). After fleeing from a predator (`fleeFrom`, `fleeToOtherForest`) the animal keeps `a.fear` (where, until when): `avoidingFear` takes that spot out of its routes, it stays in its shelter while afraid unless thirst or hunger reach `PRESSING`, and a desperate animal only flees from a predator that is chasing something (`threatNearby`). A diet `Set` with `takesBait: true` is attracted by trap bait. |
-| `hunt: { preys, cycle, dies, active, mode, view, attack, huntSpeed, success, restTime, chaseTime, radius, sates, stealth, reach, onlyWeak, onlyShore, attackRadius, hungryBig, threatensPlayer, struggle, findsHidden, fishInShallowOnly, fallbackFood }` | Predators. `mode`: `chase` \| `ambusher` \| `scavenger`. `active`: `day` \| `night` \| `always`. `threatensPlayer`: `stalk` (jaguar) \| `shore` (caiman). `struggle: { bite, preyBite, every, reach, kills }` (jaguar, caiman): it grabs a prey and bites it every `every` game seconds until it dies or tears free, and once it bites the character it keeps attacking it (src/sim/struggle.js; health: `hpOf(a)`, `playerHealth()`). `huntsFrom`: hunger at which it starts hunting (default 1). `soar`: radius of its circles over home (birds). `perch`: altitude when resting at home at night (0: on the ground). `view` is also the vulture's search radius. |
+| `hunt: { preys, cycle, dies, active, mode, view, attack, huntSpeed, success, restTime, chaseTime, radius, sates, stealth, reach, onlyWeak, onlyShore, attackRadius, hungryBig, threatensPlayer, struggle, findsHidden, fishInShallowOnly, fallbackFood, wades, groundBirds }` | Predators. `mode`: `chase` \| `ambusher` \| `scavenger`. `active`: `day` \| `night` \| `always`. `threatensPlayer`: `stalk` (jaguar) \| `shore` (caiman). `struggle: { bite, preyBite, every, reach, kills }` (jaguar, caiman): it grabs a prey and bites it every `every` game seconds until it dies or tears free, and once it bites the character it keeps attacking it (src/sim/struggle.js; health: `hpOf(a)`, `playerHealth()`). `huntsFrom`: hunger at which it starts hunting (default 1). `soar`: radius of its circles over home (birds). `perch`: altitude when resting at home at night (0: on the ground). `view` is also the vulture's search radius. `wades: n` (jaguar, fox): it goes into shallow water up to n reference cells from the shore, only while chasing a fish of its `preys` or to come back out (`zoneOf`, `wadable` in src/sim/species.js). `groundBirds`: it also hunts any `bird` standing on the ground, altitude ≤ 0.1 (`huntsIt`). |
 | `nearPlayer: { retreat, watch, pace, says }` | Predators that are not hunting: closer than `retreat` reference cells they trot off (`pace` × speed); closer than `watch`, when not hungry, they stand still facing the character (`says`: notice lines). Fox and jaguar. |
 | `provoke: { radius, times, charge, reach, warn, attacks, kills }` | Predators: each time the character walks toward it and gets within `radius` reference cells counts as an approach (again only after leaving 1.3 × radius or after it slinks off, and at least `APPROACH_GAP` seconds apart); `reach`: biting distance while charging (caiman, from the edge of its terrain); the one before the last of the same day warns, the last makes it charge at `charge` × speed for 10 s, by day too, killing the character on contact (`provoked()`, crafting.js). Jaguar, caiman. |
 | `asTarget: { hit, axeOnLand }` | How the character hunts it: factor on the bow and axe hit chance; the axe only on land. A miss also calls `annoy()` if it has `provoke` (caiman). |
@@ -308,7 +306,7 @@ The simulation is deterministic for a given seed, so a "fingerprint" of a run ca
 | `node tools/compare-fp.js /tmp/fp.json tools/baseline.json` | Compares a full run with its baseline. |
 | `tools/smoke.sh index.html /tmp/shot.png` | Loads the real page, saves a screenshot and prints script errors and registry warnings. |
 
-The current baselines were recorded on 2026-11-27 from `index.html` with normal maps of radius 100 (`FP_RADIUS`): quick run about 1.5 min, full run about 1.5 h on a Mac (the simulation has grown since the first ones). The first ones came from `world.old.html`; `compare-fp.js` still translates Spanish ids with `tools/words.json`.
+The current baselines were recorded on 2026-11-27 from `index.html` with normal maps of radius 100 (`FP_RADIUS`): quick run about 1.5 min, full run about 1.5 h on a Mac (the simulation has grown since the first ones).
 
 Notes on the tools:
 
@@ -322,8 +320,7 @@ Other dev-only files in `tools/`:
 
 | File | What it is |
 |---|---|
-| `rename.js`, `words.json` | The token-aware renamer and the Spanish→English word map used for the translation. |
-| `fingerprint.js`, `fp-adapter-*.js`, `run-fp.sh` | The pieces the commands above use. |
+| `fingerprint.js`, `fp-adapter-new.js`, `run-fp.sh` | The pieces the commands above use. |
 
 The desert baseline was recorded with Node 20.11.0. To reproduce it, run `FP_BIOME=desert node --jitless tools/fingerprint-node.js > /tmp/desert.json` and compare with `node tools/compare-fp.js /tmp/desert.json tools/baseline-desert.json`. Use the same runtime when comparing interpreter fingerprints.
 

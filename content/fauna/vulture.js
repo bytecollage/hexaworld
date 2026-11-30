@@ -2,6 +2,7 @@
 defineFauna({
   biomes: ["temperate", "desert"],
   id: "vulture",
+  tags: ["bird"],
   name: { one: "Vulture", many: "Vultures" },
   flies: true, zone: () => true, step: 6, speed: 2.2, wait: [1, 3],
   life: { min: 300, max: 400 },

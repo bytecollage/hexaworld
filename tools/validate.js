@@ -31,7 +31,7 @@ const nestedFields = {
   disperses: "fruit chance distance attempts",
   doc: "summary",
   pollinates: "radius flower flowerRadius",
-  hunt: "preys cycle dies active mode view attack huntSpeed success restTime chaseTime radius sates hungryBig threatensPlayer struggle stealth reach findsHidden fallbackFood huntsFrom soar fishInShallowOnly onlyWeak onlyShore attackRadius perch",
+  hunt: "preys cycle dies active mode view attack huntSpeed success restTime chaseTime radius sates hungryBig threatensPlayer struggle stealth reach findsHidden fallbackFood huntsFrom soar fishInShallowOnly onlyWeak onlyShore attackRadius perch wades groundBirds",
   nearPlayer: "retreat watch pace attacksClose says",
   chasesOff: "ids radius",
   provoke: "radius times charge warn attacks kills reach",

@@ -5,6 +5,7 @@ function loop(t) {
   const dt = Math.min(0.05, (t - tPrev) / 1000); tPrev = t;
   advanceClock(dt);
   drawClock();
+  drawCharacterState();
   updateRegrowth();
   watchSleep();
   if (!simulating) {

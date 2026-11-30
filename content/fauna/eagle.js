@@ -1,6 +1,7 @@
 // Eagles: Day predator: circles over its nest and dives on small animals in sight.
 defineFauna({
   id: "eagle",
+  tags: ["bird"],
   name: { one: "Eagle", many: "Eagles" },
   flies: true, zone: () => true, step: 6, speed: 2.5, wait: [1, 3],
   life: { min: 300, max: 400 },

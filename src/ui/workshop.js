@@ -71,14 +71,16 @@ function renderWorkshop() {                             // one rung per group; o
     const anyReady = recipes.some(canMake) || buildIds.some(canBuild);
     const options = recipes.map(r => {
       const ok = canMake(r);
+      const n = queuedCount(r.id);                    // production queue: how many are left to make
       return `<button class="slot recipe ${ok ? "ready" : ""} ${buildMode === r.id ? "building" : ""}" data-recipe="${r.id}"
-                  title="${r.name} — ${recipeText(r)}${r.station ? " (next to a lit fire)" : ""}\n${r.text}${needsText(r)}${ok ? "" : whyNot(r)}">${RECIPE_ICON[r.id]}</button>`;
+                  title="${r.name} — ${recipeText(r)}${r.station ? " (next to a lit fire)" : ""}\n${r.text}${needsText(r)}${ok ? "" : whyNot(r)}${n ? `\nIn the queue: ${n} (right click: one less)` : ""}">${RECIPE_ICON[r.id]}${n ? `<span class="queue">${n}</span>` : ""}</button>`;
     }).concat(buildButtons);
     if (!options.length) continue;                    // nothing to show yet: no rung
     groupAppearedAt[g] ??= now;
     const age = now - groupAppearedAt[g], appear = age < APPEAR_MS ? ` appear" style="animation-delay:${-Math.round(age)}ms` : "";
+    const queued = expanded ? 0 : recipes.reduce((s, r) => s + queuedCount(r.id), 0);   // folded: the group shows what is queued in it
     rows.push(`<div class="row-workshop${appear}"><button class="slot group ${anyReady ? "ready" : ""} ${expanded ? "expanded" : ""}" data-group="${g}"
-        title="${name}${anyReady ? "" : " (missing materials)"}">${RECIPE_ICON[icon]}</button>` +
+        title="${name}${anyReady ? "" : " (missing materials)"}">${RECIPE_ICON[icon]}${queued ? `<span class="queue">${queued}</span>` : ""}</button>` +
       (expanded ? `<div class="dropdown">${options.join("")}</div>` : "") + `</div>`);
   }
   const el = $("workshop"), wasEmpty = el.classList.contains("empty");

@@ -1,6 +1,7 @@
 // Herons: Stalks fish, frogs and crabs in shallow water.
 defineFauna({
   id: "heron",
+  tags: ["bird"],
   name: { one: "Heron", many: "Herons" },
   zone: i => terrain(i) === "water" || (!blocked(i) && world.toWater[i] <= 1), step: 1, speed: 0.7, wait: [4, 12],
   life: { min: 150, max: 220 },

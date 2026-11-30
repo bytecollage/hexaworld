@@ -1,3 +1,4 @@
+const MEDAL = 32;                                      // outer diameter (CSS px) of every medal on the rim: --medal in game.css
 function drawClock() {
   const cv = $("clock"), c = cv.getContext("2d"), S = cv.width, R = S / 2;
   const keyOf = clock.day * 10000 + Math.floor(clock.t * 4000);   // redraw ~4000 times per day
@@ -55,9 +56,9 @@ function drawClock() {
   c.lineWidth = R * 0.045;
   c.strokeText(currentPhase().name, 0, R * 0.56); c.fillStyle = "#f1e6c8"; c.fillText(currentPhase().name, 0, R * 0.56);
   // season: medallion at the top left
-  const mx = -R * 0.70, my = -R * 0.70, mr = R * 0.27;
+  const ring = R * 0.05, mx = -R * 0.70, my = -R * 0.70, mr = MEDAL / 2 * (S / cv.clientWidth || 2) - ring / 2;   // same outer size as the other medals
   c.beginPath(); c.arc(mx, my, mr, 0, Math.PI * 2); c.fillStyle = seasonInfo.bg; c.fill();
-  c.lineWidth = R * 0.05; c.strokeStyle = "#2b1a0c"; c.stroke();
+  c.lineWidth = ring; c.strokeStyle = "#2b1a0c"; c.stroke();
   c.beginPath(); c.arc(mx, my, mr - R * 0.05, 0, Math.PI * 2); c.lineWidth = R * 0.025; c.strokeStyle = "rgba(255,255,255,.45)"; c.stroke();
   c.font = `${Math.round(mr * 1.15)}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
   c.fillText(seasonInfo.icon, mx, my + mr * 0.06);
@@ -65,4 +66,24 @@ function drawClock() {
   const seasonDay = ((clock.day - 1) % SEASON_DAYS) + 1;
   $("clockBox").title = `${seasonInfo.name} · day ${seasonDay} of ${SEASON_DAYS} · year ${gameYear() + 1}\n` +
     `Day ${Math.round(seasonInfo.day * 100)}% · dusk ${Math.round(seasonInfo.dusk * 100)}% · night ${Math.round((1 - seasonInfo.day - seasonInfo.dusk) * 100)}%`;
+}
+
+// ---- the character's state on the right of the clock: mind, health and food (0-100), each a ring around its icon
+// Only shown for now: health is the real one (bites, healing); mind and food stay full until their rules exist.
+const CHARACTER_STATE = [
+  { id: "statMind", name: "Mind", value: () => player.mind ?? 100 },
+  { id: "statHealth", name: "Health", value: () => playerHealth() },
+  { id: "statFood", name: "Food", value: () => player.food ?? 100 },
+];
+const stateColor = v => v >= 85 ? "#3fb950" : v >= 60 ? "#e3d23a" : v >= 40 ? "#f0883e" : "#e5534b";   // green, yellow, orange, red
+function drawCharacterState() {
+  for (const s of CHARACTER_STATE) {
+    const v = Math.max(0, Math.min(100, Math.round(s.value())));
+    if (s.shown === v) continue;
+    s.shown = v;
+    const box = $(s.id), bar = box.querySelector(".bar");
+    bar.style.strokeDasharray = `${v} 100`; bar.style.stroke = stateColor(v);
+    bar.style.display = v ? "" : "none";       // a round cap would still show a dot at 0
+    box.title = `${s.name}: ${v} / 100`;
+  }
 }

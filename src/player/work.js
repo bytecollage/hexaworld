@@ -5,11 +5,19 @@ function work(type, dur, onDone, extra = {}) {
   if ($("fast")?.checked) dur = 0;                // "Fast" option (testing): every job finishes on the next frame
   player.job = { type, dur, t: 0, start: performance.now(), onDone, ...extra };
 }
-function cancelWork(reason) { if (!player.job) return; player.job = null; if (reason) notify(reason); }
+function cancelWork(reason) {
+  if (!player.job) return;
+  if (player.job.recipe) clearCraftQueue();       // interrupting a craft drops the rest of the queue too
+  player.job = null; if (reason) notify(reason);
+}
 function updateWork(dt) {
   const w = player.job; if (!w) return;
   w.t = (performance.now() - w.start) / 1000;     // real time (does not depend on frames)
-  if (w.t >= w.dur) { player.job = null; w.onDone(); if (player.repeat?.job === w.type && !player.job && !player.task) continueRepeat(); }
+  if (w.t >= w.dur) {
+    player.job = null; w.onDone();
+    if (player.repeat?.job === w.type && !player.job && !player.task) continueRepeat();
+    if (w.recipe && !player.job && !player.task) nextInQueue();
+  }
 }
 // ---- repeat (Ctrl+click): when one is done the character goes on to the nearest one within REPEAT_RADIUS cells of the
 //      first (any standing tree for the axe; the same kind of plant or thing otherwise), until there are none left or
@@ -44,13 +52,40 @@ function continueRepeat() {
   if (next === undefined) { player.repeat = null; notify(k.none); return; }
   k.go(next);
 }
+// ---- production queue: clicking a recipe while the character is making something adds one more to make after it
+//      (one entry per unit, in click order); its icon in the workshop shows how many are left, the one being made included.
+const craftQueue = [];
+const queuedCount = id => craftQueue.filter(q => q === id).length + (player.job?.recipe === id ? 1 : 0);
+function clearCraftQueue() { if (craftQueue.length) { craftQueue.length = 0; renderWorkshop(); } }
+function unqueue(id) {                         // right click on its icon: one less (the last one queued; never the one being made)
+  const k = craftQueue.lastIndexOf(id);
+  if (k >= 0) { craftQueue.splice(k, 1); renderWorkshop(); }
+}
 function craft(id) {                           // checks now; materials are spent when finished
   if (PLACED_FIRES.includes(id)) { chooseBuild(id); return; }   // fires: the next click chooses the cell
   const r = RECIPES.find(r => r.id === id);
-  if (!canMake(r)) { notify(cannotMake(r)); return; }
-  if (!r.container && amountOf(id) === 0 && !inventory.includes(null) && hand.item) { notify(SAY.full); return; }
+  if (player.job?.recipe) {                     // already making something: it waits its turn
+    if (r.container) { if (player.job.recipe !== id && !craftQueue.includes(id) && canMake(r)) { craftQueue.push(id); renderWorkshop(); } return; }   // the basket: only one
+    if (!canMake(r)) { notify(cannotMake(r)); return; }
+    craftQueue.push(id); renderWorkshop(); return;
+  }
+  if (!startCraft(r)) return;
+  renderWorkshop();
+}
+function startCraft(r) {
+  if (!canMake(r)) { notify(cannotMake(r)); return false; }
+  if (!r.container && amountOf(r.id) === 0 && !inventory.includes(null) && hand.item) { notify(SAY.full); return false; }
   player.route = []; player.task = null;
-  work("build", r.time, () => craftNow(id), { recipe: id });
+  work("build", r.time, () => craftNow(r.id), { recipe: r.id });
+  return true;
+}
+function nextInQueue() {                       // the next one queued; what can no longer be made (materials, room) leaves the queue
+  while (craftQueue.length) {
+    const id = craftQueue.shift(), r = RECIPES.find(r => r.id === id);
+    if (startCraft(r)) break;
+    for (let k = craftQueue.indexOf(id); k >= 0; k = craftQueue.indexOf(id)) craftQueue.splice(k, 1);   // the rest of that one too
+  }
+  renderWorkshop();
 }
 function harvestAt(i) {
   const faster = o => enables(inHand(), "harvestBoost") ? DEF[o.type].harvest.knife?.faster ?? 1 : 1;   // the knife cuts tall grass quicker

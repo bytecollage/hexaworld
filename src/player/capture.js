@@ -46,7 +46,6 @@ function takeIndividual(type) {                       // one from the hand (firs
   renderInventory();
   return ind;
 }
-const firstAvailableLive = () => (LIVE.has(inHand()) ? inHand() : inventory.find(r => r && LIVE.has(r.type))?.type) ?? null;
 
 // ---- traps
 function capture(a, t) {                             // the animal goes in for the bait and gets trapped (alive)

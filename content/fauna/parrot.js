@@ -1,6 +1,7 @@
 // Parrots: Flies between fruit trees by day and drops seeds far away.
 defineFauna({
   id: "parrot",
+  tags: ["bird"],
   disperses: { fruit: "fruit", chance: 0.05, distance: [5, 15], attempts: 8 },
   doc: { summary: "Feeds in fruit trees and disperses their seeds." },
   name: { one: "Parrot", many: "Parrots" },

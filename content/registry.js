@@ -11,7 +11,7 @@ const CONTENT = [
   // ---- fauna
   "archetypes/landAnimals.js", "fauna/_smallMammal.js",
   "fauna/deer.js", "fauna/coati.js", "fauna/raccoon.js", "fauna/opossum.js", "fauna/armadillo.js",
-  "fauna/turtle.js", "fauna/frog.js", "fauna/fish.js", "fauna/school.js", /* "fauna/bigFish.js", (removed: only small fish and schools) */ "fauna/whale.js",
+  "fauna/turtle.js", "fauna/frog.js", "fauna/fish.js", "fauna/school.js", "fauna/whale.js",
   "fauna/rabbit.js", "fauna/peccary.js", "fauna/crab.js", "fauna/parrot.js", "fauna/beehive.js",
   "fauna/jaguar.js", "fauna/fox.js", "fauna/eagle.js", "fauna/caiman.js", "fauna/shark.js", "fauna/heron.js", "fauna/gull.js", "fauna/vulture.js",
   "biomes/desert/fauna/camel.js", "biomes/desert/fauna/jerboa.js", "biomes/desert/fauna/fennec.js",
