@@ -8,7 +8,7 @@ defineStructure({
   build: {
     placement: "chest",
     group: "containers",
-    requires: ["axe", "rope"],
+    requires: ["workbench", "rope"],              // learned once a workbench is built
     text: "A wooden box in the cell you choose: it stays there (it cannot be moved). Click it to open its 10 slots above your inventory and drag things in and out. With the hammer, take it apart when it is empty.",
     label: "Chest",
     cost: { wood: 6, rope: 2 },

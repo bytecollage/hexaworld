@@ -17,7 +17,7 @@ defineStructure({
     order: 5,
   },
   hoverable: true,
-  draw(it) {                     // a plank top on four round legs, along its 2 cells, with a stump and a few chips on it
+  draw(it) {                     // a plank top on four round legs, along its 2 cells, with a coiled rope, a stone hammer and a branch on it
     const o = it.o, d = Math.atan2(o.axis?.[1] ?? 0, o.axis?.[0] ?? 1), x = it.x, y = it.y, L = 0.6, Wd = 0.2, H = 0.36, sem = o.sem ?? it.i;
     const [scl] = sizes(it), lw = Math.max(0.8, scl * 0.008);
     shadow(x, y, 0.55);
@@ -39,12 +39,29 @@ defineStructure({
       const v0 = -Wd + 2 * Wd * k / 3 + 0.006, v1 = -Wd + 2 * Wd * (k + 1) / 3 - 0.006;
       quad([P(L, v0, H + T), P(L, v1, H + T), P(-L, v1, H + T), P(-L, v0, H + T)], ["#a0703f", "#946636", "#a8794a"][(k + sem) % 3], "rgba(60,36,16,.7)");
     }
-    const s = P(-L * 0.55, 0, H + T);               // a stump used as a block, at one end
-    if (s) { const top = P(-L * 0.55, 0, H + T + 0.1); if (top) { line(s, top, "#6b4a2a", Math.max(4, scl * 0.11)); circle(top[0], top[1], Math.max(2, scl * 0.055), "#c9a066"); } }
-    for (let k = 0; k < 4; k++) {                   // wood chips
-      const c = P(L * (0.1 + 0.15 * k) - 0.05, (hash(sem, 350 + k) - 0.5) * Wd * 1.4, H + T + 0.005);
-      if (c) circle(c[0], c[1], Math.max(0.8, scl * 0.012), "#e3c48f");
+    const z = H + T + 0.004;                        // on the top: a coiled rope, a stone hammer and a branch
+    const ring = (u0, v0, r, k) => {                 // a flat ring of rope lying on the planks
+      const pts = []; for (let a = 0; a <= 24; a++) pts.push(P(u0 + Math.cos(a / 24 * TAU) * r, v0 + Math.sin(a / 24 * TAU) * r * 0.9, z + k * 0.012));
+      if (pts.some(p => !p)) return;
+      ctx.beginPath(); pts.forEach((p, m) => m ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+      ctx.strokeStyle = "#8a6a3a"; ctx.lineWidth = Math.max(2.2, scl * 0.03); ctx.stroke();
+      ctx.strokeStyle = "#c9a66b"; ctx.lineWidth = Math.max(1.2, scl * 0.017); ctx.stroke();
+    };
+    ring(-L * 0.62, Wd * 0.05, 0.1, 0); ring(-L * 0.62, Wd * 0.05, 0.065, 1);
+    line(P(-L * 0.62 + 0.1, Wd * 0.1, z), P(-L * 0.3, Wd * 0.55, z), "#c9a66b", Math.max(1.2, scl * 0.017));   // its loose end
+    const h0 = P(-L * 0.12, -Wd * 0.45, z + 0.012), h1 = P(L * 0.22, Wd * 0.2, z + 0.012);   // the hammer: a wooden handle…
+    line(h0, h1, "#5e3d1e", Math.max(2.4, scl * 0.034)); line(h0, h1, "#9a6a38", Math.max(1.3, scl * 0.018));
+    const head = P(L * 0.24, Wd * 0.22, z + 0.035);   // …and a rounded stone head lashed across its end
+    if (head) {
+      ctx.beginPath(); ctx.ellipse(head[0], head[1], Math.max(3, scl * 0.06), Math.max(2.2, scl * 0.042), -0.5, 0, TAU);
+      ctx.fillStyle = "#8f8b84"; ctx.fill(); ctx.strokeStyle = "#4f4c47"; ctx.lineWidth = lw; ctx.stroke();
+      circle(head[0] - scl * 0.018, head[1] - scl * 0.014, Math.max(0.9, scl * 0.016), "rgba(220,216,208,.6)");
+      line([head[0] - scl * 0.012, head[1] + scl * 0.03], [head[0] + scl * 0.02, head[1] - scl * 0.03], "#c9a66b", Math.max(1.1, scl * 0.015));
     }
+    const b0 = P(L * 0.38, Wd * 0.6, z + 0.01), b1 = P(L * 0.95, -Wd * 0.35, z + 0.01), bm = P(L * 0.66, Wd * 0.13, z + 0.01);   // a branch with a twig
+    line(b0, b1, "#5a3a1c", Math.max(2.2, scl * 0.03)); line(b0, b1, "#8a5e36", Math.max(1.1, scl * 0.014));
+    line(bm, P(L * 0.78, Wd * 0.75, z + 0.01), "#6b4a2a", Math.max(1.2, scl * 0.016));
+    const leaf = P(L * 0.8, Wd * 0.82, z + 0.012); if (leaf) circle(leaf[0], leaf[1], Math.max(1.4, scl * 0.02), "#5f9a4a");
     wearCracks(it, o);
   },
 });

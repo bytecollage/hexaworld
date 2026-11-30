@@ -65,7 +65,8 @@ const WORKSHOP_GROUPS = [["fire", "campfire", "Fire"], ["crafts", "craftsGroup",
 const APPEAR_MS = 700;                                  // a new rung's animation
 const groupAppearedAt = {};
 const workshopProduct = id => !DEF[id].biomes || activeInBiome(DEF[id]);
-const recipeShown = r => workshopProduct(r.id) && carriedFits(r) && (world.testMap || known.has(r.id) || learned(r) && hasMaterials(r));
+const awayFromBench = r => r.station === "workbench" && !atStation(r);   // made at a workbench: not in the menu away from one (test map too)
+const recipeShown = r => workshopProduct(r.id) && carriedFits(r) && !awayFromBench(r) && (world.testMap || known.has(r.id) || learned(r) && hasMaterials(r));
 const buildShown = id => workshopProduct(id) && !BUILDS[id].hidden && (world.testMap || known.has(id) || learned(BUILDS[id]) && hasMaterials(BUILDS[id]));   // hidden: not available yet (the house)
 const whyNot = r => !learned(r) ? `\n(first make: ${toLearn(r).map(nameOf).join(", ")})` : !hasTool(r) ? `\n(carry ${orList(r.tools)})`
   : missingWorkTools(r).length ? `\n(carry ${andList(missingWorkTools(r).map(t => an(nameOf(t))))} to work at the workbench)`
