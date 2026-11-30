@@ -116,7 +116,39 @@ function normalizeCharacter() {
   for (const p of player.route) { p.x -= ox; p.y -= oy; }
 }
 
+// ---- walking with the keys (W A S D, held down): straight in that direction on the screen, whatever the camera's turn
+const MOVE_KEYS = { w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] };
+const heldMoves = new Set();                           // movement keys held down now
+function keyDirection() {                              // the held keys as a unit vector in the world (null: none, or they cancel out)
+  let sx = 0, sy = 0;
+  for (const k of heldMoves) { sx += MOVE_KEYS[k][0]; sy += MOVE_KEYS[k][1]; }
+  if (!sx && !sy) return null;
+  const a = unproject(W / 2, H * 0.55), b = unproject(W / 2 + sx * 50, H * 0.55 + sy * 50);
+  if (!a || !b) return null;
+  const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy);
+  return d > 1e-9 ? [dx / d, dy / d] : null;
+}
+function walkByKeys(dt) {                              // updateCharacter: true while the keys move the character
+  if (player.dead || player.sleeping || player.i < 0) return false;
+  const dir = keyDirection(); if (!dir) return false;
+  if (player.job) cancelWork("I stopped what I was doing");   // like a click elsewhere: the keys give a new order
+  if (player.inside) leaveHouse();
+  player.route = []; player.task = null; player.gather = null; player.repeat = null;
+  const here = idxAt(player.x, player.y), v = (TERRAIN[terrainAt(player.x, player.y)].walk || TERRAIN[biome().terrains.shore].walk) * SQ3;
+  const free = (x, y) => { const i = idxAt(x, y), ahead = idxAt(x + dir[0] * 0.2, y + dir[1] * 0.2); return (i === here || !blockedForPlayer(i)) && (ahead === here || !blockedForPlayer(ahead)); };
+  for (const turn of [0, 0.6, -0.6, 1.2, -1.2]) {       // straight on, or sliding along what is in the way
+    const c = Math.cos(turn), s = Math.sin(turn), ux = dir[0] * c - dir[1] * s, uy = dir[0] * s + dir[1] * c;
+    const nx = player.x + ux * v * dt * Math.cos(turn), ny = player.y + uy * v * dt * Math.cos(turn);
+    if (!free(nx, ny)) continue;
+    player.x = nx; player.y = ny; normalizeCharacter(); player.i = idxAt(player.x, player.y);
+    break;
+  }
+  player.step += dt; player.walkingByKeys = true;
+  return true;
+}
 function updateCharacter(dt) {
+  player.walkingByKeys = false;
+  if (walkByKeys(dt)) return;
   if (player.job) { updateWork(dt); return; }          // working: still until finished
   if (!player.route.length) { if (player.task) finishTask(); return; }
   let remaining = dt;

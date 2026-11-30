@@ -3,7 +3,7 @@ const DRAW = {
   character(it) {                  // standing figure; when working it crouches or swings the axe, with a progress bar
     shadow(it.x, it.y, 0.4);
     const [scl, tall0] = sizes(it), tall = tall0 * 1.5, { p } = it, w = player.job, t = performance.now() / 1000;
-    const walkCycle = player.route.length ? Math.sin(player.step * 14) : 0;
+    const walkCycle = player.route.length || player.walkingByKeys ? Math.sin(player.step * 14) : 0;
     const onGround = w && w.type !== "chop", crouch = onGround ? tall * 0.16 : 0;   // gather, build, cut: crouching
     const bx = p[0], by = p[1] - Math.abs(walkCycle) * scl * 0.06 + crouch, wide = 0.42 * scl, ground = p[1];
     ctx.lineCap = "round"; ctx.strokeStyle = "#2b2118"; ctx.lineWidth = Math.max(2, 0.14 * scl);
