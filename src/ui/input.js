@@ -146,6 +146,10 @@ $("workshop").addEventListener("click", e => {
   const o = e.target.closest("[data-build]"); if (o) { chooseBuild(o.dataset.build); return; }
   const b = e.target.closest("[data-recipe]"); if (b) craft(b.dataset.recipe);
 });
+$("workshop").addEventListener("contextmenu", e => {     // right click on a recipe: one less in the production queue
+  const b = e.target.closest("[data-recipe]"); if (!b) return;
+  e.preventDefault(); unqueue(b.dataset.recipe);
+});
 $("newWorld").onclick = () => {
   withLoading("Creating a new world…", () => {          // the size changes only with the new world (the old one keeps moving until then)
     if (world.testMap) { world.testMap = false; world.N = RADIUS_MIN; }
@@ -175,6 +179,32 @@ $("speedControl").addEventListener("click", e => {
   for (const x of $("speedControl").querySelectorAll("[data-speed]")) x.classList.toggle("active", x === b);
 });
 
+// ---- the camera with keys held down: Q / E turn it, R / F tilt it and the arrows move it, smoothly, every frame,
+//      speeding up and slowing down gently
+const TURN_KEYS = { q: 1, e: -1 }, TILT_KEYS = { r: 1, f: -1 };   // direction of each
+const PAN_KEYS = { arrowup: [0, -1], arrowdown: [0, 1], arrowleft: [-1, 0], arrowright: [1, 0] };   // on the screen
+const TURN_SPEED = 100, TILT_SPEED = 45;              // degrees per second at full speed
+const PAN_SPEED = 700;                                // screen pixels per second at full speed
+const TILT_RANGE = [0, 72];                           // the same limits as the tilt slider
+const heldCameraKeys = new Set();                     // camera keys held down now
+let turnSpeed = 0, tiltSpeed = 0, panX = 0, panY = 0; // current speeds
+const ease = (v, want, dt) => { v += (want - v) * Math.min(1, dt * 8); return !want && Math.abs(v) < 0.5 ? 0 : v; };   // about 0.3 s to start or stop
+function updateCameraKeys(dt) {                       // loop.js, every frame
+  let turn = 0, tilt = 0, px = 0, py = 0;
+  for (const k of heldCameraKeys) {
+    turn += (TURN_KEYS[k] || 0) * TURN_SPEED; tilt += (TILT_KEYS[k] || 0) * TILT_SPEED;
+    if (PAN_KEYS[k]) { px += PAN_KEYS[k][0] * PAN_SPEED; py += PAN_KEYS[k][1] * PAN_SPEED; }
+  }
+  if (px && py) { px *= Math.SQRT1_2; py *= Math.SQRT1_2; }   // diagonally at the same speed
+  turnSpeed = ease(turnSpeed, turn, dt); tiltSpeed = ease(tiltSpeed, tilt, dt);
+  panX = ease(panX, px, dt); panY = ease(panY, py, dt);
+  if (panX || panY) panScreen(panX * dt, panY * dt);   // it stops following the character, as before
+  if (turnSpeed) cam.rot = ((cam.rot + turnSpeed * dt + 540) % 360) - 180;
+  if (tiltSpeed) {
+    cam.tilt = Math.min(TILT_RANGE[1], Math.max(TILT_RANGE[0], cam.tilt + tiltSpeed * dt));
+    if (cam.tilt === TILT_RANGE[0] || cam.tilt === TILT_RANGE[1]) tiltSpeed = 0;   // stops at the limit
+  }
+}
 function panScreen(dx, dy) {
   $("follow").checked = false;
   const a = unproject(W / 2, H * 0.55), b = unproject(W / 2 - dx, H * 0.55 - dy);
@@ -205,14 +235,8 @@ document.addEventListener("keydown", e => {
     return;
   }
   if (e.key === "Escape") { if (buildMode) chooseBuild(buildMode); closeCage(); closeContainers(); $("options").classList.remove("visible"); return; }
-  const k = e.key.toLowerCase(), step = 60, toggleCheck = id => { $(id).checked = !$(id).checked; };
+  const k = e.key.toLowerCase(), toggleCheck = id => { $(id).checked = !$(id).checked; };
   const keyActions = {
-    w: () => panScreen(0, -step), arrowup: () => panScreen(0, -step),
-    s: () => panScreen(0, step), arrowdown: () => panScreen(0, step),
-    a: () => panScreen(-step, 0), arrowleft: () => panScreen(-step, 0),
-    d: () => panScreen(step, 0), arrowright: () => panScreen(step, 0),
-    q: () => { cam.rot = ((cam.rot + 5 + 540) % 360) - 180; }, e: () => { cam.rot = ((cam.rot - 5 + 540) % 360) - 180; },
-    r: () => { cam.tilt = Math.min(72, cam.tilt + 4); }, f: () => { cam.tilt = Math.max(0, cam.tilt - 4); },
     "+": () => { cam.zoom = Math.min(ZOOM_MAX, cam.zoom * 1.15); zoomInput(); }, "=": () => { cam.zoom = Math.min(ZOOM_MAX, cam.zoom * 1.15); zoomInput(); },
     "-": () => { cam.zoom = Math.max(ZOOM_CLOUDS, cam.zoom / 1.15); zoomInput(); },
     b: () => toggleCheck("edge"), c: () => locatePlayer(), v: () => toggleCheck("elements"),
@@ -220,9 +244,12 @@ document.addEventListener("keydown", e => {
     p: () => { if (togglePopup("population")) { populationCursor = null; drawPopulation(); } },
     " ": () => { spaceHeld = true; },
   };
+  if (MOVE_KEYS[k] && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); heldMoves.add(k); return; }   // W A S D walk the character
+  if ((TURN_KEYS[k] || TILT_KEYS[k] || PAN_KEYS[k]) && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); heldCameraKeys.add(k); return; }   // Q E turn, R F tilt, the arrows move the camera (updateCameraKeys)
   if (keyActions[k]) { e.preventDefault(); keyActions[k](); }
 });
-document.addEventListener("keyup", e => { if (e.key === " ") spaceHeld = false; });
+document.addEventListener("keyup", e => { if (e.key === " ") spaceHeld = false; heldMoves.delete(e.key.toLowerCase()); heldCameraKeys.delete(e.key.toLowerCase()); });
+window.addEventListener("blur", () => { heldMoves.clear(); heldCameraKeys.clear(); });   // a key released in another window must not keep it walking
 window.addEventListener("resize", resizeCanvas);
 $("populationChart").addEventListener("pointermove", e => {     // shared cursor: same day in every series
   const cv = e.currentTarget, b = cv.getBoundingClientRect(), cw = b.width / 5, n = world.history.t.length;

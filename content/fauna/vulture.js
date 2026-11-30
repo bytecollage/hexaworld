@@ -2,6 +2,9 @@
 defineFauna({
   biomes: ["temperate", "desert"],
   id: "vulture",
+  tags: ["bird"],
+  takesOff: 4,                                  // flies off when the character comes closer than 4 cells
+  feathers: 4,                                    // cut with the knife, with its meat, when it is hunted
   name: { one: "Vulture", many: "Vultures" },
   flies: true, zone: () => true, step: 6, speed: 2.2, wait: [1, 3],
   life: { min: 300, max: 400 },

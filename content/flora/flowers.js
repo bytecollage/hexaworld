@@ -1,5 +1,6 @@
 // Flowers: 1 unit of food for small animals and bees; regrow after being eaten.
 defineFlora({
+  restsInWinter: true,                              // it does not grow in winter: it waits for spring
   testPlacement: { keep: 0.15 },
   place: [
     { order: 70, terrain: "grass", fallback: true, match: c => c.forest <= 0.63 && c.r3 < (c.floral > 0.62 ? 0.45 : 0.03) / CELL_AREA },
@@ -13,7 +14,7 @@ defineFlora({
   plantable: true,
   movedByHouse: true,
   sapling: { icon: "🌸", name: "Flower sapling", fuel: 0.01 },
-  harvest: { gives: "flowers", time: 0.5, ready: o => o.food > 0, amount: () => 1, take: o => { o.food = 0; o.regrowAt = gameDay() + REGROW_DAYS; world.regrowths.push({ o, at: o.regrowAt }); } },   // cut; they regrow
+  harvest: { gives: "flowers", time: 0.5, ready: o => o.food > 0, amount: () => 1, take: o => { o.food = 0; regrowLater(o, gameDay() + REGROW_DAYS); } },   // cut; they regrow (in winter, in spring)
   food: { units: 1, preference: 3 },
   driesInWinter: 0.02,
   draw(it) {                     // small tuft of little flowers

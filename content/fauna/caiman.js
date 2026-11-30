@@ -5,7 +5,7 @@ defineFauna({
   name: { one: "Caiman", many: "Caimans" },
   tags: ["drawnInWater", "huntable"],
   meat: 3, hide: 1, bones: 2,                       // when its meat is cut with the knife
-  asTarget: { hit: 0.78, axeOnLand: true },         // hard to hit (bow about 50% at 3 cells); the axe only when it is on land; a miss bothers it (provoke)
+  asTarget: { hit: 0.78, axeOnLand: true },         // hard to hit (spear about 40% at 3 cells); the axe only when it is on land; a miss bothers it (provoke)
   zone: i => world.lake[i] === 1 || (world.lakeShore[i] === 1 && !blocked(i)), step: 1, speed: 0.5, wait: [6, 18],
   grows: { min: 0.4, days: 40 },
   life: { min: 400, max: 600 },

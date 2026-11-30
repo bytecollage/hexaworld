@@ -9,8 +9,10 @@ defineFauna({
   grows: { min: 0.5, days: 20 },
   life: { min: 200, max: 280 },
   hunt: {
-    preys: new Set(["deer", "peccary", "coati", "armadillo", "rabbit"]), cycle: 8, dies: 18, active: "always", mode: "chase",
+    preys: new Set(["deer", "peccary", "coati", "armadillo", "rabbit", "fish", "school"]), cycle: 8, dies: 18, active: "always", mode: "chase",
     view: 9, attack: 2.5, huntSpeed: 4, success: 0.3, restTime: 2, chaseTime: 10, radius: 5, sates: 0.6,
+    wades: 2,                                       // into shallow water up to 2 cells from the shore, after fish
+    groundBirds: true,                              // and birds standing on the ground (gulls on the beach, vultures at a carcass, herons ashore)
     hungryBig: true,                                // it only attacks healthy deer and peccaries when very hungry
     threatensPlayer: "stalk",                       // in the dark it stalks, charges and attacks the character
     struggle: { bite: 30, preyBite: 35, every: 2.5, reach: 0.4, kills: "A jaguar caught you and would not let go." },   // it grabs and bites again and again

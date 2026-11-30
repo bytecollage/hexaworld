@@ -1,4 +1,4 @@
-// Fruit bush: berries in spring and summer; food for small mammals, peccaries and very hungry deer.
+// Fruit bush: berries ripening little by little through spring and summer and dropping off in autumn; food for small mammals, peccaries and very hungry deer.
 defineFlora({
   testPlacement: { keep: 0.15 },
   place: [
@@ -12,9 +12,9 @@ defineFlora({
   sapling: { icon: "🌿", name: "Bush sapling", fuel: 0.04 },
   strip: { gives: "branches", amount: 1, time: 1.5, rest: 1 },   // knife: a branch cut from it (again after a day)
   harvest: { gives: "berries", time: 1.5, ready: o => o.fruit > 0, amount: o => o.fruit, take: o => { o.fruit = 0; } },   // the bush stays
-  berries: { perSeason: 4, withoutBees: 2 },        // fruit at the start of spring and summer (fewer without bees nearby); lost in autumn
+  berries: { perSeason: 4, withoutBees: 2 },        // berries ripening over the first days of spring and of summer (fewer without bees nearby); lost in autumn (updateBerries)
   food: { from: "fruit", preference: 2 },           // animals eat its fruit one by one
-  draw(it) {                    // low round shrub; with berries only in spring and summer
+  draw(it) {                    // low round shrub with the berries it has now
     const [scl0, tall0] = sizes(it), { p } = it, b = birth(it.o), scl = scl0 * b, tall = tall0 * b;   // a sown bush grows over its first day
     shadow(it.x, it.y, 0.3 * b);
     const cy = p[1] - tall * 0.22;

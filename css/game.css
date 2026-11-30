@@ -27,8 +27,10 @@ main { flex: 1; min-height: 0; position: relative; overflow: hidden; touch-actio
 #view.dragging { cursor: grabbing; }
 #view.painting { cursor: crosshair; }
 
+/* every medal on the clock rim has the same outer diameter, the season one too (MEDAL in clock.js) */
+:root { --medal: 32px; }
 /* medals on the clock rim (like the season one): compass at the bottom left and, to its right, the map and "find the character" */
-.medal { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; cursor: pointer;
+.medal { position: absolute; width: var(--medal); height: var(--medal); margin: calc(var(--medal) / -2) 0 0 calc(var(--medal) / -2); border-radius: 50%; cursor: pointer;
            display: grid; place-items: center; border: 2.5px solid #2b1a0c;
            background: radial-gradient(circle at 35% 30%, #a77a45, #6b4524 70%, #4a2f17); box-shadow: 0 2px 5px rgba(0,0,0,.55); }
 .medal:hover { filter: brightness(1.15); }
@@ -37,6 +39,15 @@ main { flex: 1; min-height: 0; position: relative; overflow: hidden; touch-actio
 #compass { left: 14.8px; top: 95px; }
 #mapButton { left: 42.5px; top: 113.6px; }
 #locateButton { left: 75.5px; top: 113.6px; }
+/* the character's state on the right of the rim (from the season's height down, 34° apart): mind, health and food; the ring is the bar */
+.stat { position: absolute; width: var(--medal); height: var(--medal); margin: calc(var(--medal) / -2) 0 0 calc(var(--medal) / -2); border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #a77a45, #6b4524 70%, #4a2f17); box-shadow: 0 2px 5px rgba(0,0,0,.55); }
+.stat svg { width: var(--medal); height: var(--medal); display: block; }
+.stat .track { fill: none; stroke: #2b1a0c; stroke-width: 4; }
+.stat .bar { fill: none; stroke-width: 2.6; stroke-linecap: round; transition: stroke-dasharray .3s, stroke .3s; }
+#statMind { left: 100.3px; top: 17.7px; }      /* level with the season medallion, mirrored */
+#statHealth { left: 114.95px; top: 48.1px; }
+#statFood { left: 111.5px; top: 81.3px; }
 /* unfolded map like a parchment with burnt edges (M key or the map icon) */
 .parchment { display: none; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 6; padding: 38px 44px;
              background: radial-gradient(ellipse at 50% 45%, #f5e7c4 0%, #ead3a0 55%, #d5b277 85%, #b58a4d 100%);
@@ -112,6 +123,10 @@ footer.inventory .slotList { display: flex; gap: 8px; }
 .slot.group.expanded { box-shadow: inset 0 0 0 2px var(--accent); }
 .slot.recipe.ready { border-color: var(--accent); }
 .slot.recipe.building { box-shadow: inset 0 0 0 2px #7fd47f; border-color: #7fd47f; }
+/* production queue: how many are left to make, on the recipe (and on its folded group) */
+.slot.group > .queue, .slot.recipe > .queue { position: absolute; right: -6px; top: -6px; min-width: 20px; height: 20px; padding: 0 5px;
+        border-radius: 10px; background: var(--accent); color: #1b1408; font: 700 12px/20px system-ui, sans-serif; text-align: center;
+        box-shadow: 0 0 0 2px #15181d, 0 2px 4px rgba(0,0,0,.5); opacity: 1; filter: none; pointer-events: none; }
 .slot.group:hover, .slot.recipe.ready:hover { background: linear-gradient(#323a44, #232a32); }
 .slot { position: relative; width: 54px; height: 54px; border-radius: 9px; border: 1px solid var(--edge);
           background: linear-gradient(#262c34, #1b2026); box-shadow: inset 0 2px 6px rgba(0,0,0,.45);

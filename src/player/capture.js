@@ -46,7 +46,6 @@ function takeIndividual(type) {                       // one from the hand (firs
   renderInventory();
   return ind;
 }
-const firstAvailableLive = () => (LIVE.has(inHand()) ? inHand() : inventory.find(r => r && LIVE.has(r.type))?.type) ?? null;
 
 // ---- traps
 function capture(a, t) {                             // the animal goes in for the bait and gets trapped (alive)
@@ -210,7 +209,7 @@ function plantSapling(t, i) {
   let o;
   if (TREES.has(type)) o = sproutTree(type, i);
   else if (DEF[type].berries) o = newBush(type, i);
-  else { o = addObject(i, type, { food: 0, regrowAt: nowDay + GROW_DURATION }); if (o) world.regrowths.push({ o, at: o.regrowAt }); }
+  else { o = addObject(i, type, { food: 0 }); if (o) regrowLater(o, nowDay + GROW_DURATION); }   // in winter it waits for spring
   if (!o) return;
   spend(t, 1); renderInventory();
   notify(`I planted ${an(DEF[type].name.toLowerCase())}`);
@@ -222,8 +221,8 @@ function sproutTree(type, i) {                                 // a young tree t
   if (o) world.trees.push(o);
   return o;
 }
-function newBush(type, i, extra = {}) {                        // a bush without fruit until the next season
-  const o = addObject(i, type, { fruit: 0, ...extra });
+function newBush(type, i, extra = {}) {                        // a bush with only the berries still to come this year
+  const o = addObject(i, type, { fruit: 0, cropAt: gameDay(), ...extra });
   if (o) world.bushes.push(o);
   return o;
 }
@@ -239,22 +238,43 @@ function sow(t, i) {
   notify(`I sowed ${an(DEF[sp.plant].name.toLowerCase())}: let it grow`);
 }
 
-// ---- bow: shoots an arrow (it is used up) at a distant land animal
-function shoot(a, tool = inHand()) {
-  const d = Math.hypot(...wrapDelta(a.x - player.x, a.y - player.y)), [dx, dy] = wrapDelta(a.x - player.x, a.y - player.y);
-  world.flyingAxe = { x: player.x, y: player.y, tx: player.x + dx, ty: player.y + dy, icon: "➶", straight: true };
+// ---- spear: thrown at a distant land animal (it is not lost) or at a fish in the sea
+function spearFlight(a, tool) {                          // the spear flying to the animal; gives the distance and direction
+  const [dx, dy] = wrapDelta(a.x - player.x, a.y - player.y), d = Math.hypot(dx, dy);
+  world.flyingAxe = { x: player.x, y: player.y, tx: player.x + dx, ty: player.y + dy, straight: true, length: DEF[tool].tool.length };
   wearTool(tool);
-  const prob = Math.min(0.9, 0.75 * (1 - d / (DEF[tool].tool.reach * SQ3) * 0.5) * (still(a) ? 1.2 : 1) * (a.inShelter ? 0.5 : 1) * (SPECIES[a.type].asTarget?.hit ?? 1));
-  if (rnd() < prob) {
+  const prob = Math.min(0.9, DEF[tool].tool.hit * (1 - d / (DEF[tool].tool.reach * SQ3) * 0.5) * (still(a) ? 1.2 : 1) * (a.inShelter ? 0.5 : 1) * (SPECIES[a.type].asTarget?.hit ?? 1));
+  return { dx, dy, hit: rnd() < prob };
+}
+function shoot(a, tool = inHand()) {
+  const { dx, dy, hit } = spearFlight(a, tool);
+  if (hit) {
     Object.assign(a, { dead: true, deadAt: gameDay(), moving: false, fleeing: false, goal: null, action: null, cause: "hunted", stunnedUntil: 0 });
     if (SPECIES[a.type].needs) a.inShelter = false;
     if (SPECIES[a.type].hunt) { a.chaseTarget = null; a.stalksPlayer = false; }
+    if (BIRD.has(a.type)) Object.assign(a, { alt: 0, flight: null, eating: 0 });   // a bird stays on the ground
     recordDeath(a, "hunted by the character");
-    notify(`Bullseye! ${an(SINGULAR[a.type].toLowerCase(), "A")}. My knife will get the meat`);
+    notify(`Got it! ${an(SINGULAR[a.type].toLowerCase(), "A")}. My knife will get the meat`);
   } else {
     if (SPECIES[a.type].needs) fleeFrom(a, SPECIES[a.type], [dx, dy], player);
-    notify("My arrow missed");
-    if (SPECIES[a.type].provoke) annoy(a, SPECIES[a.type]);   // a missed shot bothers it (caiman, jaguar)
+    if (SPECIES[a.type].takesOff && !a.flight) { const spot = flightSpot(a, SPECIES[a.type], [-dx, -dy]); if (spot) a.flight = { x: spot[0], y: spot[1], fromX: a.x, fromY: a.y, until: gameDay() + FLIGHT_DAYS }; }   // a bird flies off
+    notify("My spear missed");
+    if (SPECIES[a.type].provoke) annoy(a, SPECIES[a.type]);   // a missed throw bothers it (caiman, jaguar)
+  }
+  renderInventory();
+}
+function spearFish(a, tool = inHand()) {                 // a fish or a school: one fish, its meat straight to the inventory
+  if (!hasRoom("meat")) { notify(SAY.full); return; }
+  const { dx, dy, hit } = spearFlight(a, tool);
+  if (hit) {
+    const n = MEAT[a.type] ?? 1;
+    if (a.n > 1) a.n--;                                   // from a school it takes one fish
+    else { a.toRemove = true; a.cause = "hunted"; recordDeath(a, "hunted by the character"); }
+    store("meat", n);
+    notify(`I speared a fish: ${n} meat`);
+  } else {
+    chooseDestination(a, [dx, dy]);
+    notify("Missed: it slipped away");
   }
   renderInventory();
 }

@@ -1,6 +1,6 @@
 // Loose stones: scattered and around outcrops; gathered as stones.
 defineItem({
-  tool: { verbs: ["stun"], reach: 4.5 },
+  tool: { verbs: ["stun", "knock"], reach: 4.5 },
   outcropPlacement: { count: 4 },
   place: [
     { order: 90, terrain: "dune", fallback: true, match: c => hash(c.i, 68) < 0.06 / CELL_AREA },

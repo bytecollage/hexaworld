@@ -7,6 +7,7 @@ defineFauna({
   step: 1.5, speed: 1.3, walk: 0.7, wait: [1.5, 6], fleeing: 1,
   life: { min: 30, max: 50 },
   alert: 1.5,
+  asTarget: { hit: 0.8 },                           // small and quick: harder to spear than a school
   breed: { seasons: [0], pct: 0.9, litter: [3, 5], cap: 1.5, spawning: true },
   spawn: { phase: 50, run: ctx => ctx.sow("fish", 45) },
   nightRest: "water",                               // still at night wherever it is

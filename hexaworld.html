@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   =====================================================================================================
-  hexaworld element map — GENERATED FILE, do not edit by hand (generated on 2026-11-29)
+  hexaworld element map — GENERATED FILE, do not edit by hand (generated on 2026-11-30)
   =====================================================================================================
   What it is
     A static page (open it by double-click, like the game) that shows how every element of the game depends on
@@ -179,7 +179,7 @@ aside li small{color:var(--mute)}
   </div>
   <aside id="card" aria-live="polite"></aside>
 </main>
-<footer class="foot">Generated on 2026-11-29 from the game files. To refresh it, run <code>node tools/elements/build.js</code> (and <code>tools/elements/capture.sh</code> when a drawing changed). Rules: <a href="BEHAVIOR.md">BEHAVIOR.md</a> · code: <a href="ARCHITECTURE.md">ARCHITECTURE.md</a> · next steps: <a href="CONTENT_MODEL_PLAN.md">CONTENT_MODEL_PLAN.md</a> · <a href="index.html">play the game</a></footer>
+<footer class="foot">Generated on 2026-11-30 from the game files. To refresh it, run <code>node tools/elements/build.js</code> (and <code>tools/elements/capture.sh</code> when a drawing changed). Rules: <a href="BEHAVIOR.md">BEHAVIOR.md</a> · code: <a href="ARCHITECTURE.md">ARCHITECTURE.md</a> · next steps: <a href="CONTENT_MODEL_PLAN.md">CONTENT_MODEL_PLAN.md</a> · <a href="index.html">play the game</a></footer>
 <script src="docs/elements/elements.js"></script>
 <script src="docs/elements/pictures.js"></script>
 <script>
@@ -217,7 +217,7 @@ const hex = id => `<i class="hex" style="--c:var(${kc(id)})"></i>`;
 const lk = id => N[id] ? `<button class="lk" data-id="${esc(id)}">${hex(id)}${esc(nm(id))}</button>` : esc(id);
 const TOOLNAME = { hand: "by hand", nature: "on its own", workshop: "workshop", seed: "seed", ctrl: "Ctrl+click", trap: "trap", stones: "stones", torch: "torch" };
 const tl = t => `<span class="tool ${t === "hand" ? "hand" : t === "nature" ? "nature" : ""}">${esc(TOOLNAME[t] || nm(t))}</span>`;
-let sel = "bow", view = "tree";
+let sel = "spear", view = "tree";
 
 // ---- derived facts about the crafting tree
 const prodSet = new Set(D.tree.map(e => e.t));

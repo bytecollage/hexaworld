@@ -20,6 +20,14 @@ function sizes(it) { const scl = cam.zoom * it.p[2]; return [scl, scl * Math.max
 function bird(it, c) {              // bird in flight (wings spread across its heading, flapping) or perched; shadow on the ground
   const [scl] = sizes(it), a = it.a, d = a.dir, span = c.wingspan;
   ctx.beginPath(); groundEllipse(it.x, it.y, span * 0.5, span * 0.2, d); ctx.fillStyle = `rgba(0,0,0,${0.06 + 0.12 * (1 - Math.min(1, a.alt || 0))})`; ctx.fill();
+  if (a.dead) {                                     // hunted: lying on the ground, one wing spread out, dull
+    const Q = (u, v, z) => bodyPoint(it.x, it.y, d, u, v, z), pts = [Q(span * 0.05, 0, 0.03), Q(-span * 0.05, span * 0.6, 0.01), Q(-span * 0.25, span * 0.3, 0.01)];
+    ctx.save(); ctx.globalAlpha *= 0.85;
+    if (pts.every(Boolean)) { ctx.beginPath(); pts.forEach((q, k) => k ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.fillStyle = c.wings; ctx.fill(); }
+    ctx.beginPath(); if (bodyEllipsoid(it.x, it.y, d, 0, 0, 0.04, span * 0.28, span * 0.1, 0.04)) { ctx.fillStyle = c.torso; ctx.fill(); }
+    const H = Q(span * 0.3, -span * 0.05, 0.03); if (H) circle(H[0], H[1], sizes(it)[0] * span * 0.09, c.head);
+    ctx.restore(); return;
+  }
   const z = c.altitude * (a.alt || 0) + 0.12, perched = !a.moving && (a.alt || 0) < 0.85;
   const P = (u, v, dz = 0) => bodyPoint(it.x, it.y, d, u, v, z + dz);
   const eating = perched && a.eating > 0, t = performance.now() / 1000 + (a.sem || 0);
@@ -165,7 +173,7 @@ function fishSilhouette(x, y, d, beat, sz, color, alpha) {   // body and tail of
   if (tail.every(Boolean)) { ctx.beginPath(); tail.forEach((p, k) => k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.fill(); }
   ctx.restore();
 }
-const fruitColor = i => ["#e5534b", "#f0a030", "#e5534b", "#f7d046"][Math.floor(hash(i, 66) * 4)];
+const FRUIT_RIPE = "#e5534b", FRUIT_UNRIPE = "#f2cf3a", BLOSSOM = "#fbeef3";   // red ripe fruit, yellow unripe fruit, the flowers of fruit trees
 function flames(x, y, wide, tall, t, sem) {          // animated flames (campfire, bonfire)
   for (const [k, color, f] of [[0, "#e74c3c", 1], [1, "#f39c12", 0.75], [2, "#ffe08a", 0.45]]) {
     const h = tall * f * (0.85 + Math.sin(t * 11 + sem + k) * 0.12), w = wide * 0.22 * f;

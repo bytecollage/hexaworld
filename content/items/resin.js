@@ -4,7 +4,7 @@ defineItem({
   recipe: {
     group: "crafts",
     requires: ["campfire"],
-    text: "Plant resin extracted over heat: only next to a lit campfire or bonfire. Glue for the arrows of the bow; it also burns well.",
+    text: "Plant resin extracted over heat: only next to a lit campfire or bonfire. It burns well.",
     cost: { resinSource: 2 },
     time: 3,
     order: 7,

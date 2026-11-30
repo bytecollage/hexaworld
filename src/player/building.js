@@ -2,7 +2,6 @@
 //  MAJOR BUILDINGS: HOUSE (SLEEP) AND FENCE BY POSTS (WITH GATE). Choosing where things go (also fires).
 // =====================================================================================
 const PLACED_FIRES = ["campfire", "bonfire"];
-const SHELTERS = ["house", "hut"];                    // built over several cells; entered to be safe (and sleep): see their `shelter` trait         // fires are also placed by choosing a cell
 const placementOf = type => DEF[type]?.build?.placement || DEF[type]?.recipe?.placement;
 let buildMode = null;                                  // "house" | "fence" | "gate" | "campfire" | "bonfire" | null: the next click chooses where
 let mouseWorld = null;                                // ground point under the mouse (to preview where things go)
@@ -63,7 +62,7 @@ const canBuild = id => learned(BUILDS[id]) && hasTool(BUILDS[id]) && hasMaterial
 function payBuild(id) { payMaterials(BUILDS[id]); renderInventory(); }
 // the house is a rectangle of HOUSE_HALF world units around the anchor cell, along one of 6 directions (30° + 60°·k).
 // It takes every cell whose center falls under it. Small things on the ground are moved aside; trees, bushes or builds prevent it
-const STORAGE_SLOTS = 20, HOUSE_HALF = [1.45, 0.9];
+const HOUSE_HALF = [1.45, 0.9];
 function houseCells(a, k) {
   const ang = Math.PI / 6 + k * Math.PI / 3, ux = Math.cos(ang), uy = Math.sin(ang), [ax, ay] = toPixel(...world.cells[a]);
   const cells = cellsAround(a, 5).filter(c => {
@@ -87,7 +86,6 @@ function shelterFootprint(type, a) {                   // the cells it would tak
   }
   return null;
 }
-const houseFootprint = a => shelterFootprint("house", a);
 let houseTurn = 0;                                    // preferred direction while choosing (the wheel… keeps the first that fits)
 const aroundOf = cells => [...new Set(cells.flatMap(c => world.neighbors[c]))].filter(j => j !== undefined && !cells.includes(j) && !blockedForPlayer(j))
   .sort((a, b) => wrapDistance(a, player.i) - wrapDistance(b, player.i));

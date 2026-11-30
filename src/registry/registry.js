@@ -39,7 +39,7 @@ const idsWithTag = tag => Registry.fauna.filter(d => d.tags?.includes(tag)).map(
 const SPECIES = {};                 // fauna id → definition, in registration order (the simulation iterates it)
 const ICONS = {}, RESOURCE_NAME = {};                    // inventory types
 const SINGULAR = {}, MEAT = {}, CAPTIVE_DIET = {};       // fauna, by id
-const HUNTABLE = new Set(), STUNNABLE = new Set(), LIVE = new Set(), BIG = new Set(), FLAT = new Set(), FISH = new Set(), AQUATIC = new Set();
+const HUNTABLE = new Set(), STUNNABLE = new Set(), LIVE = new Set(), BIG = new Set(), FLAT = new Set(), FISH = new Set(), AQUATIC = new Set(), BIRD = new Set();
 const LOW = new Set(), TREES = new Set(), PLANTABLE = new Set(), HOUSE_REMOVABLE = new Set();
 const FRUIT_OF = {}, TREE_LIFE = {}, FRUIT_ON_FALL = {}, GATHER_DURATION = {};
 const FUEL = {};                    // inventory type → days of fire one unit adds (anything of plant origin: `fuel`, `sapling.fuel`)
@@ -63,7 +63,7 @@ function finalizeRegistry() {
   for (const d of products.filter(d => d.build).sort((a, b) => a.build.order - b.build.order)) {
     BUILDS[d.id] = { name: d.build.label || d.name, ...d.build };
   }
-  const tagSet = { huntable: HUNTABLE, stunnable: STUNNABLE, catchable: LIVE, bigPrey: BIG, drawnInWater: FLAT, fish: FISH, underwater: AQUATIC };
+  const tagSet = { huntable: HUNTABLE, stunnable: STUNNABLE, catchable: LIVE, bigPrey: BIG, drawnInWater: FLAT, fish: FISH, underwater: AQUATIC, bird: BIRD };
   for (const d of Registry.fauna) {
     SPECIES[d.id] = d;
     SINGULAR[d.id] = d.name.one;

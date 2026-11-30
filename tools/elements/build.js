@@ -80,6 +80,7 @@ for (const d of D.flora) if (d.tree) {
     if (chop.fruit) fromVerb(chop.fruit, d.id, "chop", "chop down", chop.amount.join(" / "), "src/player/tools.js");
   }
   if (d.tree.fruit) S1(d.tree.fruit, d.id, "nature", "drops it in summer", "1-2 at its foot", "src/sim/flora.js");
+  if (d.tree.knock) fromVerb(d.tree.fruit, d.id, "knock", "throw stones at it (summer)", `1 per hit, ${d.tree.knock.max} a year`, "src/player/tools.js");
   if (d.tree.fallFruit) S1(d.tree.fallFruit, d.id, "nature", "left when it dies", "1-3", "src/sim/flora.js");
   const burn = d.accepts?.burn;
   if (burn) fromVerb(burn.gives, d.id, "burn", "burn it (wildfire)", burn.amount.join(" / "), "src/sim/wildfire.js");
@@ -90,10 +91,11 @@ for (const d of D.feature) {
 }
 for (const d of D.fauna) {
   const tags = S(d.tags);
-  if (tags.includes("huntable") || tags.includes("stunnable")) {
+  if (tags.includes("huntable") || tags.includes("stunnable") || tags.includes("bird")) {
     fromVerb("meat", d.id, "cut", "cut a dead one", `${d.meat || 1}`, "src/player/tools.js");
     for (const part of D.item) if (d[part.animalPart?.field]) fromVerb(part.id, d.id, "cut", "cut a dead one", String(d[part.animalPart.field]), "src/player/tools.js");
   }
+  if (tags.includes("fish")) fromVerb("meat", d.id, "fish", "spear one", `${d.meat || 1}`, "src/player/capture.js");
   if (d.grab) fromVerb("meat", d.id, "finishOff", "grab for meat", d.grab.amount?.join(" / ") || "1", "src/player/tools.js");
   if (d.grab) S1("live", d.id, "hand", "grab it", "alive", "src/player/tools.js");
   if (tags.includes("stunnable")) fromVerb("live", d.id, "stun", "stun it, then take it", "alive", "src/player/tools.js");
@@ -115,7 +117,8 @@ const E = (f, t, r, note) => { if (N[f] && N[t]) eco.push({ f, t, r, note }); };
 for (const d of D.fauna) {
   for (const x of S(d.needs?.diet)) E(x, d.id, "eats");
   for (const x of S(d.needs?.hungryDiet)) E(x, d.id, "starving", "only when very hungry");
-  for (const x of S(d.hunt?.preys)) E(x, d.id, "hunts");
+  for (const x of S(d.hunt?.preys)) E(x, d.id, "hunts", d.hunt.wades && D.fauna.find(f => f.id === x && S(f.tags).includes("fish")) ? `wading up to ${d.hunt.wades} cells from the shore` : undefined);
+  if (d.hunt?.groundBirds) for (const b of D.fauna) if (S(b.tags).includes("bird") && b.id !== d.id) E(b.id, d.id, "hunts", "when it stands on the ground");
   if (d.hunt?.fallbackFood) E(d.hunt.fallbackFood, d.id, "starving", "when it finds no prey");
   for (const x of S(d.chasesOff?.ids)) E(d.id, x, "rival", "chases it off");
   if (S(d.tags).includes("bigPrey") || d.leavesCarcass) E(d.id, "carcass", "carcass", S(d.tags).includes("bigPrey") ? "left when it is hunted" : "left when it dies");
@@ -154,8 +157,10 @@ const huntable = ids(d => S(d.tags).includes("huntable"));
 const verbDocs = {
   chop: [D.flora.filter(d => d.accepts?.chop), "chop", "wood and fruit"],
   throw: [fa.filter(d => huntable.includes(d.id)), "throw", "hunts an animal"],
-  shoot: [fa.filter(d => huntable.includes(d.id)), "shoot", "hunts an animal"],
+  shoot: [fa.filter(d => huntable.includes(d.id) || S(d.tags).includes("bird")), "shoot", "hunts an animal (birds on the ground)"],
+  fish: [fa.filter(d => S(d.tags).includes("fish")), "fish", "one fish: meat"],
   stun: [fa.filter(d => S(d.tags).includes("stunnable")), "stun", "temporarily stuns"],
+  knock: [D.flora.filter(d => d.tree?.knock), "knock", "its fruit falls (summer)"],
   cut: [[{ id: "carcass" }], "cut", "meat, hide, bones"],
   strip: [D.flora.filter(d => d.strip), "strip", "branches"],
   dismantle: [D.structure.filter(d => d.accepts?.dismantle), "dismantle", "recovers materials"],
