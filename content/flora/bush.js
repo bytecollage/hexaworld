@@ -14,6 +14,7 @@ defineFlora({
   harvest: { gives: "berries", time: 1.5, ready: o => o.fruit > 0, amount: o => o.fruit, take: o => { o.fruit = 0; } },   // the bush stays
   berries: { perSeason: 4, withoutBees: 2 },        // berries ripening over the first days of spring and of summer (fewer without bees nearby); lost in autumn (updateBerries)
   food: { from: "fruit", preference: 2 },           // animals eat its fruit one by one
+  browse: { rest: 3 },                              // in winter, without fruit, browsers (deer, peccaries) eat its twigs: a bite every 3 days
   draw(it) {                    // low round shrub with the berries it has now
     const [scl0, tall0] = sizes(it), { p } = it, b = birth(it.o), scl = scl0 * b, tall = tall0 * b;   // a sown bush grows over its first day
     shadow(it.x, it.y, 0.3 * b);

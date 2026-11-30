@@ -6,7 +6,7 @@ const data = extract();
 const groups = ["fauna", "flora", "item", "feature", "structure", "terrain", "biome"];
 const fields = {
   fauna: "alert animalZone asTarget bigCarcass bones breed butcher carcassPlants chasesOff defense disperses feathers fleeing flies followsMother grab grows hide home homeLost hunt immigrates leavesCarcass life live meat migrates nearPlayer needs nightRest onBorn onSeasonStart pollinates provoke restsByDay spawn speed step swimSpeed tags takesOff update wait walk zone",
-  flora: "accepts berries chart restsInWinter driesInWinter food fuel harvest hosts icon layer leaf movedByHouse place plantable pollinated sapling spreads springSeeds strip testPlacement tree",
+  flora: "accepts berries browse chart restsInWinter driesInWinter food fuel harvest hosts icon layer leaf movedByHouse place plantable pollinated sapling spreads springSeeds strip testPlacement tree",
   item: "accepts animalPart baitPriority food fuel fuelPriority groundName grovePlacement harvest icon layer materials movedByHouse outcropPlacement place recipe sprouts tool",
   feature: "accepts chart layer outcrop",
   structure: "accepts build hoverable recipe recover shelter station tool",
@@ -24,7 +24,7 @@ const nestedFields = {
   grows: "min days",
   life: "min max",
   breed: "seasons pct litter food cap nest spawning",
-  needs: "thirst hunger dies diet hidden fleeing hungryDiet house shelter winterRest",
+  needs: "thirst hunger dies diet hidden fleeing hungryDiet house shelter winterRest browses",
   spawn: "phase run normalOnly",
   live: "icon name diet needs",
   grab: "amount meat",
@@ -106,6 +106,12 @@ for (const kind of groups) for (const d of data[kind]) {
 }
 const terrains = new Set(data.terrain.map(d => d.id));
 const biomes = new Set(data.biome.map(d => d.id));
+// a biome whose folder exists but is left out of content/registry.js is disabled: shared elements may still name it
+const disabledBiomes = new Set(fs.readdirSync(path.join(__dirname, "../content/biomes")).filter(id => !biomes.has(id)));
+const disabledTerrains = new Set([...disabledBiomes].flatMap(id => {      // and their terrains (placement rules may name them)
+  const file = path.join(__dirname, "../content/biomes", id, "terrains.js");
+  return fs.existsSync(file) ? [...fs.readFileSync(file, "utf8").matchAll(/\bid: "(\w+)"/g)].map(m => m[1]) : [];
+}).filter(id => !terrains.has(id)));
 const materials = new Set(data.item.flatMap(d => d.materials || []));
 const source = fs.readFileSync(path.join(__dirname, "../src/player/verbs.js"), "utf8");
 const verbs = new Set([...source.matchAll(/^  (\w+)\(/gm)].map(match => match[1]));
@@ -117,7 +123,7 @@ for (const d of definitions.values()) {
   for (const host of d.hosts || []) reference(definitions, host, d.id, "hosted species");
   for (const verb of d.tool?.verbs || []) reference(verbs, verb, d.id, "tool verb");
   if (d.tool?.wear !== undefined) check(d.tool.wear > 0 && d.tool.wear <= 1, d.id + ": invalid tool wear");
-  for (const id of d.biomes || []) reference(biomes, id, d.id, "biome");
+  for (const id of d.biomes || []) if (!disabledBiomes.has(id)) reference(biomes, id, d.id, "biome");
   for (const id of [...list(d.hunt?.preys), ...list(d.needs?.diet), ...list(d.needs?.hungryDiet)]) {
     reference(definitions, id, d.id, "food or prey");
   }
@@ -125,7 +131,7 @@ for (const d of definitions.values()) {
     reference(definitions, id, d.id, "element");
   }
   for (const p of d.place || []) {
-    reference(terrains, p.terrain, d.id, "placement terrain");
+    if (!disabledTerrains.has(p.terrain)) reference(terrains, p.terrain, d.id, "placement terrain");
     check(Number.isFinite(p.order) && p.match === "fn", `${d.id}: invalid placement rule`);
   }
   for (const [tool, rule] of Object.entries(d.accepts?.combine || {})) {

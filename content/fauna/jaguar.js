@@ -6,8 +6,8 @@ defineFauna({
   meat: 3,
   hide: 1, bones: 2,                              // also given when its meat is cut
   zone: i => !blocked(i), step: 3, speed: 1.6, walk: 0.7, wait: [5, 14],
-  grows: { min: 0.5, days: 20 },
-  life: { min: 200, max: 280 },
+  grows: { min: 0.5, days: 1 * YEAR_DAYS },
+  life: { min: 10 * YEAR_DAYS, max: 14 * YEAR_DAYS },
   hunt: {
     preys: new Set(["deer", "peccary", "coati", "armadillo", "rabbit", "fish", "school"]), cycle: 8, dies: 18, active: "always", mode: "chase",
     view: 9, attack: 2.5, huntSpeed: 4, success: 0.3, restTime: 2, chaseTime: 10, radius: 5, sates: 0.6,

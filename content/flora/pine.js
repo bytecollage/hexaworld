@@ -13,7 +13,7 @@ defineFlora({
   hosts: ["beehive", "eagle"],
   tree: {
     sway: 0.035,                          // how much it bends with the wind (the grass bends far more)
-    life: [300, 500],                               // days (15-25 years)
+    life: [15 * YEAR_DAYS, 25 * YEAR_DAYS],          // 15-25 years
     fallFruit: "pineCone",                          // what it leaves when it dies (adults: 1-2)
     shelter: true,                                  // 2 standing pines make a grove (shelter for deer and small mammals)
     sows: 0.03,                                     // each autumn this share of adult pines sprouts a young pine next to it

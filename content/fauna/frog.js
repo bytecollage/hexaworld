@@ -5,7 +5,7 @@ defineFauna({
   name: { one: "Frog", many: "Frogs" },
   zone: i => world.lake[i] === 1 || (world.lakeShore[i] === 1 && !blocked(i)),   // lake and 1 cell of shore
   step: 0.8, speed: 3, wait: [8, 30],
-  life: { min: 30, max: 50 },
+  life: { min: 1.5 * YEAR_DAYS, max: 2.5 * YEAR_DAYS },
   alert: 1.2,
   breed: { seasons: [0], pct: 0.8, litter: [3, 6], cap: 1.6 },
   spawn: {                                          // only in lakes, near their shore

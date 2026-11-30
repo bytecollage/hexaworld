@@ -7,10 +7,10 @@ defineFauna({
   meat: 3,
   hide: 1, bones: 2,                              // also given when its meat is cut
   zone: landZone, step: 2.5, speed: 1.8, walk: 0.6, wait: [4, 12],
-  grows: { min: 0.5, days: 15 },
-  life: { min: 120, max: 180 },
+  grows: { min: 0.5, days: 0.75 * YEAR_DAYS },
+  life: { min: 6 * YEAR_DAYS, max: 9 * YEAR_DAYS },
   alert: 2.5,
-  needs: { thirst: 0.5, hunger: 0.6, dies: 4, diet: new Set(["fruit", "bush", "tallGrass"]), hidden: false, fleeing: 3 },
+  needs: { thirst: 0.5, hunger: 0.6, dies: 4, diet: new Set(["fruit", "bush", "tallGrass"]), hidden: false, fleeing: 3, browses: true },   // in winter, also the twigs of bushes
   breed: { seasons: [0], pct: 0.4, litter: [2, 3], food: true, cap: 2 },
   spawn: {                                          // herds of 4-6
     phase: 110, normalOnly: true,

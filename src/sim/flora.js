@@ -1,11 +1,12 @@
 const REGROW_DAYS = 2;                             // eaten or cut plants regrow after 2 days
-const DEPLETIONS_TO_DIE = 8;                      // a tall grass tuft depleted 8 times in the same year dies (overgrazing)
+const DEPLETIONS_TO_DIE = Math.round(0.4 * YEAR_DAYS);   // a tall grass tuft depleted 21 times in the same year dies (overgrazing)
 // prob. per year: an adult pine sows next to it (autumn); a grass tuft spreads (spring); it dries (winter)
 const ROT_DAYS = 5, SPROUT_PROB = 0.2;          // fruit on the ground rots after 5 days; 20% sprouts into a new plant
+const WINTER_ROT = 0.25;                         // in winter the cold keeps it: it rots 4 times slower
 // ---- Tree life cycle: they die in the winter in which they reach their age; they fall and stay down for 5 days,
 //      with their fruits (fruit, coconuts or pine cones) beside them
 const FALLEN_DAYS = 5, FALL_DURATION = 0.003;       // days lying down; how long it takes to fall (a bit over 1 s at ×1)
-const MATURE_DAYS = 7;                              // drops fruit from 7 days after becoming adult
+const MATURE_DAYS = 0.35 * YEAR_DAYS;              // drops fruit from about a third of a year after becoming adult
 const GROW_PER_SPRING = 0.3;                   // from the 2nd spring on, 30% of the young trees grow each spring
 // being born and growing are not instant: each process lasts a full game day and is drawn little by little
 const GROW_DURATION = 1;                          // days
@@ -62,7 +63,7 @@ function updateBerries() {
     o.cropAt = nowDay;
   }
 }
-// ---- Trees with a `crop`: the fruit still on them falls in early winter one by one, as real fruit on the ground
+// ---- Trees with a `crop`: the fruit still on them falls through the winter one by one, as real fruit on the ground
 function dropWinterFruit(o) {
   const nowDay = gameDay(), yearStart = gameYear() * YEAR_DAYS, T = (nowDay - yearStart) / SEASON_DAYS;
   const before = o.cropSeen === undefined ? T : Math.max(0, (o.cropSeen - yearStart) / SEASON_DAYS);
@@ -74,15 +75,41 @@ function dropWinterFruit(o) {
     if (f) { f.falls = nowDay; world.groundFruits.push(f); }
   }
 }
+// ---- Rotting: days a fallen fruit has been rotting between two moments, winter days counting WINTER_ROT
+function rotDays(from, to) {
+  let winter = 0;
+  for (let y = Math.floor(from / YEAR_DAYS); y * YEAR_DAYS <= to; y++) {
+    const start = y * YEAR_DAYS + 3 * SEASON_DAYS;
+    winter += Math.max(0, Math.min(to, start + SEASON_DAYS) - Math.max(from, start));
+  }
+  return to - from - winter * (1 - WINTER_ROT);
+}
 // ---- Plants with `restsInWinter` (grass and flowers) do not grow in winter: a growth (regrowing after being eaten or cut,
 // being born, being planted) that would happen in it waits for spring, and then they grow back over its first days
-const SPRING_GROWTH = 1.5;                          // days of spring over which the waiting ones grow
+const SPRING_GROWTH = 0.3 * SEASON_DAYS;           // days of spring over which the waiting ones grow (its first 4)
 const seasonOfDay = d => Math.floor((((d % YEAR_DAYS) + YEAR_DAYS) % YEAR_DAYS) / SEASON_DAYS);
 function regrowLater(o, day) {                      // it will have grown by `day` (it grows during the day before)
   if (DEF[o.type]?.restsInWinter && (seasonOfDay(day - GROW_DURATION) === 3 || seasonOfDay(day) === 3))
     day = (Math.floor((day - GROW_DURATION) / YEAR_DAYS) + 1) * YEAR_DAYS + GROW_DURATION + hash(o.sem, 640) * SPRING_GROWTH;
   o.regrowAt = day;
   world.regrowths.push({ o, at: day });
+}
+// ---- Shade: a fallen fruit, coconut or pine cone does not sprout where more than SHADE_TREES trees stand within
+// SHADE_RINGS cells (the tree it fell from is usually one): young trees need light, so woods stop growing denser on
+// their own and spread mostly at their edges
+const SHADE_RINGS = 3, SHADE_TREES = 2;
+function shaded(i) {
+  let trees = 0, layer = [i];
+  const seen = new Set(layer);
+  for (let r = 0; r <= SHADE_RINGS; r++) {
+    const next = [];
+    for (const c of layer) {
+      for (const o of objs(c)) if (TREES.has(o.type) && o.fellAt === undefined && ++trees > SHADE_TREES) return true;
+      if (r < SHADE_RINGS) for (const j of world.neighbors[c]) if (j !== undefined && !seen.has(j)) { seen.add(j); next.push(j); }
+    }
+    layer = next;
+  }
+  return false;
 }
 // what each tree would give when cut down (it cannot be cut yet)
 function updateTrees() {                      // growth, bushes, rotten fruit and fruit drop in summer
@@ -138,14 +165,15 @@ function updateTrees() {                      // growth, bushes, rotten fruit an
     else if (o.fellAt !== undefined && nowDay - o.fellAt >= FALLEN_DAYS) removeObject(o);   // the trunk disappears
   }
   if (world.trees.some(o => o.removed)) world.trees = world.trees.filter(o => !o.removed);
-  // fruit and coconuts on the ground: they rot after 5 days; 20% sprout into a young plant if it fits in the cell
+  // fruit and coconuts on the ground: they rot after 5 days (slower in winter: rotDays); 20% sprout into a young plant if it fits in the cell and the
+  // spot is not in the shade of other trees (see shaded)
   world.groundFruits = world.groundFruits.filter(f => {
     if (f.removed) return false;
-    if (nowDay - f.falls < ROT_DAYS) return true;
+    if (rotDays(f.falls, nowDay) < ROT_DAYS) return true;
     removeObject(f);
     const sp = DEF[f.type].sprouts, plant = sp?.plant;     // fruit → fruit tree, pine cone → pine, coconut → palm (on sand)
     const ground = sp && terrain(f.i) === sp.ground;
-    if (plant && DEF[plant] && hash(f.sem, 400) < SPROUT_PROB * sp.chance && ground && objs(f.i).length < MAX_PER_CELL) {   // coconuts: 16%
+    if (plant && DEF[plant] && hash(f.sem, 400) < SPROUT_PROB * sp.chance && ground && objs(f.i).length < MAX_PER_CELL && !(TREES.has(plant) && shaded(f.i))) {   // coconuts: 16%
       const v = TREE_LIFE[plant];
       const n = addObject(f.i, plant, { adultSince: Infinity, lastDrop: -1, bornAt: nowDay, born: nowDay,
                                             life: v[0] + hash(f.sem, 66) * (v[1] - v[0]) });

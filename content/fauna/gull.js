@@ -6,11 +6,12 @@ defineFauna({
   feathers: 3,                                    // cut with the knife, with its meat, when it is hunted
   name: { one: "Gull", many: "Gulls" },
   flies: true, zone: () => true, step: 6, speed: 2.4, wait: [1, 3],
-  life: { min: 100, max: 160 },
+  life: { min: 5 * YEAR_DAYS, max: 8 * YEAR_DAYS },
   hunt: {
     preys: new Set(["fish", "school", "crab"]), cycle: 4, dies: 8, active: "day", mode: "chase",
     view: 6, attack: 1.5, huntSpeed: 2.2, success: 0.35, restTime: 0.25, chaseTime: 6, stealth: 0.5, reach: 0.6,
     huntsFrom: 0.4, soar: 3, perch: 0,                      // hunts as soon as it is a bit hungry; circles 3 cells around its beach
+    fishInShallowOnly: true,                        // it only catches fish in shallow water: medium depth is their refuge
   },
   breed: { seasons: [0], pct: 0.4, litter: [1, 2], food: true, cap: 1.6 },
   spawn: {                                          // flocks on sea beaches: 1 per 60 beach cells (min. 4)

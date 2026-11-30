@@ -7,7 +7,7 @@ defineFauna({
   feathers: 4,                                    // cut with the knife, with its meat, when it is hunted
   name: { one: "Vulture", many: "Vultures" },
   flies: true, zone: () => true, step: 6, speed: 2.2, wait: [1, 3],
-  life: { min: 300, max: 400 },
+  life: { min: 15 * YEAR_DAYS, max: 20 * YEAR_DAYS },
   hunt: { preys: new Set(), cycle: 5, dies: 20, active: "day", mode: "scavenger", view: 14, soar: 6, huntsFrom: 0.25, restTime: 0.15 },   // searches whenever a bit hungry
   breed: { seasons: [0], pct: 0.3, litter: [1, 1], food: true, cap: 2 },
   spawn: {                                          // 3 adults in adult trees

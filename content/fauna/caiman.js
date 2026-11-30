@@ -7,8 +7,8 @@ defineFauna({
   meat: 3, hide: 1, bones: 2,                       // when its meat is cut with the knife
   asTarget: { hit: 0.78, axeOnLand: true },         // hard to hit (spear about 40% at 3 cells); the axe only when it is on land; a miss bothers it (provoke)
   zone: i => world.lake[i] === 1 || (world.lakeShore[i] === 1 && !blocked(i)), step: 1, speed: 0.5, wait: [6, 18],
-  grows: { min: 0.4, days: 40 },
-  life: { min: 400, max: 600 },
+  grows: { min: 0.4, days: 2 * YEAR_DAYS },
+  life: { min: 20 * YEAR_DAYS, max: 30 * YEAR_DAYS },
   hunt: {
     preys: new Set(["deer", "peccary", "coati", "raccoon", "opossum", "armadillo", "rabbit", "frog"]), cycle: 12, dies: 30,
     active: "always", mode: "ambusher", success: 0.25, restTime: 2, radius: 2, sates: 0.5,

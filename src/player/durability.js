@@ -3,7 +3,7 @@
 //  its inventory slot); structures in the world wear with time and use; the house lasts 5 years and then falls down.
 // =====================================================================================
 const WEAR_PER_USE = Object.create(null);
-const LIFE_DAYS = { fence: 60, gate: 60, cage: 2 * YEAR_DAYS, chest: 2 * YEAR_DAYS, bonfire: 80 };   // days a structure lasts standing in the world (cage and chest: 2 years)
+const LIFE_DAYS = { fence: 3 * YEAR_DAYS, gate: 3 * YEAR_DAYS, cage: 2 * YEAR_DAYS, chest: 2 * YEAR_DAYS, bonfire: 4 * YEAR_DAYS };   // days a structure lasts standing in the world (in years: fence and gate 3, cage and chest 2, bonfire 4)
 const HOUSE_LIFE = 5 * YEAR_DAYS, HOUSE_DECAY_FROM = 4 * YEAR_DAYS;          // the house: 5 years; signs of decay from the 4th
 const BASKET_LIFE = YEAR_DAYS / 2;                                           // the basket: half a year, then it breaks
 const basketWear = () => basket ? Math.min(1, (gameDay() - basketMadeAt) / BASKET_LIFE) : 0;
