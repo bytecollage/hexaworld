@@ -80,6 +80,7 @@ for (const d of D.flora) if (d.tree) {
     if (chop.fruit) fromVerb(chop.fruit, d.id, "chop", "chop down", chop.amount.join(" / "), "src/player/tools.js");
   }
   if (d.tree.fruit) S1(d.tree.fruit, d.id, "nature", "drops it in summer", "1-2 at its foot", "src/sim/flora.js");
+  if (d.tree.knock) fromVerb(d.tree.fruit, d.id, "knock", "throw stones at it (summer)", `1 per hit, ${d.tree.knock.max} a year`, "src/player/tools.js");
   if (d.tree.fallFruit) S1(d.tree.fallFruit, d.id, "nature", "left when it dies", "1-3", "src/sim/flora.js");
   const burn = d.accepts?.burn;
   if (burn) fromVerb(burn.gives, d.id, "burn", "burn it (wildfire)", burn.amount.join(" / "), "src/sim/wildfire.js");
@@ -90,10 +91,11 @@ for (const d of D.feature) {
 }
 for (const d of D.fauna) {
   const tags = S(d.tags);
-  if (tags.includes("huntable") || tags.includes("stunnable")) {
+  if (tags.includes("huntable") || tags.includes("stunnable") || tags.includes("bird")) {
     fromVerb("meat", d.id, "cut", "cut a dead one", `${d.meat || 1}`, "src/player/tools.js");
     for (const part of D.item) if (d[part.animalPart?.field]) fromVerb(part.id, d.id, "cut", "cut a dead one", String(d[part.animalPart.field]), "src/player/tools.js");
   }
+  if (tags.includes("fish")) fromVerb("meat", d.id, "fish", "spear one", `${d.meat || 1}`, "src/player/capture.js");
   if (d.grab) fromVerb("meat", d.id, "finishOff", "grab for meat", d.grab.amount?.join(" / ") || "1", "src/player/tools.js");
   if (d.grab) S1("live", d.id, "hand", "grab it", "alive", "src/player/tools.js");
   if (tags.includes("stunnable")) fromVerb("live", d.id, "stun", "stun it, then take it", "alive", "src/player/tools.js");
@@ -155,8 +157,10 @@ const huntable = ids(d => S(d.tags).includes("huntable"));
 const verbDocs = {
   chop: [D.flora.filter(d => d.accepts?.chop), "chop", "wood and fruit"],
   throw: [fa.filter(d => huntable.includes(d.id)), "throw", "hunts an animal"],
-  shoot: [fa.filter(d => huntable.includes(d.id)), "shoot", "hunts an animal"],
+  shoot: [fa.filter(d => huntable.includes(d.id) || S(d.tags).includes("bird")), "shoot", "hunts an animal (birds on the ground)"],
+  fish: [fa.filter(d => S(d.tags).includes("fish")), "fish", "one fish: meat"],
   stun: [fa.filter(d => S(d.tags).includes("stunnable")), "stun", "temporarily stuns"],
+  knock: [D.flora.filter(d => d.tree?.knock), "knock", "its fruit falls (summer)"],
   cut: [[{ id: "carcass" }], "cut", "meat, hide, bones"],
   strip: [D.flora.filter(d => d.strip), "strip", "branches"],
   dismantle: [D.structure.filter(d => d.accepts?.dismantle), "dismantle", "recovers materials"],

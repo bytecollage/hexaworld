@@ -62,6 +62,45 @@ function updateAnimals(dtReal, lod = false) {
   for (let k = 0; k < steps; k++) stepAnimals(total / steps);
   lodIsFar = null;
 }
+// takesOff: a bird standing on the ground and awake (not flying, not perched in a tree, not asleep) flies off when the character comes closer than that many
+// reference cells: it flies to a spot away from the character and circles there (a heron lands there and makes it its home)
+// until the character has left the place it took off from, or FLIGHT_DAYS have passed; then it goes back to what it was doing.
+const FLIGHT_DAYS = 0.08;                               // ~30 s at ×1
+const birdAsleep = (a, e) => { const act = e.hunt?.active; return !!act && act !== "always" && (act === "day") !== (currentPhase().name === "Day"); };   // outside its hours: resting, asleep
+function takeOff(a, e, dt) {
+  if (a.dead || a.dyingSince || a.attacksPlayer || a.grip) { a.flight = null; return false; }
+  const away = (x = a.x, y = a.y) => wrapDelta(x - player.x, y - player.y), near = (r, x, y) => playerAround() && Math.hypot(...away(x, y)) < r * SQ3;
+  if (!a.flight) {
+    if (!onGround(a) || birdAsleep(a, e) || !near(e.takesOff)) return false;
+    const spot = flightSpot(a, e, away());
+    if (!spot) return false;
+    a.flight = { x: spot[0], y: spot[1], fromX: a.x, fromY: a.y, until: gameDay() + FLIGHT_DAYS };
+    Object.assign(a, { eating: 0, chaseTarget: null, stroll: null, destination: null, perchedUntil: 0 });
+  }
+  const f = a.flight, v = Math.max(e.speed, 2) * SQ3;
+  const [dx, dy] = wrapDelta(f.x - a.x, f.y - a.y), d = Math.hypot(dx, dy);
+  a.alt = (a.alt || 0) + (((e.flies || d > 0.3) ? 1.2 : 0) - (a.alt || 0)) * Math.min(1, dt * (e.flies || d > 0.3 ? 1.5 : 3));   // up fast; a heron comes down at its spot
+  if (d > 0.3) { const s = Math.min(d, v * dt); a.x += dx / d * s; a.y += dy / d * s; a.dir = Math.atan2(dy, dx); a.moving = true; wrapAnimal(a); return true; }
+  if (!e.flies) {                                       // heron: it lands, and its new home is here
+    a.moving = false;
+    if (a.alt <= 0.03) { a.alt = 0; a.house = { x: a.x, y: a.y }; a.flight = null; }
+    return true;
+  }
+  if (gameDay() > f.until || !near(e.takesOff + 3, f.fromX, f.fromY)) { a.flight = null; return false; }   // the character left the place it took off from
+  a.turn = (a.turn ?? rnd() * TAU) + dt * 0.6 * (a.sem % 2 ? 1 : -1);           // circling over its spot
+  [f.x, f.y] = [f.x + Math.cos(a.turn) * 0.25, f.y + Math.sin(a.turn) * 0.25];
+  return true;
+}
+function flightSpot(a, e, [dx, dy]) {                   // a spot away from the character; for a heron, in its own zone
+  const r = (e.takesOff + 5) * SQ3, base = Math.atan2(dy, dx);
+  for (let k = 0; k < 12; k++) {
+    const ang = base + (rnd() - 0.5) * (0.8 + k * 0.25), x = a.x + Math.cos(ang) * r, y = a.y + Math.sin(ang) * r;
+    if (e.flies) return [x, y];
+    const i = idxAt(x, y);
+    if (i !== undefined && zoneOf(a)(i)) return [x, y];
+  }
+  return null;
+}
 function stepAnimals(dtStep) {
   if (world.animals.some(a => a.toRemove)) world.animals = world.animals.filter(a => !a.toRemove);   // carcasses consumed, preys eaten
   world.predatorsNow = world.animals.filter(a => SPECIES[a.type].hunt?.preys.size && !a.dead && !a.toRemove && !a.dyingSince && sizeOf(a) >= 0.8);
@@ -75,7 +114,9 @@ function stepAnimals(dtStep) {
     const dt = dtStep + (a.lag || 0); a.lag = 0;
     perf.stepped++;                                     // the performance panel (perf.js)
     const e = SPECIES[a.type];
+    if (e.takesOff && takeOff(a, e, dt)) continue;                         // birds: they fly off from the character
     if (e.hunt) { updatePredator(a, dt); continue; }
+    if (a.dead && e.update) { if (gameDay() - a.deadAt >= CARCASS_DAYS) { a.toRemove = true; fertilize(idxAt(a.x, a.y), a); } continue; }   // a hunted parrot lies there
     if (e.update) { e.update(a, dt); continue; }                            // species with their own behavior (parrot, beehive…)
     if (e.alert && !a.fleeing && !a.dead && !a.dyingSince && !a.goal?.runs && !stunned(a)) {   // a predator hunting nearby: flee
       const d = threatNearby(a, e);

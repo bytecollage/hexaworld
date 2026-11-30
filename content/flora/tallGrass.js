@@ -1,5 +1,6 @@
 // Tall grass: 5 units of plant food per tuft; regrows, spreads in spring and dies if overgrazed.
 defineFlora({
+  restsInWinter: true,                              // it does not grow in winter: it waits for spring
   testPlacement: { replace: { ground: "grass", minWater: 4, maxWater: 6 } },
   place: [
     { order: 60, terrain: "grass", match: c => c.meadow > 0.6 && c.r2 < 0.7 * (c.meadow > 0.7 ? 2.3 : 1) / CELL_AREA },
@@ -11,7 +12,7 @@ defineFlora({
   movedByHouse: true,
   sapling: { icon: "🌱", name: "Tall grass sapling", fuel: 0.03 },
   harvest: { gives: "grass", time: 1.5, knife: { more: 2, faster: 0.5 },   // with the knife in the hand: double the grass, in half the time
-              ready: o => o.food > 0, amount: o => o.food, take: o => { o.food = 0; o.regrowAt = gameDay() + REGROW_DAYS; world.regrowths.push({ o, at: o.regrowAt }); } },   // cut; it regrows
+              ready: o => o.food > 0, amount: o => o.food, take: o => { o.food = 0; regrowLater(o, gameDay() + REGROW_DAYS); } },   // cut; it regrows (in winter, in spring)
   food: { units: 5, preference: 4, overgrazing: true },   // dies if eaten down to 0 eight times in a year
   driesInWinter: 0.05,                              // share of tufts that dry up each winter
   spreads: 0.06,                                    // share of tufts that sprout in a neighboring meadow cell each spring

@@ -38,17 +38,63 @@ function assignGrowth() {                    // when spring starts (except the f
   for (const o of saplings.slice(0, Math.round(saplings.length * GROW_PER_SPRING)))
     o.adultSince = start + hash(o.sem, 250 + year) * (SEASON_DAYS - GROW_DURATION);   // starts growing at its moment and finishes within the spring
 }
+// ---- Bushes (the `berries` trait): each berry of the year ripens at its own moment, those of spring over its first days
+// and those of summer over the first days of summer (fewer without bees nearby); in autumn they drop off one by one, the
+// last ones at the start of winter. o.fruit is what it has now: animals eat it one by one, the character takes it all,
+// and a bush planted late only gets the berries still to come. Times in seasons from the start of the year.
+const BERRY_TIMES = { spring: [0, 0.6], summer: [1, 1.6], lost: [2, 3.15] };
+function updateBerries() {
+  const nowDay = gameDay(), year = gameYear(), yearStart = year * YEAR_DAYS, T = (nowDay - yearStart) / SEASON_DAYS;
+  const at = (o, salt, [from, to]) => from + hash(o.sem, salt) * (to - from);
+  for (const o of world.bushes) {
+    if (o.removed) continue;
+    const b = DEF[o.type].berries, since = o.cropAt === undefined ? -Infinity : (o.cropAt - yearStart) / SEASON_DAYS;
+    const grows = pollinated(o.i) ? b.perSeason : b.withoutBees;
+    let hanging = 0;
+    [BERRY_TIMES.spring, BERRY_TIMES.summer].forEach((times, half) => {
+      for (let k = 0; k < grows; k++) {
+        const salt = 700 + year * 40 + half * 10 + k, ripe = at(o, salt, times), lost = at(o, salt + 20, BERRY_TIMES.lost);
+        if (ripe > since && ripe <= T) o.fruit = (o.fruit || 0) + 1;     // a berry ripened since the last look
+        if (ripe <= T && lost > T) hanging++;
+      }
+    });
+    o.fruit = Math.min(o.fruit || 0, hanging);         // autumn: they drop off
+    o.cropAt = nowDay;
+  }
+}
+// ---- Trees with a `crop`: the fruit still on them falls in early winter one by one, as real fruit on the ground
+function dropWinterFruit(o) {
+  const nowDay = gameDay(), yearStart = gameYear() * YEAR_DAYS, T = (nowDay - yearStart) / SEASON_DAYS;
+  const before = o.cropSeen === undefined ? T : Math.max(0, (o.cropSeen - yearStart) / SEASON_DAYS);
+  o.cropSeen = nowDay;
+  if (T < 3 || o.fellAt !== undefined) return;
+  const crop = DEF[o.type].tree.crop, fell = crop(o, before).fruits.length - crop(o, T).fruits.length;
+  for (let k = 0; k < fell; k++) {
+    const f = addAround(o.i, FRUIT_OF[o.type], { mother: o.sem });   // at its foot, rotting like any fallen fruit
+    if (f) { f.falls = nowDay; world.groundFruits.push(f); }
+  }
+}
+// ---- Plants with `restsInWinter` (grass and flowers) do not grow in winter: a growth (regrowing after being eaten or cut,
+// being born, being planted) that would happen in it waits for spring, and then they grow back over its first days
+const SPRING_GROWTH = 1.5;                          // days of spring over which the waiting ones grow
+const seasonOfDay = d => Math.floor((((d % YEAR_DAYS) + YEAR_DAYS) % YEAR_DAYS) / SEASON_DAYS);
+function regrowLater(o, day) {                      // it will have grown by `day` (it grows during the day before)
+  if (DEF[o.type]?.restsInWinter && (seasonOfDay(day - GROW_DURATION) === 3 || seasonOfDay(day) === 3))
+    day = (Math.floor((day - GROW_DURATION) / YEAR_DAYS) + 1) * YEAR_DAYS + GROW_DURATION + hash(o.sem, 640) * SPRING_GROWTH;
+  o.regrowAt = day;
+  world.regrowths.push({ o, at: day });
+}
 // what each tree would give when cut down (it cannot be cut yet)
 function updateTrees() {                      // growth, bushes, rotten fruit and fruit drop in summer
   assignGrowth();
   const nowDay = gameDay(), year = gameYear(), summerStart = year * YEAR_DAYS + SEASON_DAYS;
-  // bushes: they fill with fruit at the start of spring and summer; in autumn and winter they have none
+  updateBerries();
+  for (const o of world.trees) if (!o.removed && DEF[o.type].tree.crop) dropWinterFruit(o);
   const seasonKey = year * 4 + seasonIndex();
   if (world.seasonKey !== seasonKey) {
     world.seasonKey = seasonKey;
     const seasonIdx = seasonIndex();
-    if (seasonIdx <= 1) { updatePollination(); for (const o of world.bushes) { const b = DEF[o.type].berries; o.fruit = pollinated(o.i) ? b.perSeason : b.withoutBees; } }   // without bees, half
-    else if (seasonIdx === 3) for (const o of world.bushes) o.fruit = 0;           // winter: none has any
+    if (seasonIdx <= 1) updatePollination();                                       // bees near the bushes: their berries this season
     if (seasonIdx === 2) for (const o of world.trees)                                // autumn: some adult pines sow next to them
       if (DEF[o.type].tree.sows && o.fellAt === undefined && isAdult(o) && hash(o.sem, 600 + year) < DEF[o.type].tree.sows)
         world.sowings.push({ o, at: year * YEAR_DAYS + 2 * SEASON_DAYS + hash(o.sem, 601 + year) * (SEASON_DAYS - 0.5) });
@@ -61,13 +107,7 @@ function updateTrees() {                      // growth, bushes, rotten fruit an
     if (seasonIdx === 0) for (const l of world.objects) if (l) for (const o of l)       // spring: some grass tufts spread
       if (DEF[o.type]?.spreads && hash(o.sem, 610 + year) < DEF[o.type].spreads)
         world.sowings.push({ o, at: year * YEAR_DAYS + hash(o.sem, 611 + year) * (SEASON_DAYS - 0.5) });
-    if (seasonIdx === 2) {                                                            // autumn: 20% of the bushes empty each day
-      const start = year * YEAR_DAYS + 2 * SEASON_DAYS;
-      const order = world.bushes.filter(o => !o.removed).sort((a, b) => hash(a.sem, 280 + year) - hash(b.sem, 280 + year));
-      order.forEach((o, k) => { o.losesAt = start + Math.floor(k * SEASON_DAYS / order.length) + hash(o.sem, 290 + year) * 0.99; });
-    }
   }
-  if (seasonIndex() === 2) for (const o of world.bushes) if (o.fruit > 0 && nowDay >= o.losesAt) o.fruit = 0;
   world.sowings = world.sowings.filter(sb => {      // the sown pines and the new grass tufts are born
     if (nowDay < sb.at) return true;
     const o = sb.o;
@@ -80,8 +120,8 @@ function updateTrees() {                      // growth, bushes, rotten fruit an
       const v = TREE_LIFE[o.type], n = addObject(j, o.type, { adultSince: Infinity, lastDrop: -1, bornAt: nowDay, born: nowDay, life: v[0] + rnd() * (v[1] - v[0]) });
       if (n) world.trees.push(n);
     } else {
-      const n = addObject(j, o.type, { food: 0, regrowAt: nowDay + GROW_DURATION });
-      if (n) world.regrowths.push({ o: n, at: n.regrowAt });
+      const n = addObject(j, o.type, { food: 0 });
+      if (n) regrowLater(n, nowDay + GROW_DURATION);
     }
     return false;
   });

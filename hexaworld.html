@@ -217,7 +217,7 @@ const hex = id => `<i class="hex" style="--c:var(${kc(id)})"></i>`;
 const lk = id => N[id] ? `<button class="lk" data-id="${esc(id)}">${hex(id)}${esc(nm(id))}</button>` : esc(id);
 const TOOLNAME = { hand: "by hand", nature: "on its own", workshop: "workshop", seed: "seed", ctrl: "Ctrl+click", trap: "trap", stones: "stones", torch: "torch" };
 const tl = t => `<span class="tool ${t === "hand" ? "hand" : t === "nature" ? "nature" : ""}">${esc(TOOLNAME[t] || nm(t))}</span>`;
-let sel = "bow", view = "tree";
+let sel = "spear", view = "tree";
 
 // ---- derived facts about the crafting tree
 const prodSet = new Set(D.tree.map(e => e.t));

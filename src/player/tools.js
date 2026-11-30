@@ -105,6 +105,32 @@ function throwStone(a, tool = inHand()) {
   } else { fleeFrom(a, SPECIES[a.type], [dx, dy], player); notify(SAY.missed); }
   renderInventory();
 }
+// ---- stones at a fruit tree (its `tree.knock` trait): while it shows ripe fruit (its `tree.crop`), each hit knocks one down
+const objectSpot = o => { const [x, y] = toPixel(...world.cells[o.i]); return [x + (o.ox || 0), y + (o.oy || 0)]; };
+function noFruitToKnock(o) {                             // why nothing would fall (null: it has fruit)
+  const k = DEF[o.type].tree.knock, year = gameYear();
+  if (!isAdult(o) || gameDay() - o.adultSince - GROW_DURATION < MATURE_DAYS) return "This tree is too young to bear fruit";
+  const fruits = DEF[o.type].tree.crop?.(o).fruits ?? [];
+  if (o.knocked?.year === year && o.knocked.n >= k.max) return "There is no fruit left on this tree";
+  if (fruits.some(f => f.ripe)) return null;
+  if (fruits.length || seasonIndex() === 0) return "Its fruit is not ripe: it ripens in summer";
+  return "There is no fruit left on this tree";
+}
+function knockFruit(o, tool = inHand()) {
+  const [x, y] = objectSpot(o), [dx, dy] = wrapDelta(x - player.x, y - player.y), d = Math.hypot(dx, dy);
+  world.flyingAxe = { x: player.x, y: player.y, tx: player.x + dx, ty: player.y + dy, icon: "🪨" };
+  spend(tool, 1);
+  const k = DEF[o.type].tree.knock, year = gameYear();
+  if (rnd() < k.chance * (d > 3 * SQ3 ? 0.7 : 1)) {
+    if (o.knocked?.year !== year) o.knocked = { year, n: 0 };
+    o.knocked.n++;
+    if (o.knocked.n >= k.max) o.lastDrop = year;          // bare: it has nothing left to drop this summer
+    const f = addAround(o.i, FRUIT_OF[o.type], { mother: o.sem });
+    if (f) { f.falls = gameDay(); world.groundFruits.push(f); }
+    notify(!f ? "The fruit fell where I cannot reach it" : o.knocked.n >= k.max ? "Down it comes! That was the last one" : "Down it comes! I can pick it up");
+  } else notify("Missed: no fruit fell");
+  renderInventory();
+}
 function takeAliveNow(a) {                               // into the inventory, alive (with its hunger and its thirst)
   if (!hasRoom(a.type)) { notify(SAY.full); return; }
   a.toRemove = true;

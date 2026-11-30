@@ -26,6 +26,7 @@ const CONTENT = [
   "items/grass.js",
   "items/meat.js",
   "items/hide.js",
+  "items/feathers.js",
   "items/bones.js",
   "items/rope.js",
   "items/sharpStone.js",
@@ -40,7 +41,7 @@ const CONTENT = [
   "items/hammer.js",
   "items/pickaxe.js",
   "items/shovel.js",
-  "items/bow.js",
+  "items/spear.js",
   "items/jar.js",
   "items/basket.js",
   // ---- world features

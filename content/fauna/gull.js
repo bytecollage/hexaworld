@@ -2,6 +2,8 @@
 defineFauna({
   id: "gull",
   tags: ["bird"],
+  takesOff: 3,                                  // flies off when the character comes closer than 3 cells
+  feathers: 3,                                    // cut with the knife, with its meat, when it is hunted
   name: { one: "Gull", many: "Gulls" },
   flies: true, zone: () => true, step: 6, speed: 2.4, wait: [1, 3],
   life: { min: 100, max: 160 },

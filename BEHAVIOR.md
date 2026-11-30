@@ -3,7 +3,9 @@
 Living document: it describes the game rules as they are implemented. **Update it with every change.**
 For how the code is organized (and how to add or remove a species or plant), see [ARCHITECTURE.md](ARCHITECTURE.md).
 
-Last update: 2026-11-29 (smooth camera turn, tilt and pan with Q / E, R / F and the arrows; W A S D walk the character, the arrows move the camera; production queue in the workshop; jaguars and foxes wading into shallow water after fish, jaguars catching birds on the ground; mind, health and food on the clock; houses and huts shown on the map; materials counted across every inventory slot of their type, not just the first one). Earlier, 2026-11-26 (jaguars and caimans struggling with their preys and with the character instead of killing at once, character health, fighting back with the knife or the axe, a bigger continent and islands reachable on foot over shallow water, performance panel with thread load, time per system, objects and memory, containers without a close button and their icon at the right above the basket's, chests that last 2 years, traps lit up under the mouse, piles fully visible without a shadow, Ctrl+click with the hand on container slots, stack limits per slot, a live animal per slot, animals drawn as on the map, piles with their icon, the hut instead of the house, a black screen while sleeping, dying without losing the world, vultures pecking, cages that last 2 years and grow to 10 slots, traps that break after 5 catches and lose their animal after a day, caimans that can be hunted, materials of an open chest or the house counting for crafting, wildfire with the torch, using the hand on the inventory, Ctrl+click repeating any gathering, branches from adult trees, small world while developing (radius 100), basket slots inside the inventory, Ctrl+click to repeat, frogs and turtles caught alive, the knife cutting tall grass and branches, construction icon, loading hexagon turning from the start). Earlier, 2026-11-25 (prey remembering where a predator was, skill tree for crafts and builds, fences needing rope and an axe or a knife, jaguars and caimans attacking when bothered 3 times in a day, loading screen, no empty workshop ladder, animals going around the character instead of fleeing, foxes moving out of its way, jaguars watching it and chasing foxes off).
+Last update: 2026-11-30 (the bow and arrows leave the workshop for now, replaced by a spear of wood, rope and sharp stone that also catches fish and birds on the ground; birds give feathers; birds standing on the ground and awake fly off when the character comes close; stones thrown at a fruit tree in summer or autumn knock its fruit down; fruit trees show flowers in spring (young ones too), yellow fruit turning red at the change to summer and red fruit until early winter, each flower and fruit coming and going at its own moment; fruit bushes ripen their berries little by little from the start of spring and lose them through autumn; grass and flowers do not grow in winter; small mammals and rabbits are lethargic in winter; the fruit left on fruit trees falls to the ground in early winter).
+
+Earlier: 2026-11-29 (smooth camera turn, tilt and pan with Q / E, R / F and the arrows; W A S D walk the character, the arrows move the camera; production queue in the workshop; jaguars and foxes wading into shallow water after fish, jaguars catching birds on the ground; mind, health and food on the clock; houses and huts shown on the map; materials counted across every inventory slot of their type, not just the first one). Earlier, 2026-11-26 (jaguars and caimans struggling with their preys and with the character instead of killing at once, character health, fighting back with the knife or the axe, a bigger continent and islands reachable on foot over shallow water, performance panel with thread load, time per system, objects and memory, containers without a close button and their icon at the right above the basket's, chests that last 2 years, traps lit up under the mouse, piles fully visible without a shadow, Ctrl+click with the hand on container slots, stack limits per slot, a live animal per slot, animals drawn as on the map, piles with their icon, the hut instead of the house, a black screen while sleeping, dying without losing the world, vultures pecking, cages that last 2 years and grow to 10 slots, traps that break after 5 catches and lose their animal after a day, caimans that can be hunted, materials of an open chest or the house counting for crafting, wildfire with the torch, using the hand on the inventory, Ctrl+click repeating any gathering, branches from adult trees, small world while developing (radius 100), basket slots inside the inventory, Ctrl+click to repeat, frogs and turtles caught alive, the knife cutting tall grass and branches, construction icon, loading hexagon turning from the start). Earlier, 2026-11-25 (prey remembering where a predator was, skill tree for crafts and builds, fences needing rope and an axe or a knife, jaguars and caimans attacking when bothered 3 times in a day, loading screen, no empty workshop ladder, animals going around the character instead of fleeing, foxes moving out of its way, jaguars watching it and chasing foxes off).
 
 Earlier: 2026-11-24 (finer grid with one element per cell, placing builds by marking a cell, fences by posts, wear of what is built, house lifespan, wind, calmer animals, prey reacting to predators, gulls, vultures that search and land, Next day button).
 
@@ -29,10 +31,10 @@ Earlier: 2026-11-24 (finer grid with one element per cell, placing builds by mar
 
 | Season | Day | Dusk | Night | What happens |
 |---|---|---|---|---|
-| 🌸 Spring | 50% | 15% | 35% | Trees grow (from year 2). Bushes with fruit. Almost all animals are born. Tall grass spreads. Immigrants arrive if needed. Beehives split. |
-| ☀️ Summer | 62% | 12% | 26% | Bushes with fruit. Fruit trees and palms drop fruit. Turtle nests, crabs and caimans. Second rabbit litter. |
-| 🍂 Autumn | 45% | 17% | 38% | Every day 20% of the bushes empty. Some pines sow next to them. |
-| ❄️ Winter | 33% | 14% | 53% | Empty bushes. Old trees die. Some tall grass and flower tufts dry up. Beehives without flowers die. Animals get hungrier. |
+| 🌸 Spring | 50% | 15% | 35% | Trees grow (from year 2). Bush berries ripen little by little. Almost all animals are born. Tall grass spreads. Immigrants arrive if needed. Beehives split. |
+| ☀️ Summer | 62% | 12% | 26% | More bush berries ripen. Fruit trees and palms drop fruit. Turtle nests, crabs and caimans. Second rabbit litter. |
+| 🍂 Autumn | 45% | 17% | 38% | Bushes lose their berries one by one. Some pines sow next to them. |
+| ❄️ Winter | 33% | 14% | 53% | Empty bushes (the last berries drop at its start). Old trees die. Some tall grass and flower tufts dry up; grass and flowers do not grow back until spring. Beehives without flowers die. Animals get hungrier. |
 
 ## 3. World
 
@@ -83,9 +85,9 @@ Earlier: 2026-11-24 (finer grid with one element per cell, placing builds by mar
 |---|---|---|---|
 | Branches | 🪵 Wood | 2-3 (the ones you see) | they disappear |
 | Loose stones | 🪨 Stones | 2-3 (the ones you see) | they disappear |
-| Bush with fruit | 🫐 Berries | all it has (up to 4) | the bush, without fruit until next season |
-| Flowers | 🌼 Flowers | 1 | the stems; they regrow after 2 days |
-| Tall grass | 🌾 Grass | what is left (up to 5) | the cut tuft; it regrows after 2 days |
+| Bush with fruit | 🫐 Berries | all it has (up to 4) | the bush, which keeps ripening the berries still to come |
+| Flowers | 🌼 Flowers | 1 | the stems; they regrow after 2 days (in winter, in spring) |
+| Tall grass | 🌾 Grass | what is left (up to 5) | the cut tuft; it regrows after 2 days (in winter, in spring) |
 | Axe on the ground | 🪓 Axe | 1 (with its wear) | — |
 | Things on the ground (left by a fallen house) | what they are | the whole stack | — |
 | Fallen fruit, coconuts and pine cones | 🍎 Fruit · 🥥 Coconuts · 🌰 Pine cones | 1 each | — |
@@ -160,7 +162,7 @@ On the left, a **rope ladder hangs from the clock** (from behind it), with one g
 | hammer | pickaxe |
 | trap + axe | cage |
 | fence | gate (+ carrying an axe or a knife) |
-| axe + tanned hide + sharpened bone + resin | bow |
+| sharp stone + rope | spear |
 
 - Clicking one **unfolds its options to the right** (icons only); another click closes it.
 - Icons do not change size or position when unfolding. A **click anywhere outside the ladder** folds the open menu.
@@ -169,15 +171,15 @@ On the left, a **rope ladder hangs from the clock** (from behind it), with one g
 - On hover: recipe and what it is for. One click crafts it.
 - "Wood" is gathered branches and wood from felled trees.
 
-**Crafts** (second icon, the rope): things made from raw materials that are the materials of more advanced recipes. Each level opens the next: grass → rope → axe, bow, trap, cage, gate, house; stones → sharp stone → knife, axe; meat cutting → hide and bones → tanned hide and sharpened bone → bow, house.
+**Crafts** (second icon, the rope): things made from raw materials that are the materials of more advanced recipes. Each level opens the next: grass → rope → axe, spear, trap, cage, gate, house; stones → sharp stone → knife, axe, spear; meat cutting → hide and bones → tanned hide → house (the sharpened bone has no use for now: it waits for later recipes).
 
 | Craft | Recipe | Used for |
 |---|---|---|
-| **Rope** | 3 grass | axe, bow, trap, cage, fence, gate, house (it also burns: +0.7 h) |
-| **Sharp stone** | 3 stones | knife, axe |
-| **Sharpened bone** | 1 bone + 1 stone | bow (arrow points) |
-| **Tanned hide** | 1 hide + 2 grass, **next to a lit campfire or bonfire** (within 2 reference cells) | bow, house |
-| **Resin** | 2 pine cones, **next to a lit campfire or bonfire** | bow (arrow glue); it burns well (+2.4 h) |
+| **Rope** | 3 grass | axe, spear, trap, cage, fence, gate, house (it also burns: +0.7 h) |
+| **Sharp stone** | 3 stones | knife, axe, spear |
+| **Sharpened bone** | 1 bone + 1 stone | nothing for now (kept for later recipes) |
+| **Tanned hide** | 1 hide + 2 grass, **next to a lit campfire or bonfire** (within 2 reference cells) | house |
+| **Resin** | 2 pine cones, **next to a lit campfire or bonfire** | it burns well (+2.4 h) |
 | **Basket** | 6 grass + 2 rope | **5 more inventory slots**, right after the 10 of the bar (separated by a thin line, with a basket-colored border), numbered **1-5** and taken to the hand with **Ctrl+1 … Ctrl+5** (or a click). It does not open or close. Its **icon at the right end of the bar** shows a wear bar (and the days left on hover). **Lasts half a year (10 days)**: when it breaks, **what was in its 5 slots falls beside you** as piles to gather, the inventory goes back to 10 slots, and you can make another one (it stays known in the menu). Only one at a time; a new game starts without it. Later a backpack (rope and hides) will replace it with 10 slots. |
 
 Recipes that need a fire look grey away from one (their tooltip says so) and light up when you stand next to a burning fire.
@@ -187,12 +189,12 @@ Recipes that need a fire look grey away from one (their tooltip says so) and lig
 | **Torch** | 1 wood + 1 grass | Goes to the hand lit (whatever was in the hand goes to the inventory) and lasts **one night** (0.55 days of flame while held). Gives little light (2.2 cells) and moves with you. |
 | **Campfire** | 3 wood | **Choose its cell** (marked green if it fits, red if not): the character goes next to it and lights it there; it **does not move**. Burns until the next dawn and gives a bit more light (3.5 cells). When out, ashes remain for a day. Click it to **feed it** (see *Feeding a fire* below); fed ashes light again. |
 | **Bonfire** | 5 stones + 3 wood | Ring of stones in the **cell you choose** (like the campfire); **does not move**. Burns until the next dawn and gives the most light (5.5 cells). When out the stones remain. Click it to **feed it** (see *Feeding a fire* below): it lasts according to what you add, and lights again if it was out. |
-| **Knife** | 1 sharp stone + 1 grass | Click a **dead animal** (with the knife in the hand or just carried; without one the character says it needs a knife) → the character goes and **cuts the meat** (deer 4, peccary 3, jaguar 3, fox 2, the rest 1), and with it **hide and bones** (deer, peccary, jaguar: 1 hide + 2 bones; fox, rabbit: 1 + 1; coati, raccoon, opossum, armadillo: 1 bone). Finishing off a stunned animal with the knife gives them too. The carcass disappears. **Without a knife you cannot get the meat.** Also, with the knife in the hand: **tall grass** gives **double the grass in half the time**, and a click on a **pine, fruit tree or fruit bush** cuts **branches** without felling it (adult tree 3, young tree 2, bush 1; the same plant again after a day). |
+| **Knife** | 1 sharp stone + 1 grass | Click a **dead animal** (with the knife in the hand or just carried; without one the character says it needs a knife) → the character goes and **cuts the meat** (deer 4, peccary 3, jaguar 3, fox 2, the rest 1), and with it **hide and bones** (deer, peccary, jaguar: 1 hide + 2 bones; fox, rabbit: 1 + 1; coati, raccoon, opossum, armadillo: 1 bone), and from **birds** 1 meat and **feathers** (vulture, eagle 4; gull, heron 3; parrot 2: for the arrows of a future bow, no use yet). Finishing off a stunned animal with the knife gives them too. The carcass disappears. **Without a knife you cannot get the meat.** Also, with the knife in the hand: **tall grass** gives **double the grass in half the time**, and a click on a **pine, fruit tree or fruit bush** cuts **branches** without felling it (adult tree 3, young tree 2, bush 1; the same plant again after a day). |
 | **Axe** | 1 sharp stone + 2 wood + 1 rope | With it in the hand: click a **tree** → goes and **chops it down**: it falls, its wood (5 young / 10 adult) and fruits (fruit tree 5/10 fruit, adult palm 10 coconuts, adult pine 1-2 pine cones) are collected and it disappears. Click a land **animal** less than 4.5 cells away → **throws it**: 55% hit chance (more with weak or still animals, less from afar). On a hit it is hunted; on a miss it flees. Either way **the axe leaves the hand and stays on the ground** (next to the dead animal or where it was) and you must go and pick it up. |
 | **Hammer** | 2 stones + 2 wood | With it in the hand: click something **built** → the character goes and **dismantles** it (hammer blows), recovering its materials (see table below). A fence is dismantled post by post. |
 | **Pickaxe** | 4 stones + 2 wood | With it in the hand: click an **outcrop** → goes next to it and breaks off rock (3 s): **the stones fall around** and must be picked up. The outcrop **never runs out**. Without a pickaxe, the outcrop gives nothing. |
 | **Shovel** | 3 wood + 2 stones | With it in the hand: click a **fruit bush, tall grass or flowers** → digs it up (2 s) as a **sapling** into the inventory. With the sapling in the hand, click a grassland cell with room → **replants** it (bush without fruit until next season; grass and flowers take a day to grow). Does not dig up trees. |
-| **Bow and arrows** | 3 wood + 2 rope + 1 tanned hide + 1 sharpened bone + 1 resin | **A single object** (arrows are not used up). With it in the hand: click a land animal **less than 9 cells away** (the axe reaches 4.5) → shoots: up to 75% hit chance, less from afar or if hidden. On a hit it is hunted (the jaguar too); on a miss it flees. The meat, with the knife. |
+| **Spear** | 2 wood + 1 rope + 1 sharp stone | With it in the hand: click a land animal **less than 7 cells away** (the axe reaches 4.5) → throws it: up to 65% hit chance, less from afar or if hidden. It also hunts **birds standing on the ground** (a gull resting on the beach at night, a vulture eating at a carcass, a heron in the shallows; not birds flying or perched in a tree): awake, they take off at 3-4 cells, so throw from farther (asleep at night they stay). On a hit it is hunted (the jaguar too) and a bird stays lying on the ground; on a miss it flees (a bird flies off). The meat, with the knife. The spear is **not lost** (it comes back to the hand). **Fishing:** click a **small fish or a school** in the sea, also less than 7 cells away → on a hit you catch **one fish: 1 meat straight to the inventory** (no knife needed; a school loses one fish and goes on, a small fish or the last fish of a school is gone); small fish are harder to hit than schools; on a miss the fish swims away. With the inventory full it is not thrown at fish. The bow and arrows will come back later, made another way. |
 | **Jar** | 2 open coconuts | Stores and carries water. With it in the hand: click a **lake** → fills it (5 water; the sea is salty and does not work). Its slot shows the water it holds (💧). Put in a cage's slots, its animals drink from it. |
 
 ### Wear: everything built has a useful life
@@ -205,7 +207,7 @@ Recipes that need a fire look grey away from one (their tooltip says so) and lig
 | Hammer | 20 | dismantling |
 | Pickaxe | 20 | breaking rock off an outcrop |
 | Shovel | about 17 | digging up a plant |
-| Bow | 40 | each shot |
+| Spear | 40 | each throw (at animals or fish) |
 | Jar | about 33 | filling it |
 | Trap | **5 catches** | each catch: after the 5th, it falls apart when you pick it up (the animal inside is yours) |
 
@@ -285,6 +287,7 @@ Fourth workshop icon (the house). After choosing a build, the next click on the 
 | What | How | Result |
 |---|---|---|
 | **Small mammals** (coati, raccoon, opossum, armadillo, rabbit) | With **stones in the hand**, click one less than 4.5 cells away: you throw **1 stone** (it is used up). 60% hit chance; less if hidden or far | On a hit it is **stunned** for about 30 s at ×1, lying with little stars; on a miss it flees |
+| **Fruit trees** | With **stones in the hand**, click an adult fruit tree less than 4.5 cells away: you throw **1 stone** (it is used up). 70% hit chance (less beyond 3 cells) | On a hit **one fruit falls** beside the tree, to pick up by hand (it rots like any fallen fruit). Only while it shows **ripe (red) fruit** (summer, autumn and the first days of winter): each tree gives **up to 4** a year this way, and once bare it drops no more that year (it shows fewer fruits as they are knocked down). Otherwise no stone is thrown and the character says why (not ripe yet, too young, none left). |
 | A **stunned** animal | With the **knife** in the hand, click it | The character goes and kills it: 1 meat |
 | A **stunned** animal | Without a knife, click it | The character goes and **puts it alive in the inventory** (to tame it later with cages) |
 | **Frogs and turtles** | Click them (without the axe in the hand) | The character goes and grabs them **alive**: they go to the inventory as live animals (they can be set free, or kept in a cage: frogs eat flowers or berries, turtles fruit, berries or flowers). **With the knife in the hand** it gets their **meat** instead (frog 1, young turtle 1, adult 3) |
@@ -367,7 +370,15 @@ With the **torch in the hand**, click anything **of plant origin** on land (a tr
   - once every summer, each tree at a different moment;
   - they fall in a free cell beside the tree;
   - young palms have no coconuts;
-  - **without bees nearby** (see Beehives), a fruit tree drops 0-1 fruits instead of 1-2.
+  - **without bees nearby** (see Beehives), a fruit tree drops 0-1 fruits instead of 1-2;
+  - in summer and autumn the character can knock a fruit tree's fruit down with **stones** (see Hunting and catching without tools).
+- **What a fruit tree shows through the year:** each flower and each fruit comes and goes **at its own moment**, so they appear, ripen and fall **little by little**, not all at once.
+  - **flowers** (white, all alike): they open one by one during the **first day and a half of spring** and fade one by one toward its end (from about day 2.5 to day 3.75 of the season). **Young trees flower too**, and so do adults not yet mature enough to bear fruit, but they bear **no fruit**;
+  - **fruit** (mature adults only): each one sets **yellow** (unripe) as the flowers fade, at the end of spring;
+  - it turns **red** (ripe) around the change from spring to summer (from day 4 of spring to day 1 of summer), so for a while the tree shows both colors;
+  - **summer and autumn:** red fruit; fewer as stones knock it down (its own summer drop does not empty it);
+  - **winter:** the fruits fall one by one during the **first two days** of winter, landing **at its foot as fruit on the ground** (food for animals, to gather by hand; it rots and may sprout like any fallen fruit), and then it has none.
+  - Fallen fruit is red (ripe).
 - **Death:**
   - **only in winter**: the winter in which they reach their age, each at a different moment (2-3% of trees per winter);
   - **you see them fall**: they rotate on their base in a bit over 1 s (at ×1), stay lying and faded for **5 days** and then disappear;
@@ -395,13 +406,15 @@ With the **torch in the hand**, click anything **of plant origin** on land (a tr
 
 ### Fruit bush
 - It does not grow or drop fruit.
-- **4 fruits** at the start of spring and another 4 at the start of summer (**2** if there are no bees nearby).
-- In **autumn** it loses its fruit: each bush gets one day of autumn (20% of the bushes per day).
+- Its berries **ripen one by one**, each at its own moment: **4** over the first three days of spring and another **4** over the first three days of summer (**2** each time if there are no bees nearby). It holds what has ripened and not been eaten or gathered.
+- In **autumn** it **loses them one by one**, each at its own moment; the last ones drop **at the start of winter**.
 - In winter they are empty.
+- A newly planted or sown bush only gets the berries still to ripen that year; a new game starts in spring with the bushes empty, filling up over the first days.
 
 ### Tall grass
 - Meadows of tufts, one per cell. Each tuft has **5 units** of plant food.
 - At 0 it looks trimmed and **regrows after 2 days** (on the second day you see it growing back).
+- **It does not grow in winter:** a tuft that would grow back (or be born from a carcass, or be planted) during winter **waits for spring** and grows back over its first days.
 - **Overgrazing:** a tuft eaten down to 0 **8 times in the same year** dies.
 - **Spreads:** every spring, 6% of the tufts sprout into a neighboring meadow cell.
 - **Seeds in the soil:** every spring new tall grass sprouts in about 1% of the empty meadow (per reference cell).
@@ -409,6 +422,7 @@ With the **torch in the hand**, click anything **of plant origin** on land (a tr
 
 ### Flowers
 - 1 unit of food. When eaten, the stems remain and they regrow after 2 days.
+- **They do not grow in winter:** like tall grass, they wait for spring to grow back.
 - In winter 2% dry up.
 
 ### Aquatic plants
@@ -447,6 +461,7 @@ With the **torch in the hand**, click anything **of plant origin** on land (a tr
 - **Carrying capacity:** no species breeds if it already exceeds a multiple of its initial population (table 6.2). It is the limit of what the valley can sustain.
 - **Immigration:** if, when spring comes, a species has dropped below a minimum (2 individuals or 15% of its initial population), **adults arrive from outside the valley** at the places where that species lived. It prevents extinctions by bad luck when very few are left.
 - **Harsher winter:** in winter animals get hungry 30% more often (predators 20%).
+- **Winter lethargy:** small mammals (coati, raccoon, opossum, armadillo) and rabbits are lethargic in winter: they get hungry and starve at **30%** of the usual pace (with no berries, no growing grass or flowers, they would not last otherwise).
 
 ### 6.2 Species summary
 
@@ -494,10 +509,11 @@ With the **torch in the hand**, click anything **of plant origin** on land (a tr
   - only when the character comes **within half of that distance** do they run, as before.
   - When they choose where to drink, eat or shelter with the character nearby, they pick places away from it. Rabbits always go straight to their own burrow.
   - When the character is inside the house they ignore it.
+- **Birds fly off from the character:** a bird **standing on the ground and awake** (a vulture eating at a carcass, a heron in the shallows by day) takes off when the character comes closer than **3 cells** (gull, parrot) or **4 cells** (eagle, vulture, heron). A bird **flying, perched in a tree** (an eagle or vulture on its tree, a parrot in a fruit tree) **or asleep** (outside its hours: a gull resting on the beach at night, a heron at night) does not. It flies some 8-9 cells away from the character and **circles there** until the character leaves the place it took off from, or for about half a minute; then it goes back to what it was doing, and if the character is still there it takes off again. The **heron** flies off low and **lands** at a new spot of shallow water or shore, which becomes its new home. Inside a house or hut the character does not scare them.
 - **Foxes are not afraid of the character**, but closer than 3 cells they trot a few cells out of its way (if they are not chasing a prey), and stay there a while.
 - **Jaguars:** in daylight (or near light) a jaguar that is not hungry **stands still and watches** the character closer than 6 cells, facing it ("A jaguar is watching me…"); the character can **walk away freely**. **Coming closer than 2.5 cells** to it (walking toward it, or while it watches) makes it **attack** at once (it charges; see Attacks and struggles); if it is the jaguar that wanders that close to a character who is not coming at it, it slinks off. A hungry jaguar ignores the character and hunts. In the dark it is still dangerous (see Night).
 - **Do not bother a jaguar or a caiman.** Each time the character **walks toward** an adult and gets closer than **4 cells (jaguar)** or **3 cells (caiman)** counts as an approach. It counts again only after moving away (about 5 cells from a jaguar, 4 from a caiman), or after the jaguar has slunk off from you, and at most once every few seconds; passing by or an animal coming to you does not count. On the **2nd approach in the same day** it warns you ("The jaguar growls at me…", "The caiman hissed at me…"); on the **3rd** it **attacks, even by day**: for about 10 s the jaguar charges and the caiman lunges to the edge of its shore; if it reaches the character (the caiman bites from 1.2 cells) **the attack begins** and it does not stop (see Attacks and struggles). Before it reaches you, a fire near it, getting into a shelter or keeping out of its reach saves you. The count starts again every day.
-- **Hunting a caiman:** with the **bow** (it is hard to hit: about half the shots at 3 cells), or the **axe** only when it is **on land** (in the water the axe would sink, and the character says so). A **missed shot or throw bothers it** like an approach (the 3rd bother of the day makes it attack). Dead, it floats belly up, pale; the knife gets **3 meat, 1 hide and 2 bones**.
+- **Hunting a caiman:** with the **spear** (it is hard to hit: about 40% of the throws at 3 cells), or the **axe** only when it is **on land** (in the water the axe would sink, and the character says so). A **missed shot or throw bothers it** like an approach (the 3rd bother of the day makes it attack). Dead, it floats belly up, pale; the knife gets **3 meat, 1 hide and 2 bones**.
 - **Jaguars chase foxes off:** a fox that comes within 3 cells of an adult jaguar gets a short charge and runs away fast, leaving whatever it was eating.
 - **Any land predator nearby is a threat**, hunting or not: deer, peccaries and the others move away when a jaguar, fox or caiman comes within their alert distance, even if it is only strolling. Birds of prey only scare them when they dive at something.
 - A **sleeping** or resting animal rarely notices it (about a third of the distance); one **drinking or eating** notices it later (60%). A predator lying still is noticed later (70%), and one eating later still (50%).
@@ -542,7 +558,7 @@ With the **torch in the hand**, click anything **of plant origin** on land (a tr
 
 ### 6.6 Rabbit
 - Lives in groups in a **burrow** (a visible hole in the meadow).
-- Eats and drinks once a day and dies after 3 days without eating.
+- Eats and drinks once a day and dies after 3 days without eating (in winter it is lethargic: hunger and starving go at 30%).
 - Inside the burrow it is not visible and **it is safe** (neither the character nor predators reach it).
 - Comes out to eat and drink.
 - If scared, it runs to its burrow.
@@ -550,7 +566,7 @@ With the **torch in the hand**, click anything **of plant origin** on land (a tr
 
 ### 6.7 Small mammals: coati, raccoon, opossum, armadillo
 - When the map is created: 1-3 per forest (forests smaller than a reference cell get none), already hidden.
-- They eat and drink about **once a day**; they starve after **5 days without eating**.
+- They eat and drink about **once a day**; they starve after **5 days without eating** (in winter they are lethargic: hunger and starving go at 30%).
 - **Hidden:**
   - more than 90% of the time, almost transparent;
   - they only come out to eat, drink or **move to another forest** (every 1-2 days);
@@ -586,7 +602,8 @@ With the **torch in the hand**, click anything **of plant origin** on land (a tr
   - there are no fish in lakes;
   - at night they stay still;
   - schools can come up to the shore;
-  - in spring small fish and schools **spawn in shallow water**.
+  - in spring small fish and schools **spawn in shallow water**;
+  - the character catches them with the **spear** (one fish, 1 meat, per hit).
 - **Whale:** ocean only, it spouts every few seconds and keeps swimming at night.
 
 ### 6.10 Parrot

@@ -17,8 +17,7 @@ function eatAt(i, diet) {                        // eats 1 unit of whatever is i
     const year = gameYear();
     o.depleted = o.depletedYear === year ? o.depleted + 1 : 1; o.depletedYear = year;
     if (f.overgrazing && o.depleted >= DEPLETIONS_TO_DIE) { removeObject(o); return true; }   // overgrazing: the tuft dies
-    o.regrowAt = gameDay() + REGROW_DAYS;
-    world.regrowths.push({ o, at: o.regrowAt });
+    regrowLater(o, gameDay() + REGROW_DAYS);         // in winter it waits for spring
   }
   return true;
 }

@@ -2,6 +2,8 @@
 defineFauna({
   id: "parrot",
   tags: ["bird"],
+  takesOff: 3,                                  // flies off when the character comes closer than 3 cells
+  feathers: 2,                                    // cut with the knife, with its meat, when it is hunted
   disperses: { fruit: "fruit", chance: 0.05, distance: [5, 15], attempts: 8 },
   doc: { summary: "Feeds in fruit trees and disperses their seeds." },
   name: { one: "Parrot", many: "Parrots" },

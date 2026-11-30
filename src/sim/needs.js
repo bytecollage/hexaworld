@@ -7,8 +7,8 @@ function fertilize(i, a) {                              // where there was a car
   let plants = big ? large : [small[rnd() < 0.5 ? 0 : 1]];
   if (a.scavenged) plants = big ? large.slice(0, 1) : rnd() < 0.5 ? [] : plants;   // vultures take a good part
   for (const type of plants) {
-    const o = addAround(i, type, { food: 0, regrowAt: end }, 1);   // each plant in its own cell, around the carcass
-    if (o) world.regrowths.push({ o, at: end });
+    const o = addAround(i, type, { food: 0 }, 1);   // each plant in its own cell, around the carcass
+    if (o) regrowLater(o, end);                    // in winter they wait for spring
   }
 }
 function updateWithNeeds(a, dt) {           // returns true if it already took care of moving it this frame
@@ -32,8 +32,9 @@ function updateWithNeeds(a, dt) {           // returns true if it already took c
     Object.assign(a, { dead: true, deadAt: gameDay(), moving: false, fleeing: false, goal: null, action: null });
       return true;
   }
-  const days = dt / DAY_DURATION;
-  a.thirst += days / needs.thirst; a.hunger += days / needs.hunger * (seasonIndex() === 3 ? 1.3 : 1);   // in winter, more hunger
+  const days = dt / DAY_DURATION, lethargy = seasonIndex() === 3 ? needs.winterRest : undefined;   // winterRest: winter lethargy
+  if (lethargy) a.lastMeal += days * (1 - lethargy);  // lethargic: it starves that much slower
+  a.thirst += days / needs.thirst; a.hunger += days / needs.hunger * (lethargy ?? (seasonIndex() === 3 ? 1.3 : 1));   // in winter, more hunger (lethargic ones, less)
   if (a.hunger >= 2) a.strongHunger = gameDay();   // real hunger (not the one of a normal night)
   if (a.fleeing) { a.goal = null; a.action = null; a.shelter = -1; a.inShelter = false; a.restUntil = 0; return false; }
   if (a.action) {                                    // drinking or eating, with its head down
