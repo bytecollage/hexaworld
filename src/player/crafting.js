@@ -84,7 +84,7 @@ const known = new Set();                             // recipes and builds made 
 function learn(id) {
   if (known.has(id)) return;
   known.add(id);
-  if (KNOWLEDGE[id]?.hint) notifyAfter(KNOWLEDGE[id].hint);
+  if (KNOWLEDGE[id]?.hint) notifyHint(KNOWLEDGE[id].hint);   // on the right of the screen (notice.js)
   if (typeof badgeEarned === "function") badgeEarned(id);   // the badge and the menu rungs that changed (badges.js)
   renderWorkshop();
 }

@@ -26,7 +26,7 @@ function sayPointer(p) {
   let k = Math.floor(Math.random() * p.lines.length);
   if (p.lines.length > 1 && k === p.last) k = (k + 1) % p.lines.length;   // never the same line twice in a row
   p.saidAt = now; p.last = k;
-  notifyAfter(p.lines[k]);
+  notifyHint(p.lines[k]);
   return true;
 }
 function obtained(type) {                             // the character got something (store, toHand, a carried container)

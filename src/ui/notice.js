@@ -29,20 +29,27 @@ const sayText = (text, args) => {                   // a string, or a list of op
   if (Array.isArray(text)) text = text[Math.floor(Math.random() * text.length)];   // Math.random: never the world's seeded rnd
   return typeof text === "function" ? text(...args) : text;
 };
-const NOTICE_MS = 2200, noticeQueue = [];           // thoughts waiting for the one on screen to end (hints, pointers)
-function showNotice(text) {
-  const el = $("notice"); el.textContent = text; el.classList.add("visible");
-  clearTimeout(notify.t); notify.t = setTimeout(() => {
-    el.classList.remove("visible");
-    if (noticeQueue.length) notify.t = setTimeout(() => showNotice(noticeQueue.shift()), 300);
-  }, NOTICE_MS);
+const NOTICE_MS = 2200;
+function notify(text, ...args) {                     // the character's thought, at the top center (it replaces the one on screen)
+  const el = $("notice"); el.textContent = sayText(text, args); el.classList.add("visible");
+  clearTimeout(notify.t); notify.t = setTimeout(() => el.classList.remove("visible"), NOTICE_MS);
 }
-function notify(text, ...args) { showNotice(sayText(text, args)); }   // now, over whatever is on screen
-function notifyAfter(text, ...args) {                // after the thought on screen (a hint after "I made…"); at most 3 waiting
+// hints and pointers (knowledge.js, learn()): notifications on the right of the screen, a FIFO queue. Each one stays
+// HINT_MS and is removed; at most HINT_SHOWN at once, the next ones wait their turn in order.
+const HINT_MS = 3000, HINT_SHOWN = 4, hintQueue = [];
+function notifyHint(text, ...args) {
   text = sayText(text, args);
-  if (!noticeQueue.includes(text) && noticeQueue.length < 3) noticeQueue.push(text);
-  // nothing on screen: shown a moment later, so a line said right after it in the same action ("I made…") goes first
-  if (!$("notice").classList.contains("visible")) setTimeout(() => {
-    if (!$("notice").classList.contains("visible") && noticeQueue.length) showNotice(noticeQueue.shift());
-  }, 60);
+  const shown = [...$("hints").children].map(el => el.textContent);
+  if (shown.includes(text) || hintQueue.includes(text)) return;   // already there or waiting
+  hintQueue.push(text);
+  showHints();
+}
+function showHints() {
+  const box = $("hints");
+  while (hintQueue.length && box.children.length < HINT_SHOWN) {
+    const el = document.createElement("div");
+    el.className = "hint-note"; el.textContent = hintQueue.shift();
+    box.appendChild(el);
+    setTimeout(() => { el.classList.add("leaving"); setTimeout(() => { el.remove(); showHints(); }, 300); }, HINT_MS);
+  }
 }
