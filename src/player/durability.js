@@ -3,10 +3,10 @@
 //  its inventory slot); structures in the world wear with time and use; the house lasts 5 years and then falls down.
 // =====================================================================================
 const WEAR_PER_USE = Object.create(null);
-const LIFE_DAYS = { fence: 3 * YEAR_DAYS, gate: 3 * YEAR_DAYS, cage: 2 * YEAR_DAYS, chest: 2 * YEAR_DAYS, bonfire: 4 * YEAR_DAYS };   // days a structure lasts standing in the world (in years: fence and gate 3, cage and chest 2, bonfire 4)
+const LIFE_DAYS = { fence: 3 * YEAR_DAYS, gate: 3 * YEAR_DAYS, cage: 2 * YEAR_DAYS, chest: 2 * YEAR_DAYS, workbench: 2 * YEAR_DAYS, bonfire: 4 * YEAR_DAYS };   // days a structure lasts standing in the world (in years: fence and gate 3, cage, chest and workbench 2, bonfire 4)
 const HOUSE_LIFE = 5 * YEAR_DAYS, HOUSE_DECAY_FROM = 4 * YEAR_DAYS;          // the house: 5 years; signs of decay from the 4th
-const BASKET_LIFE = YEAR_DAYS / 2;                                           // the basket: half a year, then it breaks
-const basketWear = () => basket ? Math.min(1, (gameDay() - basketMadeAt) / BASKET_LIFE) : 0;
+const basketLife = () => (RECIPES.find(r => r.id === basketType)?.lasts ?? 0.5) * YEAR_DAYS;   // the carried container: basket half a year, backpack one
+const basketWear = () => basket ? Math.min(1, (gameDay() - basketMadeAt) / basketLife()) : 0;
 const showsWear = t => t in WEAR_PER_USE || t in LIFE_DAYS;
 const wearBar = r => r && showsWear(r.type) ? `<span class="life" style="width:${Math.round(44 * (1 - Math.min(1, r.wear || 0)))}px"></span>` : "";
 
@@ -36,7 +36,8 @@ function updateWear() {
   const nowDay = gameDay(), dt = Math.max(0, nowDay - (world.lastWear ?? nowDay)); world.lastWear = nowDay;
   if (!dt) return;
   world.chests = (world.chests || []).filter(o => !o.removed);
-  const built = [...(world.cages || []), ...world.chests, ...(world.fenceAt?.values() || []), ...world.fires.filter(o => o.type === "bonfire")];
+  world.workbenches = (world.workbenches || []).filter(o => !o.removed);
+  const built = [...(world.cages || []), ...world.chests, ...world.workbenches, ...(world.fenceAt?.values() || []), ...world.fires.filter(o => o.type === "bonfire")];
   for (const o of built) {
     if (o.removed) continue;
     o.wear = (o.wear || 0) + dt / LIFE_DAYS[o.type];
@@ -59,9 +60,10 @@ function basketBreaks() {                             // worn out: what was in i
     if (r.living) { if (at !== null) for (const v of r.living) freeIndividual(v, at); continue; }
     if (at === null || !dropStack(at, r)) lost++;
   }
-  basket = null; upgrades.delete("basket");
+  const name = nameOf(basketType);
+  upgrades.delete(basketType); basket = null; basketType = null;
   renderInventory(); renderWorkshop();
-  notify(held.length ? `My basket broke! Everything fell out${lost ? ` (${lost} stack(s) lost: no room)` : ""}` : "My basket broke!");
+  notify(held.length ? `My ${name} broke! Everything fell out${lost ? ` (${lost} stack(s) lost: no room)` : ""}` : `My ${name} broke!`);
 }
 function breakDown(o) {                               // a worn-out structure falls apart: its materials are lost
   const near = Math.hypot(...wrapDelta(toPixel(...world.cells[o.i])[0] - player.x, toPixel(...world.cells[o.i])[1] - player.y)) < 12 * SQ3;
@@ -77,6 +79,8 @@ function breakDown(o) {                               // a worn-out structure fa
   if (o === openChestRef) closeChest();
   removeObject(o);
   if (isPost(o)) world.fenceAt.delete(o.i);
+  if (o.cells) for (const c of o.cells) world.houseAt.delete(c);   // the workbench: its 2 cells
+  if (o.type === "workbench") renderWorkshop();
   if (near) notify(o.type === "cage" && o.storage?.some(r => r?.living) ? "The cage fell apart: my animals escaped"
     : o.type === "chest" && o.storage?.some(Boolean) ? "My chest fell apart! My things are lying on the ground" : `The ${DEF[o.type].name.toLowerCase()} fell apart`);
 }

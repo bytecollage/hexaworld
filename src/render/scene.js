@@ -173,6 +173,7 @@ function placementPreview() {
   const a = idxAt(...mouseWorld); if (a === undefined) return null;
   if (placementOf(buildMode) === "shelter") { const h = shelterFootprint(buildMode, a); return h ? { cells: h.cells, ok: true } : { cells: shelterCells(buildMode, a, houseTurn).cells, ok: false }; }
   if (placementOf(buildMode) === "fence") return fencePlan(a);
+  if (placementOf(buildMode) === "workbench") { const f = workbenchFootprint(a); return f ? { cells: f.cells, ok: true } : { cells: [a], ok: false }; }
   if (["gate", "chest", "fire"].includes(placementOf(buildMode))) return { cells: [a], ok: canPlaceAt(a) };
   const t = inHand();
   if (!buildMode && (t === "trap" || t === "cage")) return { cells: [a], ok: canPlaceAt(a) };

@@ -16,9 +16,9 @@ const S = x => x?.set ?? x ?? [];
 const recipeGroup = {};
 for (const r of D.recipes) recipeGroup[r.id] = r.group;
 const PRODUCTS = new Set([...D.recipes.map(r => r.id), ...Object.keys(D.builds)]);
-for (const d of D.item) add(d.id, nameOf(d), PRODUCTS.has(d.id) ? ({ crafts: "craft", tools: "tool", fire: "fire", capture: "capture" })[recipeGroup[d.id]] : "resource");
-for (const r of D.recipes) add(r.id, r.name, ({ crafts: "craft", tools: "tool", fire: "fire", capture: "capture" })[r.group]);
-for (const [id, b] of Object.entries(D.builds)) add(id, b.name.replace(/ \(.*\)/, ""), b.group === "capture" ? "capture" : "build");
+for (const d of D.item) add(d.id, nameOf(d), PRODUCTS.has(d.id) ? ({ crafts: "craft", tools: "tool", fire: "fire", containers: "container", workbench: "workbench" })[recipeGroup[d.id]] : "resource");
+for (const r of D.recipes) add(r.id, r.name, ({ crafts: "craft", tools: "tool", fire: "fire", containers: "container", workbench: "workbench" })[r.group]);
+for (const [id, b] of Object.entries(D.builds)) add(id, b.name.replace(/ \(.*\)/, ""), b.group === "containers" ? "container" : "build");
 for (const d of D.flora) add(d.id, nameOf(d), "plant", d.tree ? "tree" : "");
 for (const d of D.feature) add(d.id, nameOf(d), "feature");
 for (const d of D.structure) add(d.id, nameOf(d), PRODUCTS.has(d.id) ? N[d.id]?.kind : "build");
@@ -53,9 +53,11 @@ for (const r of all) {
   }
   for (const p of r.requires || []) tree.push({ f: p, t: r.id, r: "learn" });
   for (const p of r.tools || []) tree.push({ f: p, t: r.id, r: "tool" });
+  const station = D.structure.find(d => d.station === r.station && d.workTools);   // made at a workbench, with its work tools
+  if (station) for (const p of [station.id, ...station.workTools]) tree.push({ f: p, t: r.id, r: "tool" });
 }
 const extra = {};          // per product: needsFire, container, hidden, text
-for (const r of all) extra[r.id] = { fire: !!r.station, container: r.container || 0, hidden: !!r.hidden, text: r.text };
+for (const r of all) extra[r.id] = { fire: r.station === "fire", workbench: r.station === "workbench", container: r.container || 0, hidden: !!r.hidden, text: r.text };
 
 // ---- 2. where things come from: { res, from, tool, act, amt, file }
 const src = [];
@@ -180,6 +182,7 @@ H("hand", D.item.filter(d => d.harvest).map(d => d.id).concat(D.flora.filter(d =
 H("hand", ids(d => d.grab), "grab it", "a live animal", "src/player/tools.js");
 H("hand", D.structure.filter(d => d.accepts?.feed).map(d => d.id), "feed it", "throws one unit of fuel", "src/player/work.js");
 H("hand", D.structure.filter(d => d.accepts?.enter || d.accepts?.openChest || d.accepts?.openCage).map(d => d.id), "enter or open", "safety, sleep, storage", "src/ui/containers.js");
+H("hand", D.structure.filter(d => d.accepts?.useWorkbench).map(d => d.id), "stand next to it", "enables, in their own menus: " + D.recipes.filter(r => r.station === "workbench").map(r => r.name.toLowerCase()).join(", "), "src/ui/workshop.js");
 for (const d of D.item) for (const [tool, rule] of Object.entries(d.accepts?.combine || {})) {
   H(tool, [d.id], "Ctrl+click in a slot", rule.gives, "src/player/combine.js");
 }
@@ -191,7 +194,7 @@ const captive = fa.filter(d => d.live).map(d => ({ id: d.id, diet: d.live.diet |
 // ---- pictures as the game shows them (pictures.json, made by capture.sh from the running game)
 const IC = fs.existsSync(path.join(__dirname, "pictures.json")) ? require("./pictures.json") : { draw: {}, icon: {}, emoji: {} };
 const svgUri = v => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(v.includes("xmlns") ? v : v.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"'));
-const UI_KINDS = new Set(["resource", "craft", "tool", "fire", "capture", "build"]);   // seen in the inventory or the workshop
+const UI_KINDS = new Set(["resource", "craft", "tool", "fire", "container", "workbench", "build"]);   // seen in the inventory or the workshop
 const img = {};
 for (const id of Object.keys(N)) {
   const ui = IC.icon[id] ? { src: svgUri(IC.icon[id]) } : IC.emoji[id] ? { emoji: IC.emoji[id] } : null;

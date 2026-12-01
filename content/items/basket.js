@@ -2,10 +2,11 @@
 defineItem({
   id: "basket", name: "Basket",
   recipe: {
-    group: "crafts",
+    group: "containers",
     requires: ["rope"],
     container: 5,
-    text: "A woven basket you carry with you: 5 more inventory slots, right after the other 10 (its icon at the right of the bar shows how long it lasts). Lasts half a year (10 days): then it breaks and what it held falls beside you. Lost if you die.",
+    lasts: 0.5,                                     // years it lasts (then it breaks)
+    text: "A woven basket you carry with you: 5 more inventory slots, right after the other 10 (its icon at the right of the bar shows how long it lasts). Lasts half a year (26 days): then it breaks and what it held falls beside you. Lost if you die.",
     cost: { fiber: 6, rope: 2 },
     time: 6,
     order: 8,

@@ -230,7 +230,7 @@ document.addEventListener("keydown", e => {
     const n = +e.code.slice(5);
     e.preventDefault();
     if (e.shiftKey) { const h = ["move", ...TERRAINS][n]; if (h) selectTool(h); }
-    else if (e.ctrlKey) { if (!player.dead && n >= 1 && SLOTS + n - 1 < inventory.length) swapSlot(SLOTS + n - 1); }   // Ctrl+1…5: the basket's slots
+    else if (e.ctrlKey) { const k = SLOTS + (n + 9) % 10; if (!player.dead && k < inventory.length) swapSlot(k); }   // Ctrl+1…0: the basket's or backpack's slots
     else if (!player.dead) swapSlot((n + 9) % 10);
     return;
   }
