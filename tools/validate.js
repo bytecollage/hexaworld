@@ -8,7 +8,7 @@ const groups = ["fauna", "flora", "item", "feature", "structure", "terrain", "bi
 const fields = {
   fauna: "alert animalZone asTarget bigCarcass bones breed butcher carcassPlants chasesOff defense disperses feathers fleeing flies followsMother grab grows hide home homeLost hunt immigrates immigration leavesCarcass life live meat migrates nearPlayer needs nightRest onBorn onSeasonStart pollinates provoke restsByDay spawn speed step swimSpeed tags takesOff update wait walk zone",
   flora: "accepts berries browse chart restsInWinter driesInWinter food fuel harvest hosts icon layer leaf movedByHouse place plantable pollinated sapling spreads springSeeds strip testPlacement tree",
-  item: "accepts animalPart baitPriority food fuel fuelPriority groundName grovePlacement harvest icon layer materials movedByHouse outcropPlacement place pointers recipe sprouts tool",
+  item: "accepts animalPart baitPriority food fuel fuelPriority groundName grovePlacement harvest icon layer materials movedByHouse outcropPlacement place pointers recipe rot sprouts tool",
   feature: "accepts chart layer outcrop",
   structure: "accepts build hoverable pointers recipe recover shelter station tool",
   terrain: "beach buildable color cost fertile inland land level scoop shade shallow walk water",
@@ -42,7 +42,7 @@ const nestedFields = {
   harvest: "gives time ready amount take knife remove stack",
   strip: "gives amount adultAmount time rest",
   accepts: "burn chop combine mine feed dismantle bait place openCage openChest enter useWorkbench",
-  tree: "sway life fallFruit shelter sows fruit fallCount knock crop",
+  tree: "sway life fallFruit shelter sows fruit fallCount knock crop startFruit minimum",
   sapling: "icon name fuel ground",
   pollinated: "full reduced",
   testPlacement: "keep replace",

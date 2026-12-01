@@ -14,6 +14,9 @@ defineFlora({
     life: [10 * YEAR_DAYS, 18 * YEAR_DAYS],          // 10-18 years
     fruit: "coconut",                               // dropped in summer
     fallFruit: "coconut",                           // left when it dies (adults: 1-2)
+    startFruit: [1, 2],                             // a new world starts with 1-2 coconuts under each adult palm
+    minimum: 0.00136,                               // adult palms per land cell a new world has at least (more are planted on the beaches);
+                                                    // the average of today's generator on radius-100 maps (about 23)
   },
   sapling: { icon: "🌴", name: "Palm sapling", ground: "sand", fuel: 0.05 },
   draw(it) {                    // curved trunk, leaves and coconuts

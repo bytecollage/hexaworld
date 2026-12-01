@@ -169,7 +169,7 @@ function updateTrees() {                      // growth, bushes, rotten fruit an
   // spot is not in the shade of other trees (see shaded)
   world.groundFruits = world.groundFruits.filter(f => {
     if (f.removed) return false;
-    if (rotDays(f.falls, nowDay) < ROT_DAYS) return true;
+    if (rotDays(f.falls, nowDay) < (DEF[f.type].rot ?? ROT_DAYS)) return true;   // its own rot time (coconuts 10 days)
     removeObject(f);
     const sp = DEF[f.type].sprouts, plant = sp?.plant;     // fruit → fruit tree, pine cone → pine, coconut → palm (on sand)
     const ground = sp && terrain(f.i) === sp.ground;

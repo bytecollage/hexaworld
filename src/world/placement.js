@@ -19,6 +19,38 @@ function applyPlacement(rules, context) {
   }
 }
 
+// a tree with `tree.minimum` (adults per land cell): if the world got fewer adults, more are planted, spread along the cells
+// its first placement rule accepts (palms: beach sand by the water), in order around the middle of the map
+function forcePalms(nowDay) {
+  let land = 0; for (let i = 0; i < world.cells.length; i++) if (terrainHas(world.base[i], "land")) land++;
+  for (const d of Registry.flora.filter(d => d.tree?.minimum && d.place?.length && activeInBiome(d))) {
+    const missing = Math.round(land * d.tree.minimum) - world.trees.filter(o => o.type === d.id && isAdult(o)).length;
+    if (missing <= 0) continue;
+    const rule = d.place[0], [cx, cy] = toPixel(...world.cells[idx(0, 0)]);
+    const spots = world.cells.map((_, i) => i).filter(i => world.base[i] === rule.terrain && world.toWater[i] === 1 && world.outcropAt[i] < 0 && freeCell(i))
+      .map(i => { const [x, y] = toPixel(...world.cells[i]); return [Math.atan2(...wrapDelta(y - cy, x - cx)), i]; }).sort((a, b) => a[0] - b[0]);
+    for (let k = 0; k < missing && spots.length; k++) {
+      const i = spots[Math.floor((k + hash(missing, 340)) * spots.length / missing) % spots.length][1];   // evenly around the coast
+      if (!freeCell(i)) continue;
+      const o = addObject(i, d.id); if (!o) continue;
+      o.life = d.tree.life[0] + hash(o.sem, 66) * (d.tree.life[1] - d.tree.life[0]);
+      o.adultSince = nowDay - (GROW_DURATION + MATURE_DAYS + hash(o.sem, 65) * YEAR_DAYS); o.lastDrop = -1;
+      o.born = nowDay - (YEAR_DAYS + hash(o.sem, 67) * (o.life - YEAR_DAYS));
+      world.trees.push(o);
+    }
+  }
+}
+// a tree with `tree.startFruit: [min, max]`: a new world starts with that many of its fruit under each adult (coconuts)
+function startFruit(nowDay) {
+  for (const o of [...world.trees]) {
+    const sf = DEF[o.type].tree?.startFruit; if (!sf || !isAdult(o)) continue;
+    const n = sf[0] + Math.floor(hash(o.sem, 330) * (sf[1] - sf[0] + 1));
+    for (let k = 0; k < n; k++) {
+      const f = addAround(o.i, FRUIT_ON_FALL[o.type] || FRUIT_OF[o.type], { mother: o.sem }, 1);
+      if (f) { f.falls = nowDay; world.groundFruits.push(f); }
+    }
+  }
+}
 function placeElements() {
   const n = world.cells.length, noise = biome().noise;
   const forest = smoothNoise(...noise.forest), meadow = smoothNoise(...noise.meadow), floral = smoothNoise(...noise.floral);
@@ -87,5 +119,6 @@ function placeElements() {
     if (d.food?.units) o.food = d.food.units;           // plant food units (tall grass 5, flowers 1)
     if (d.berries) { o.fruit = 0; world.bushes.push(o); }   // its berries ripen little by little from the start of spring
   }
+  if (!world.testMap) { forcePalms(nowDay); startFruit(nowDay); }
   world.seasonKey = 0;                                 // spring of year 1
 }

@@ -1,4 +1,4 @@
-// Coconut: falls from palms whole; rots after 5 days and may sprout on sand. Cracked open with stones in the hand (later the
+// Coconut: falls from palms whole; rots after 10 days (twice the fruit: usable longer) and may sprout on sand then. Cracked open with stones in the hand (later the
 // hammer; Ctrl+click on it) the character drinks its water and keeps an open coconut: food, and the material of the jar.
 // The first crack teaches how (the crackedCoconut knowledge: the hammer and the jar).
 const OPEN_COCONUT = { take: 1, gives: "openCoconut", amount: 1, time: 1.5, learns: "crackedCoconut",
@@ -8,6 +8,7 @@ defineItem({
     { on: "get", leadsTo: "crackedCoconut", lines: ["Looks like this has some water inside", "I can hear water inside this", "Maybe I can open this… with a stone?"] },
   ],
   id: "coconut",
+  rot: 10,                                          // days on the ground before it rots (and may sprout); fruit: 5
   name: "Coconuts",
   groundName: "Coconuts",
   fuel: 0.08,                                       // days of fire it adds when thrown on a fire (the dry husk burns well)
