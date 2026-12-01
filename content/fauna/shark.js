@@ -4,7 +4,7 @@ defineFauna({
   name: { one: "Shark", many: "Sharks" },
   tags: ["drawnInWater"],
   zone: i => terrain(i) === "medium" || terrain(i) === "deep", step: 4, speed: 1.2, walk: 0.8, wait: [2, 6],
-  life: { min: 400, max: 600 },
+  life: { min: 20 * YEAR_DAYS, max: 30 * YEAR_DAYS },
   hunt: {
     preys: new Set(["turtle", "school", "fish"]), cycle: 5, dies: 15, active: "always", mode: "chase",
     view: 8, attack: 2, huntSpeed: 3, success: 0.6, restTime: 0.5, chaseTime: 10, radius: 10, stealth: 0.5,

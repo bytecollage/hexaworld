@@ -8,7 +8,7 @@ function placeAnimals() {
   animSeed = world.seed >>> 0;
   world.animals = [];
   const n = world.cells.length;
-  world.pendingBirths = []; world.nests = []; world.breedingSeason = undefined; world.lastCycle = undefined;
+  world.pendingBirths = []; world.nests = []; world.breedingSeason = undefined; world.breedingRound = undefined; world.lastCycle = undefined;
   world.hunts = world.misses = world.births = world.migrations = world.seeds = world.eggsEaten = 0;
   world.deaths = {}; world.bornCount = {}; world.arrived = {}; world.immigrants = 0; world.immigration = undefined;
   resetHistory();

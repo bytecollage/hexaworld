@@ -7,7 +7,7 @@ export FP_JSFLAGS="${FP_JSFLAGS---jitless}"   # V8 JIT tiers make long runs depe
 PAGE="$1"; ADAPTER="$2"; OUT="$3"; PARTS=""
 shift 3
 CASES="'{seed:1,test:false,days:[0,40,120]}' '{seed:42,test:false,days:[0,60]}' '{seed:1,test:true,days:[0,100,200]}' '{seed:777,test:true,days:[0,200]}'"
-[ -n "$FP_QUICK" ] && CASES="'{seed:1,test:false,days:[0,15]}' '{seed:1,test:true,days:[0,60]}'"   # quick check while iterating
+[ -n "$FP_QUICK" ] && CASES="'{seed:1,test:false,days:[0,42]}' '{seed:1,test:true,days:[0,104]}'"   # quick check while iterating (into the first winter; two years of the test map)
 [ "$FP_BIOME" = desert ] && CASES="'{seed:1,test:false,biome:\"desert\",days:[0,2]}'"
 eval "set -- $CASES"
 for C in "$@"; do

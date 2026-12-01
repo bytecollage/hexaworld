@@ -1,8 +1,11 @@
 // ---- Food: each species has its diet (deer: tall grass; small ones: fruit, berries and flowers)
 // what is left to eat, from the `food` trait of its definition: whole (fruit), fruit count (bush) or food units (grass, flowers)
 const foodLeft = o => { const f = DEF[o.type]?.food; return !f ? false : f.whole ? true : f.from === "fruit" ? o.fruit > 0 : o.food > 0; };
+// winter browsing: a plant with `browse` and no fruit left feeds the species with `needs.browses` (deer, peccaries) with
+// its twigs in winter, one bite every `browse.rest` days
+const browsable = o => { const b = DEF[o.type]?.browse; return !!b && seasonIndex() === 3 && !(gameDay() - (o.browsedAt ?? -Infinity) < b.rest); };
 const edible = (o, diet) => o.type === "trap" ? (!!o.baitItem && !o.prey && diet.takesBait === true)   // bait: only small ones
-  : diet.has(o.type) && foodLeft(o);
+  : diet.has(o.type) && (foodLeft(o) || (diet.browses === true && browsable(o)));
 const preferenceOf = o => o.type === "trap" ? 0 : DEF[o.type].food.preference;   // lower is eaten first
 const hasFood = (i, diet) => objs(i).some(o => edible(o, diet));
 const foodAt = (i, diet) => objs(i).filter(o => edible(o, diet))
@@ -12,6 +15,7 @@ function eatAt(i, diet) {                        // eats 1 unit of whatever is i
   if (!o) return false;
   const f = DEF[o.type].food;
   if (f.whole) removeObject(o);
+  else if (f.from === "fruit" && !foodLeft(o)) o.browsedAt = gameDay();   // its twigs (winter browsing)
   else if (f.from === "fruit") o.fruit--;
   else if (--o.food === 0) {                      // grass and flowers regrow (on the last day you see them growing back)
     const year = gameYear();

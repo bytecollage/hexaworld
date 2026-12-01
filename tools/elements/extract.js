@@ -13,6 +13,8 @@ function extract(root = path.join(__dirname, "..", "..")) {
     defineFauna: d => defs.fauna.push(d), defineFlora: d => defs.flora.push(d), defineItem: d => defs.item.push(d),
     defineFeature: d => defs.feature.push(d), defineStructure: d => defs.structure.push(d), defineTerrain: d => defs.terrain.push(d), defineBiome: d => defs.biome.push(d), defineSpawner: () => {},
   };
+  const season = +fs.readFileSync(path.join(root, "src/world/time.js"), "utf8").match(/const SEASON_DAYS = (\d+)/)[1];
+  Object.assign(ctx, { SEASON_DAYS: season, YEAR_DAYS: 4 * season });   // the calendar (lifespans are written in years)
   const sandbox = new Proxy(ctx, { has: () => true, get: (t, k) => k in t ? t[k] : (k === Symbol.unscopables ? undefined : stub) });
   vm.createContext(ctx);
   ctx.__s = sandbox;

@@ -7,7 +7,7 @@ function recordDeath(a, cause) {                    // statistics: deaths by spe
 const ageOf = a => gameDay() - (a.born ?? 0);
 function isAdultAnimal(a) {
   const e = SPECIES[a.type];
-  return e.grows ? sizeOf(a) >= 1 : ageOf(a) >= (e.breed?.maturity ?? 10);
+  return e.grows ? sizeOf(a) >= 1 : ageOf(a) >= (e.breed?.maturity ?? MATURITY_DAYS);
 }
 function weak(p) {                                     // easy prey: young, old, dying, very hungry or wounded
   const e = SPECIES[p.type];
@@ -22,6 +22,7 @@ function visibleTo(p, d) {                            // can predator d see and 
   const at = SPECIES[p.type].needs;
   if (at?.house && p.inShelter) return false;            // in the burrow, safe
   if (at?.hidden && p.inShelter && !SPECIES[d.type].hunt?.findsHidden) return false;   // hidden in the forest: only the fox finds them
+  if (at?.hidden && at.winterRest && p.inShelter && seasonIndex() === 3) return false;   // lethargic in winter, deep in its den: not even the fox
   if (SPECIES[d.type].hunt?.fishInShallowOnly && FISH.has(p.type) && !terrainHas(terrain(idxAt(p.x, p.y)), "shallow")) return false;
   return true;
 }

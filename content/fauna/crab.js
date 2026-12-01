@@ -5,7 +5,7 @@ defineFauna({
   zone: i => !world.lake[i] && world.outcropAt[i] < 0 &&
     ((terrain(i) === "sand" && world.toWater[i] === 1) || (terrain(i) === "water" && world.toLand[i] === 1)),
   step: 1, speed: 0.9, walk: 0.5, wait: [3, 10],
-  life: { min: 40, max: 60 },
+  life: { min: 2 * YEAR_DAYS, max: 3 * YEAR_DAYS },
   alert: 1,
   breed: { seasons: [1], pct: 0.5, litter: [2, 4], cap: 1.5 },
   spawn: {                                          // on the sea beaches

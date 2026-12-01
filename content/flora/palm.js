@@ -11,7 +11,7 @@ defineFlora({
   accepts: { burn: { gives: "charcoal", amount: [2, 5] }, chop: { time: [3, 5], material: "branches", wood: [5, 10], fruit: "coconut", amount: [0, 10] } },
   tree: {
     sway: 0.07,                          // how much it bends with the wind (the grass bends far more)
-    life: [200, 360],                               // days (10-18 years)
+    life: [10 * YEAR_DAYS, 18 * YEAR_DAYS],          // 10-18 years
     fruit: "coconut",                               // dropped in summer
     fallFruit: "coconut",                           // left when it dies (adults: 1-2)
   },

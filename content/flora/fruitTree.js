@@ -12,7 +12,7 @@ defineFlora({
   hosts: ["beehive"],
   tree: {
     sway: 0.03,                          // how much it bends with the wind (the grass bends far more)
-    life: [160, 280],                               // days (8-14 years)
+    life: [8 * YEAR_DAYS, 14 * YEAR_DAYS],          // 8-14 years
     fruit: "fruit",                                 // dropped in summer
     fallFruit: "fruit", fallCount: { young: 1, adult: 2 },   // left when it dies (adults: 2-3)
     knock: { max: 4, chance: 0.7 },                 // stones thrown at it knock down its ripe fruit, one at a time (4 a year)
@@ -39,8 +39,8 @@ defineFlora({
 //   - flowers open during the first days of spring (0-0.3) and fade at the end of it (0.5-0.75), white and all alike;
 //     young trees, and adults not yet mature enough to bear fruit, have flowers too, but no fruit;
 //   - each fruit sets yellow (unripe) at the end of spring (0.5-0.75), turns red (ripe) around the change to summer
-//     (0.8-1.2), stays through summer and autumn, and falls during the first days of winter (3-3.4), landing as fruit on
-//     the ground (dropWinterFruit, src/sim/flora.js);
+//     (0.8-1.2), stays through summer and autumn, and falls little by little through the winter (3-3.9), landing as fruit
+//     on the ground (dropWinterFruit, src/sim/flora.js), food for the animals while nothing grows;
 //   - stones knock fruit down (`knock`): fewer fruits shown, the first ones go first; its own summer drop does not empty it.
 const FRUIT_TREE_FLOWERS = 11, FRUIT_TREE_FRUITS = 8;
 function fruitTreeCrop(o, T = seasonIndex() + (gameDay() % SEASON_DAYS) / SEASON_DAYS) {   // T: moment of the year (default now)
@@ -51,7 +51,7 @@ function fruitTreeCrop(o, T = seasonIndex() + (gameDay() % SEASON_DAYS) / SEASON
   if (!isAdult(o) || gameDay() - o.adultSince - GROW_DURATION < MATURE_DAYS) return crop;   // flowers but no fruit
   const knocked = o.knocked?.year === gameYear() ? Math.round(FRUIT_TREE_FRUITS * o.knocked.n / DEF[o.type].tree.knock.max) : 0;
   for (let k = knocked; k < FRUIT_TREE_FRUITS; k++) {
-    if (T < h(k, 540, 0.5, 0.75) || T >= h(k, 560, 3, 3.4)) continue;   // not set yet, or fallen in winter
+    if (T < h(k, 540, 0.5, 0.75) || T >= h(k, 560, 3, 3.9)) continue;   // not set yet, or fallen in winter
     crop.fruits.push({ k, ripe: T >= h(k, 580, 0.8, 1.2) });
   }
   return crop;

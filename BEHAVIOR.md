@@ -3,7 +3,7 @@
 Living document: it describes the game rules as they are implemented. **Update it with every change.**
 For how the code is organized (and how to add or remove a species or plant), see [ARCHITECTURE.md](ARCHITECTURE.md).
 
-Last update: 2026-11-30 (the bow and arrows leave the workshop for now, replaced by a spear of wood, rope and sharp stone that also catches fish and birds on the ground; birds give feathers; birds standing on the ground and awake fly off when the character comes close; stones thrown at a fruit tree in summer or autumn knock its fruit down; fruit trees show flowers in spring (young ones too), yellow fruit turning red at the change to summer and red fruit until early winter, each flower and fruit coming and going at its own moment; fruit bushes ripen their berries little by little from the start of spring and lose them through autumn; grass and flowers do not grow in winter; small mammals and rabbits are lethargic in winter; the fruit left on fruit trees falls to the ground in early winter).
+Last update: 2026-11-30 (seasons of 13 days, a day standing for a week: a year is 52 days; lifespans, growth and wear are counted in years; animals breed in rounds of 5 days through their breeding season; immigrants may arrive at the start of any season but winter; fallen fruit keeps 4 times longer in winter; the fruit left on fruit trees falls little by little through the winter; deer and peccaries browse the twigs of bushes in winter; small mammals and rabbits are more lethargic in winter; the desert biome is disabled for now; trees do not sprout in the shade of others; gulls fish only in shallow water; fish spawn in spring and summer; the bow and arrows leave the workshop for now, replaced by a spear of wood, rope and sharp stone that also catches fish and birds on the ground; birds give feathers; birds standing on the ground and awake fly off when the character comes close; stones thrown at a fruit tree in summer or autumn knock its fruit down; fruit trees show flowers in spring (young ones too), yellow fruit turning red at the change to summer and red fruit until early winter, each flower and fruit coming and going at its own moment; fruit bushes ripen their berries little by little from the start of spring and lose them through autumn; grass and flowers do not grow in winter; small mammals and rabbits are lethargic in winter; the fruit left on fruit trees falls to the ground in early winter).
 
 Earlier: 2026-11-29 (smooth camera turn, tilt and pan with Q / E, R / F and the arrows; W A S D walk the character, the arrows move the camera; production queue in the workshop; jaguars and foxes wading into shallow water after fish, jaguars catching birds on the ground; mind, health and food on the clock; houses and huts shown on the map; materials counted across every inventory slot of their type, not just the first one). Earlier, 2026-11-26 (jaguars and caimans struggling with their preys and with the character instead of killing at once, character health, fighting back with the knife or the axe, a bigger continent and islands reachable on foot over shallow water, performance panel with thread load, time per system, objects and memory, containers without a close button and their icon at the right above the basket's, chests that last 2 years, traps lit up under the mouse, piles fully visible without a shadow, Ctrl+click with the hand on container slots, stack limits per slot, a live animal per slot, animals drawn as on the map, piles with their icon, the hut instead of the house, a black screen while sleeping, dying without losing the world, vultures pecking, cages that last 2 years and grow to 10 slots, traps that break after 5 catches and lose their animal after a day, caimans that can be hunted, materials of an open chest or the house counting for crafting, wildfire with the torch, using the hand on the inventory, Ctrl+click repeating any gathering, branches from adult trees, small world while developing (radius 100), basket slots inside the inventory, Ctrl+click to repeat, frogs and turtles caught alive, the knife cutting tall grass and branches, construction icon, loading hexagon turning from the start). Earlier, 2026-11-25 (prey remembering where a predator was, skill tree for crafts and builds, fences needing rope and an axe or a knife, jaguars and caimans attacking when bothered 3 times in a day, loading screen, no empty workshop ladder, animals going around the character instead of fleeing, foxes moving out of its way, jaguars watching it and chasing foxes off).
 
@@ -17,7 +17,7 @@ Earlier: 2026-11-24 (finer grid with one element per cell, placing builds by mar
 - **Day phases:** day → dusk → night (their length depends on the season).
 - **Clock** (top left):
   - shows the phase, "Day N" and the season icon;
-  - on hover: season, day within the season (1-5) and year.
+  - on hover: season, day within the season (1-13) and year.
 - **Speed control** ("Time" row of the options popup, **O** key): ×1, ×5, ×20, ×60, ×240.
   - Speeds up everything: clock, needs, plants, and animal movement and waits.
 - **Next day** button (same row): the **screen goes black**, only the clock is seen moving on, and the world runs without drawing until the next dawn (everything keeps happening, also at night: outdoors in the dark a jaguar can still find you).
@@ -27,19 +27,19 @@ Earlier: 2026-11-24 (finer grid with one element per cell, placing builds by mar
 
 ## 2. Seasons
 
-4 seasons of 5 days: **a year = 20 days**.
+4 seasons of 13 days: **a year = 52 days** (each game day stands for a week). Lifespans, growth and the wear of builds are counted in years, so they follow the calendar.
 
 | Season | Day | Dusk | Night | What happens |
 |---|---|---|---|---|
 | 🌸 Spring | 50% | 15% | 35% | Trees grow (from year 2). Bush berries ripen little by little. Almost all animals are born. Tall grass spreads. Immigrants arrive if needed. Beehives split. |
-| ☀️ Summer | 62% | 12% | 26% | More bush berries ripen. Fruit trees and palms drop fruit. Turtle nests, crabs and caimans. Second rabbit litter. |
+| ☀️ Summer | 62% | 12% | 26% | More bush berries ripen. Fruit trees and palms drop fruit. Turtle nests, crabs and caimans. Second litters of rabbits and small mammals. |
 | 🍂 Autumn | 45% | 17% | 38% | Bushes lose their berries one by one. Some pines sow next to them. |
-| ❄️ Winter | 33% | 14% | 53% | Empty bushes (the last berries drop at its start). Old trees die. Some tall grass and flower tufts dry up; grass and flowers do not grow back until spring. Beehives without flowers die. Animals get hungrier. |
+| ❄️ Winter | 33% | 14% | 53% | Empty bushes (the last berries drop at its start); deer and peccaries browse their twigs. The fruit left on fruit trees falls little by little. Old trees die. Some tall grass and flower tufts dry up; grass and flowers do not grow back until spring. Beehives without flowers die. Animals get hungrier. |
 
 ## 3. World
 
-- **Biome:** choose Temperate or Desert in Options before creating a new world. Switching biomes starts with a fresh inventory and workshop.
-- **Desert:** dunes replace inland grassland and oases supply fresh water. Camels and jerboas eat agave, and fennecs hunt jerboas and lizards at night. Cactus sap can be used to make resin. Gathered agave fiber substitutes for grass in workshop recipes that require fiber.
+- **Biome:** the temperate valley. The desert biome is **disabled for now** (its files are kept under `content/biomes/desert/`, out of `content/registry.js`); with more than one biome registered, Options offers the choice before creating a new world, and switching biomes starts with a fresh inventory and workshop.
+- **Desert (disabled):** dunes replace inland grassland and oases supply fresh water. Camels and jerboas eat agave, and fennecs hunt jerboas and lizards at night. Cactus sap can be used to make resin. Gathered agave fiber substitutes for grass in workshop recipes that require fiber.
 
 - **Shape:** a big hexagon of hexagonal cells that repeats on its 6 sides (no edges or poles). Radius **100** cells for now (about 30,000 cells): small while the game is being developed, so tests run fast; the final size will be chosen later.
 - **There is always a lake:** if the land comes out without one, a lake is dug at the spot farthest from the sea (land animals need it to drink; without it none would be placed).
@@ -180,7 +180,7 @@ On the left, a **rope ladder hangs from the clock** (from behind it), with one g
 | **Sharpened bone** | 1 bone + 1 stone | nothing for now (kept for later recipes) |
 | **Tanned hide** | 1 hide + 2 grass, **next to a lit campfire or bonfire** (within 2 reference cells) | house |
 | **Resin** | 2 pine cones, **next to a lit campfire or bonfire** | it burns well (+2.4 h) |
-| **Basket** | 6 grass + 2 rope | **5 more inventory slots**, right after the 10 of the bar (separated by a thin line, with a basket-colored border), numbered **1-5** and taken to the hand with **Ctrl+1 … Ctrl+5** (or a click). It does not open or close. Its **icon at the right end of the bar** shows a wear bar (and the days left on hover). **Lasts half a year (10 days)**: when it breaks, **what was in its 5 slots falls beside you** as piles to gather, the inventory goes back to 10 slots, and you can make another one (it stays known in the menu). Only one at a time; a new game starts without it. Later a backpack (rope and hides) will replace it with 10 slots. |
+| **Basket** | 6 grass + 2 rope | **5 more inventory slots**, right after the 10 of the bar (separated by a thin line, with a basket-colored border), numbered **1-5** and taken to the hand with **Ctrl+1 … Ctrl+5** (or a click). It does not open or close. Its **icon at the right end of the bar** shows a wear bar (and the days left on hover). **Lasts half a year (26 days)**: when it breaks, **what was in its 5 slots falls beside you** as piles to gather, the inventory goes back to 10 slots, and you can make another one (it stays known in the menu). Only one at a time; a new game starts without it. Later a backpack (rope and hides) will replace it with 10 slots. |
 
 Recipes that need a fire look grey away from one (their tooltip says so) and light up when you stand next to a burning fire.
 
@@ -211,11 +211,11 @@ Recipes that need a fire look grey away from one (their tooltip says so) and lig
 | Jar | about 33 | filling it |
 | Trap | **5 catches** | each catch: after the 5th, it falls apart when you pick it up (the animal inside is yours) |
 
-- **The basket** wears with time: half a year (10 days); then it breaks and its contents fall beside you.
-- **Structures in the world** wear with time: fence posts and gates 60 days, **cages and chests 2 years (40 days)**, bonfires 80 (traps only wear with catches). Signs of wear (cracks) appear on them; when worn out they **fall apart** and their materials are lost. A broken cage: **its animals escape**, and their **food and jars of water stay on the ground** as piles. A broken chest: **everything it held stays on the ground** as piles, in its cell and around it. An open cage or chest shows its life left as a bar on its icon (at the right, above the basket's; days on hover).
+- **The basket** wears with time: half a year (26 days); then it breaks and its contents fall beside you.
+- **Structures in the world** wear with time: fence posts and gates 3 years (156 days), **cages and chests 2 years (104 days)**, bonfires 4 years (208 days) (traps only wear with catches). Signs of wear (cracks) appear on them; when worn out they **fall apart** and their materials are lost. A broken cage: **its animals escape**, and their **food and jars of water stay on the ground** as piles. A broken chest: **everything it held stays on the ground** as piles, in its cell and around it. An open cage or chest shows its life left as a bar on its icon (at the right, above the basket's; days on hover).
 - **A trapped animal escapes** if nobody picks up the trap within **a whole day** of the catch.
 - A trap or cage placed from the inventory keeps the wear it had, and takes it back when picked up. A thrown axe keeps its wear on the ground.
-- **The house lasts 5 years (100 days).** From its **4th year** it shows signs of decay that grow during that year: darker wood, holes in the thatch and, at the end, it leans. At 5 years it **falls down**: its materials are lost and what was in its storage is left **on the ground**, exposed, where it stood (one pile per stack; live animals kept in it run away). If you were inside, you are left at the door.
+- **The house lasts 5 years (260 days).** From its **4th year** it shows signs of decay that grow during that year: darker wood, holes in the thatch and, at the end, it leans. At 5 years it **falls down**: its materials are lost and what was in its storage is left **on the ground**, exposed, where it stood (one pile per stack; live animals kept in it run away). If you were inside, you are left at the door.
 
 ### Feeding a fire
 - Campfires and bonfires burn for a set time. **Anything of plant origin is fuel:** click a campfire or bonfire and the character throws **one unit** on it (2 s), which adds burning time.
@@ -244,7 +244,7 @@ Third workshop icon (the cage). What you make goes to the inventory; with it in 
 | **Cage** | 8 wood + 2 rope | **5 slots** for **live animals, food and jars of water**, which can grow to **10**: a **+** button after its last slot adds one for **2 wood + 1 rope** (materials of an open chest or the house count too). Click it → its slots show as a row above the inventory (like a chest; a click elsewhere on the map closes it): **drag** animals, food and jars between it and the inventory (or double click them). Each slot holds **one animal**, or **up to 10** of one kind of food, or one jar. The cage on the map **gets longer** with each slot added, and its animals are drawn inside it. The animals **eat and drink by themselves** from the food and jars in its slots whenever they are hungry or thirsty: food of their diet (fruit and open coconut, berries, flowers; rabbits grass and flowers; frogs flowers or berries; turtles fruit, berries or flowers), one unit at a time, and 1 water from a jar that has some. Each animal stack's slot shows its health bar, and the weakest one's bar shows over the cage; a jar with water shows as a full trough inside. It cannot be picked up for now (the option is off until further notice); with the hammer, empty it first. If it breaks, its animals go free and the rest falls to the ground. |
 
 **Captive animals** (in the inventory, in a trap or in a cage):
-- They get hungry and thirsty: they **starve** as in the wild (small ones after 5 days, rabbits after 3) and **die of thirst after 3 days** without drinking; a notice appears when one dies.
+- They get hungry and thirsty: they **starve** as in the wild (small ones after 5 days, rabbits after 3; slower in winter, when they are lethargic) and **die of thirst after 3 days** without drinking; a notice appears when one dies.
 - They can only eat and drink in the cage; not in the inventory or in a trap.
 - With a live animal in the hand, click the ground to **release it** (for example, inside a fenced pen).
 
@@ -351,7 +351,7 @@ With the **torch in the hand**, click anything **of plant origin** on land (a tr
 | | Pine | Fruit tree | Palm |
 |---|---|---|---|
 | Where | grassland; forms dense **groves** (a grove cell has at least 2 standing pines in it and its 6 neighbors) | grassland, scattered | beach only |
-| Lives | 300-500 days (15-25 years) | 160-280 days (8-14 years) | 200-360 days (10-18 years) |
+| Lives | 15-25 years (780-1300 days) | 8-14 years (416-728 days) | 10-18 years (520-936 days) |
 | When chopped, young / adult | 5 / 10 wood | 5 / 10 wood, 5 / 10 fruit | 5 / 10 wood |
 | Fruits | 1-2 pine cones **only when an adult is chopped or dies** | 1-2 fruits at its foot, in summer | 1-2 coconuts at its foot, in summer |
 
@@ -366,7 +366,7 @@ With the **torch in the hand**, click anything **of plant origin** on land (a tr
   - it always finishes within the spring;
   - while growing it still counts as young.
 - **Fruit and coconuts in summer:**
-  - only mature adults drop them: 7 days after finishing growing;
+  - only mature adults drop them: about a third of a year (18 days) after finishing growing;
   - once every summer, each tree at a different moment;
   - they fall in a free cell beside the tree;
   - young palms have no coconuts;
@@ -377,7 +377,7 @@ With the **torch in the hand**, click anything **of plant origin** on land (a tr
   - **fruit** (mature adults only): each one sets **yellow** (unripe) as the flowers fade, at the end of spring;
   - it turns **red** (ripe) around the change from spring to summer (from day 4 of spring to day 1 of summer), so for a while the tree shows both colors;
   - **summer and autumn:** red fruit; fewer as stones knock it down (its own summer drop does not empty it);
-  - **winter:** the fruits fall one by one during the **first two days** of winter, landing **at its foot as fruit on the ground** (food for animals, to gather by hand; it rots and may sprout like any fallen fruit), and then it has none.
+  - **winter:** the fruits fall one by one **through the winter** (almost to its end), landing **at its foot as fruit on the ground** (food for animals, to gather by hand; it rots and may sprout like any fallen fruit), and then it has none.
   - Fallen fruit is red (ripe).
 - **Death:**
   - **only in winter**: the winter in which they reach their age, each at a different moment (2-3% of trees per winter);
@@ -395,11 +395,12 @@ With the **torch in the hand**, click anything **of plant origin** on land (a tr
 
 - **Coconuts fall and are gathered whole.** To use them they must be **broken open**: with a knife, axe, hammer, pickaxe or stones in the hand, **Ctrl+click** the coconuts in the inventory (or in a chest, the house or a cage: they stay there) → an **open coconut** (1.5 s). Open coconuts are the material of the **jar** (2) and are **food**: trap bait, and food for caged animals that eat fruit.
 - Pine cones lie on the ground: a tapering cone covered in a lattice of woody scales with pale tips.
-- They **rot after 5 days**.
+- They **rot after 5 days**; in winter the cold keeps them, and they rot **4 times slower** (a winter day counts a quarter).
 - When rotting they can sprout into a young plant in their own cell:
   - fruit → fruit tree: 20%;
   - pine cone → pine: 20%;
   - coconut → palm: 16% (only on sand).
+- **Shade:** a fruit, coconut or pine cone **does not sprout** if more than two trees stand within **3 cells** of it (the tree it fell from may be that one): young trees need light. So woods do not grow denser and denser; they spread at their edges, and seeds carried away (parrots) start new trees. Sowing by hand is not affected.
 - The sprout **takes a day** to reach young size; meanwhile it has no fruit. During the first half of that day it is a **seedling** (a thin stem with two leaves), then a small tree that keeps growing.
 - **Sowing by hand:** with fruit, a pine cone, a coconut or berries in the hand, click a free cell of the right ground (grassland; sand for coconuts) → the character sows it (1 s): one unit is spent and it **always sprouts** there (fruit → fruit tree, pine cone → pine, coconut → palm, berries → fruit bush), then grows like any other sprout. A sown bush is a seedling for half a day, then grows to full size by the end of the day; it has no berries until the next season. The cell is marked green while hovering; red on the wrong ground (then the click just walks).
 - **Parrots disperse seeds:** now and then they drop a fruit 5-15 cells away from the fruit tree where they ate (it then rots and may sprout like the others).
@@ -415,7 +416,7 @@ With the **torch in the hand**, click anything **of plant origin** on land (a tr
 - Meadows of tufts, one per cell. Each tuft has **5 units** of plant food.
 - At 0 it looks trimmed and **regrows after 2 days** (on the second day you see it growing back).
 - **It does not grow in winter:** a tuft that would grow back (or be born from a carcass, or be planted) during winter **waits for spring** and grows back over its first days.
-- **Overgrazing:** a tuft eaten down to 0 **8 times in the same year** dies.
+- **Overgrazing:** a tuft eaten down to 0 **21 times in the same year** dies.
 - **Spreads:** every spring, 6% of the tufts sprout into a neighboring meadow cell.
 - **Seeds in the soil:** every spring new tall grass sprouts in about 1% of the empty meadow (per reference cell).
 - **Winter:** 5% of the tufts dry up.
@@ -455,40 +456,44 @@ With the **torch in the hand**, click anything **of plant origin** on land (a tr
   - Mammals (deer, small ones, rabbits, peccaries, jaguars, foxes) **lie down and wait for death** for half a day and leave a carcass.
   - The rest (fish, frogs, birds, turtles, crabs, caimans, sharks…) simply disappear.
 - **Births:** each species breeds in its seasons (table 6.2).
-  - A percentage of the **adult pairs** (adults ÷ 2) has a litter; births are spread over the season.
+  - Breeding comes in **rounds of 5 days** through each breeding season (a 13-day season: rounds of 5, 5 and 3 days, the last one counting 3/5). In each round a percentage of the **adult pairs** (adults ÷ 2) not already expecting has a litter, born during that round. Animals eat and are eaten every day, so births keep the same pace per day whatever the length of the seasons.
+  - Animals that do not grow can breed from half a year old (26 days).
   - The young are born next to their mother; if the mother dies before giving birth, they are not born.
 - **They only breed when well fed:** species that eat in the game do not breed if they have been really hungry in the last 3 days (predators: if they have not eaten for a while).
-- **Carrying capacity:** no species breeds if it already exceeds a multiple of its initial population (table 6.2). It is the limit of what the valley can sustain.
-- **Immigration:** if, when spring comes, a species has dropped below a minimum (2 individuals or 15% of its initial population), **adults arrive from outside the valley** at the places where that species lived. It prevents extinctions by bad luck when very few are left.
+- **Carrying capacity:** no species breeds if it (with the young about to be born) already exceeds a multiple of its initial population (table 6.2). It is the limit of what the valley can sustain.
+- **Immigration:** if, at the start of a season (not winter), a species has dropped below a minimum (2 individuals or 15% of its initial population), **adults arrive from outside the valley** at the places where that species lived. It prevents extinctions by bad luck when very few are left.
 - **Harsher winter:** in winter animals get hungry 30% more often (predators 20%).
-- **Winter lethargy:** small mammals (coati, raccoon, opossum, armadillo) and rabbits are lethargic in winter: they get hungry and starve at **30%** of the usual pace (with no berries, no growing grass or flowers, they would not last otherwise).
+- **Winter lethargy:** small mammals (coati, raccoon, opossum, armadillo) and rabbits are lethargic in winter: they get hungry and starve at **25%** (small mammals) and **15%** (rabbits) of the usual pace, so they last the whole winter (20 days) without food (with no berries, no growing grass or flowers, they would not last otherwise). Deer slow down too, at **50%** (6 days without food).
+- **Safe in the den:** in winter a lethargic small mammal resting hidden in its forest cannot be found by any predator, not even the fox (rabbits are always safe inside their burrow).
+- **Winter browsing:** deer and peccaries eat the **twigs of bushes** without fruit in winter: a bite every 3 days from each bush (deer, only when very hungry and with no grass in sight, as with their other second foods).
+- **Fruit through the winter:** the fruit left on fruit trees falls little by little through the winter and keeps 4 times longer on the ground, so there is some food until spring.
 
 ### 6.2 Species summary
 
-| Species | Lives in | Eats | Lives (days) | Breeds | Litter | Cap |
+| Species | Lives in | Eats | Lives (years) | Breeds (share of pairs per round) | Litter | Cap |
 |---|---|---|---|---|---|---|
-| Deer | grassland, herds of 3-5 | tall grass (when very hungry: flowers and fruit) | 140-200 | spring, 30% of pairs | 1-2 | ×1.5 |
-| Peccary | grassland, herds of 4-6 | fruit, bushes, tall grass | 120-180 | spring, 40% | 2-3 | ×2 |
-| Rabbit | burrows in meadows | tall grass and flowers | 30-50 | spring and summer, 60% | 2-5 | ×2 |
-| Coati, raccoon, opossum, armadillo | hidden in forests | fruit, bushes, flowers | 40-60 | spring, 80% | 2-4 | ×2.5 |
-| Turtle | beach and sea | — | 400-600 | summer, 40% (nest) | 3-5 eggs | ×1.6 |
-| Frog | lakes | — | 30-50 | spring, 80% | 3-6 | ×1.6 |
-| Crab | sea beach shoreline | — | 40-60 | summer, 50% | 2-4 | ×1.5 |
-| Small fish | shallow and medium water | — | 30-50 | spring, 90% (spawns in shallow water) | 3-5 | ×1.5 |
-| Fish school | shallow and medium water | — | 60-100 | spring, 80% | 1-2 schools | ×1.5 |
-| Whale | ocean | — | 600-800 | spring, 15% | 1 | ×1.5 |
-| Parrot | fruit trees and palms | tree fruit | 200-300 | spring, 40% | 1-2 | ×1.6 |
-| Beehive | adult trees with flowers nearby | flowers | 100-160 | splits in spring | — | ×1.6 |
-| Jaguar | forests | deer, peccaries, coatis, armadillos, rabbits | 200-280 | spring, 50% | 1-2 | ×1 |
-| Fox | burrow at the forest edge | small mammals, rabbits, frogs, crabs, eggs; fruit if there are no preys | 80-120 | spring, 60% | 2-4 | ×1.5 |
-| Eagle | nest in an adult pine | small mammals, rabbits, frogs, fish, schools and crabs in sight | 300-400 | spring, 30% | 1 | ×1.5 |
-| Caiman | big lakes | whatever drinks on its shore; deer and peccaries only if weak | 400-600 | summer, 30% | 1 | ×1 |
-| Shark | medium and ocean | turtles, schools, small fish | 400-600 | spring, 20% | 1 | ×1.5 |
-| Heron | shallow water and shores | small fish, schools, frogs, crabs | 150-220 | spring, 40% | 1-2 | ×2 |
-| Gull | sea beaches | small fish, schools, crabs | 100-160 | spring, 40% | 1-2 | ×1.6 |
-| Vulture | adult trees | carcasses | 300-400 | spring, 30% | 1 | ×2 |
+| Deer | grassland, herds of 3-5 | tall grass (when very hungry: flowers and fruit) | 7-10 | spring, 30% of pairs | 1-2 | ×1.5 |
+| Peccary | grassland, herds of 4-6 | fruit, bushes, tall grass | 6-9 | spring, 40% | 2-3 | ×2 |
+| Rabbit | burrows in meadows | tall grass and flowers | 1.5-2.5 | spring and summer, 60% | 2-5 | ×3 |
+| Coati, raccoon, opossum, armadillo | hidden in forests | fruit, bushes, flowers | 2-3 | spring and summer, 80% | 2-4 | ×4 |
+| Turtle | beach and sea | — | 20-30 | summer, 40% (nest) | 3-5 eggs | ×1.6 |
+| Frog | lakes | — | 1.5-2.5 | spring, 80% | 3-6 | ×1.6 |
+| Crab | sea beach shoreline | — | 2-3 | summer, 50% | 2-4 | ×1.5 |
+| Small fish | shallow and medium water | — | 1.5-2.5 | spring and summer, 90% (spawns in shallow water) | 6-10 | ×1.5 |
+| Fish school | shallow and medium water | — | 3-5 | spring and summer, 80% | 1-3 schools | ×1.5 |
+| Whale | ocean | — | 30-40 | spring, 15% | 1 | ×1.5 |
+| Parrot | fruit trees and palms | tree fruit | 10-15 | spring, 40% | 1-2 | ×1.6 |
+| Beehive | adult trees with flowers nearby | flowers | 5-8 | splits in spring | — | ×1.6 |
+| Jaguar | forests | deer, peccaries, coatis, armadillos, rabbits | 10-14 | spring, 50% | 1-2 | ×1 |
+| Fox | burrow at the forest edge | small mammals, rabbits, frogs, crabs, eggs; fruit if there are no preys | 4-6 | spring, 60% | 2-4 | ×1.5 |
+| Eagle | nest in an adult pine | small mammals, rabbits, frogs, fish, schools and crabs in sight | 15-20 | spring, 30% | 1 | ×1.5 |
+| Caiman | big lakes | whatever drinks on its shore; deer and peccaries only if weak | 20-30 | summer, 30% | 1 | ×1 |
+| Shark | medium and ocean | turtles, schools, small fish | 20-30 | spring, 20% | 1 | ×1.5 |
+| Heron | shallow water and shores | small fish, schools, frogs, crabs | 7.5-11 | spring, 40% | 1-2 | ×2 |
+| Gull | sea beaches | small fish, schools, crabs | 5-8 | spring, 40% | 1-2 | ×1.6 |
+| Vulture | adult trees | carcasses | 15-20 | spring, 30% | 1 | ×2 |
 
-**Grow with age:** deer (born at 55%, adult at 20 days), peccary (50%, 15 days), turtle (35%, 40 days), whale (50%, 40 days), jaguar (50%, 20 days), caiman (40%, 40 days). The rest do not grow.
+**Grow with age:** deer (born at 55%, adult at 1 year), peccary (50%, 9 months), turtle (35%, 2 years), whale (50%, 2 years), jaguar (50%, 1 year), caiman (40%, 2 years). The rest do not grow.
 
 ### 6.3 Fleeing
 
@@ -534,6 +539,7 @@ With the **torch in the hand**, click anything **of plant origin** on land (a tr
 - **Drinking:** only at lakes, never at sea. It gets thirsty about 2.5 times a day; it always drinks at dusk and on waking → **at least twice a day**.
 - **Food:** it gets hungry about 1.6 times a day (**at least once a day**). It eats **tall grass** (1 unit per meal).
   - If it sees no tall grass (within 12 cells) and is **very hungry**, it eats **flowers or fruit**.
+  - **Winter:** it browses the twigs of bushes without fruit (when very hungry, as above), and it slows down: hunger and starving go at half pace.
   - If it is not very hungry, it goes farther to look for tall grass.
 - **Night shelter:**
   - at dusk it drinks (and eats if somewhat hungry) and goes to the nearest grove (one animal per cell);
@@ -547,7 +553,7 @@ With the **torch in the hand**, click anything **of plant origin** on land (a tr
   - when they become adults they become independent;
   - every herd starts with at least one adult.
 - **Births:** every spring **30% of the pairs** have **1 or 2 fawns** (sometimes twins), if well fed.
-- **Life expectancy:** **7-10 years (140-200 days)**; when its time comes it lies down and waits for death for half a day.
+- **Life expectancy:** **7-10 years (364-520 days)**; when its time comes it lies down and waits for death for half a day.
 - **Migration:** if there are more than 10 deer within 6 reference cells, one leaves for an area with tall grass and no deer (12-40 reference cells away).
 - **Death by starvation:** after 3 days without eating.
 
@@ -558,7 +564,7 @@ With the **torch in the hand**, click anything **of plant origin** on land (a tr
 
 ### 6.6 Rabbit
 - Lives in groups in a **burrow** (a visible hole in the meadow).
-- Eats and drinks once a day and dies after 3 days without eating (in winter it is lethargic: hunger and starving go at 30%).
+- Eats and drinks once a day and dies after 3 days without eating (in winter it is lethargic: hunger and starving go at 15%, so it lasts 20 days).
 - Inside the burrow it is not visible and **it is safe** (neither the character nor predators reach it).
 - Comes out to eat and drink.
 - If scared, it runs to its burrow.
@@ -566,7 +572,7 @@ With the **torch in the hand**, click anything **of plant origin** on land (a tr
 
 ### 6.7 Small mammals: coati, raccoon, opossum, armadillo
 - When the map is created: 1-3 per forest (forests smaller than a reference cell get none), already hidden.
-- They eat and drink about **once a day**; they starve after **5 days without eating** (in winter they are lethargic: hunger and starving go at 30%).
+- They eat and drink about **once a day**; they starve after **5 days without eating** (in winter they are lethargic: hunger and starving go at 25%, so they last 20 days).
 - **Hidden:**
   - more than 90% of the time, almost transparent;
   - they only come out to eat, drink or **move to another forest** (every 1-2 days);
@@ -588,7 +594,7 @@ With the **torch in the hand**, click anything **of plant origin** on land (a tr
 - At night adults can sleep in the water; the rest go back to the shore.
 - **Nests:** in summer females lay a **nest of 3-5 eggs** on the beach next to the sea.
   - It looks like a sand mound with eggs.
-  - The eggs hatch after 5 days and the hatchlings are born at 35% size.
+  - The eggs hatch after 8 days (about two months) and the hatchlings are born at 35% size.
   - **Foxes** eat the nests.
 
 ### 6.9 Frog, crab, fish and whales
@@ -602,7 +608,8 @@ With the **torch in the hand**, click anything **of plant origin** on land (a tr
   - there are no fish in lakes;
   - at night they stay still;
   - schools can come up to the shore;
-  - in spring small fish and schools **spawn in shallow water**;
+  - in spring and again in summer small fish and schools **spawn in shallow water**;
+  - herons, eagles and gulls only catch them in **shallow water**: medium depth is their refuge (sharks hunt there);
   - the character catches them with the **spear** (one fish, 1 meat, per hit).
 - **Whale:** ocean only, it spouts every few seconds and keeps swimming at night.
 
@@ -628,7 +635,7 @@ With the **torch in the hand**, click anything **of plant origin** on land (a tr
 | **Jaguar** | deer and peccaries (healthy ones only when very hungry; prefers weak ones), coatis, armadillos, rabbits, **small fish and schools** (wading), **birds on the ground** (gulls resting on the beach, vultures at a carcass, herons ashore: not flying ones nor those perched up a tree) | always | stalks and, at 2.5 cells, charges very fast for about 10 s; 30% chance to grab a healthy adult, much more weak or sleeping ones; then the **struggle**: it holds and bites it until it dies or tears free (and chases it again) |
 | **Fox** | small mammals (hidden ones too), rabbits outside the burrow, frogs, crabs, nests, **small fish and schools** (wading) | dusk and night | sneaks up and runs; if it finds no preys, it eats fruit from the ground |
 | **Eagle** | small mammals, rabbits, frogs, fish and schools in shallow water and crabs **in sight** (not hidden ones) | by day | circles high over its nest and dives as soon as it is a bit hungry and sees one |
-| **Gull** | small fish, schools, crabs | by day | circles over the coast and dives for them; at night rests on the beach |
+| **Gull** | small fish and schools (in shallow water only), crabs | by day | circles over the coast and dives for them; at night rests on the beach |
 | **Caiman** | whatever drinks or steps on the shore next to it; deer and peccaries only when weak | always | still on the lake shore, lying in wait; 25% chance to grab it per attack, then it holds and bites it (the prey may tear free) |
 | **Shark** | turtles, schools, small fish (it finds them in medium water) | always | chase in the water; you see its fin |
 | **Heron** | small fish, schools, frogs, crabs | by day | approaches very slowly unnoticed and pecks with its neck (long reach) |
@@ -675,7 +682,7 @@ With the **torch in the hand**, click anything **of plant origin** on land (a tr
 - **The forest regenerates:** old trees die in winter and leave their fruits; uneaten fruit, coconuts and pine cones sprout; pines sow in autumn.
 - **Tall grass balances itself:** it grows in spring, partly dries in winter and dies if overgrazed.
 - **Seasons set the food:** plenty in spring and summer, autumn reduces it, winter is the hard season.
-- **Population control:** predators, food (they only breed when well fed), old age, carrying capacity and immigration. In 10-year simulations on several maps every species survives, with natural oscillations (small mammals rise and fall in cycles; big predators stay stable).
+- **Population control:** predators, food (they only breed when well fed), old age, carrying capacity and immigration. With the 52-day year, 3-year simulations on several maps keep every species: small mammals and rabbits peak in summer and drop to their lowest at the end of winter; deer, peccaries and big predators stay stable. Fish, herons and gulls often fall to the immigration minimum (gulls eat more fish than are born), and opossums on some maps.
 - **The character scares animals:** a scared animal may not reach the food if the character is next to it.
 
 ## 8. To do / ideas

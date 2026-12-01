@@ -4,7 +4,7 @@ defineFauna({
   id: "camel", name: { one: "Camel", many: "Camels" }, biomes: ["desert"],
   doc: { summary: "A desert browser that gets thirsty less often than other grazers." },
   meat: 4, hide: 1, bones: 2, bigCarcass: true,
-  life: { min: 140, max: 220 }, grows: { min: 0.55, days: 25 }, alert: 3,
+  life: { min: 7 * YEAR_DAYS, max: 11 * YEAR_DAYS }, grows: { min: 0.55, days: 1.25 * YEAR_DAYS }, alert: 3,
   needs: { shelter: false, thirst: 2.5, hunger: 0.7, dies: 5, diet: new Set(["agave", "cactus"]), fleeing: 3 },
   breed: { seasons: [0], pct: 0.5, litter: [1, 2], food: true, cap: 1.5 },
   spawn: { phase: 10, run(ctx) { ctx.sow("camel", 220, i => landZone(i) && ctx.withLake.has(ctx.compD[i])); } },

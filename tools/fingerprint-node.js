@@ -46,7 +46,7 @@ evaluate(read("tools/fp-adapter-new.js"), "tools/fp-adapter-new.js");
 const cases = process.env.FP_BIOME === "desert"
   ? [{ seed: 1, test: false, biome: "desert", days: [0, 2] }]
   : process.env.FP_QUICK
-    ? [{ seed: 1, test: false, days: [0, 15] }, { seed: 1, test: true, days: [0, 60] }]
+    ? [{ seed: 1, test: false, days: [0, 42] }, { seed: 1, test: true, days: [0, 104] }]
     : DEFAULT_FP_CASES;
 runFingerprints(evaluate("FP"), cases).then(result => {
   console.log(JSON.stringify(result));

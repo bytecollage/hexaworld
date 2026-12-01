@@ -5,10 +5,10 @@ defineFauna({
   tags: ["fish", "underwater", "drawnInWater"],
   zone: i => (terrain(i) === "water" && !world.lake[i]) || terrain(i) === "medium",   // no fish in lakes
   step: 1.5, speed: 1.3, walk: 0.7, wait: [1.5, 6], fleeing: 1,
-  life: { min: 30, max: 50 },
+  life: { min: 1.5 * YEAR_DAYS, max: 2.5 * YEAR_DAYS },
   alert: 1.5,
   asTarget: { hit: 0.8 },                           // small and quick: harder to spear than a school
-  breed: { seasons: [0], pct: 0.9, litter: [3, 5], cap: 1.5, spawning: true },
+  breed: { seasons: [0, 1], pct: 0.9, litter: [6, 10], cap: 1.5, spawning: true },   // they spawn in spring and again in summer, many at a time
   spawn: { phase: 50, run: ctx => ctx.sow("fish", 45) },
   nightRest: "water",                               // still at night wherever it is
   draw(it) {                        // small fish: light silhouette under the water
