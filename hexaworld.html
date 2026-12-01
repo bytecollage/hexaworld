@@ -154,8 +154,8 @@ aside li small{color:var(--mute)}
 <main>
   <div>
     <section class="view" id="v-tree">
-      <p class="intro">What you need to make each thing in the workshop. Columns are the length of the chain behind each thing, left to right. Click an element to light up everything it needs and everything it opens.</p>
-      <div class="legend"><span><svg><line x1="0" y1="5" x2="28" y2="5" stroke="currentColor" stroke-width="1.6"/></svg>material used up (with amount)</span><span><svg><line x1="0" y1="5" x2="28" y2="5" stroke="var(--k-craft)" stroke-width="1.6" stroke-dasharray="5 3"/></svg>must be made once first</span><span><svg><line x1="0" y1="5" x2="28" y2="5" stroke="var(--k-tool)" stroke-width="2" stroke-dasharray="1.5 3"/></svg>tool carried, not used up</span></div>
+      <p class="intro">What you need to make each thing in the workshop. Everything is learned from something done before: things made once, or experiences (things the character did, like cracking a coconut or spending a night outdoors). Columns are the length of the chain behind each thing, left to right. Click an element to light up everything it needs and everything it opens; its card also shows the character's clues and lines.</p>
+      <div class="legend"><span><svg><line x1="0" y1="5" x2="28" y2="5" stroke="currentColor" stroke-width="1.6"/></svg>material used up (with amount)</span><span><svg><line x1="0" y1="5" x2="28" y2="5" stroke="var(--k-craft)" stroke-width="1.6" stroke-dasharray="5 3"/></svg>must be learned first (made once, or an experience)</span><span><svg><line x1="0" y1="5" x2="28" y2="5" stroke="var(--k-craft)" stroke-width="1.6" stroke-dasharray="1 3"/></svg>one of several ways to learn it</span><span><svg><line x1="0" y1="5" x2="28" y2="5" stroke="var(--k-tool)" stroke-width="2" stroke-dasharray="1.5 3"/></svg>tool carried, not used up</span></div>
       <div class="scroll"><svg class="graph" id="g-tree" role="img" aria-label="Crafting tree: raw materials on the left, crafts, tools and buildings to the right"></svg></div>
     </section>
     <section class="view" id="v-sources" hidden>
@@ -295,7 +295,7 @@ function drawGraph(svg, cols, edges, colNames, related, opts = {}) {
   let labels = "", front = "";
   for (const e of edges) {
     const a = P[e.f], b = P[e.t]; if (!a || !b) continue;
-    const [col, dash] = ER[e.r] || ["currentColor", ""];
+    const [col, dash0] = ER[e.r] || ["currentColor", ""], dash = e.alt ? "1 3" : dash0;   // an "or": one of several ways
     const lit = on(e.f) && on(e.t) && (!related || opts.edgeLit?.(e) !== false);
     let d, x1 = a.x + NW, y1 = a.y + NH / 2, x2 = b.x, y2 = b.y + NH / 2;
     if (b.x > a.x) { const m = (x2 - x1) / 2; d = `M${x1} ${y1}C${x1 + m} ${y1} ${x2 - m} ${y2} ${x2 - 2} ${y2}`; }
@@ -373,17 +373,21 @@ function drawCard() {
   if (ex.text) h += `<p class="note" style="margin:0 0 6px">${esc(ex.text)}</p>`;
   if (n.summary) h += `<p>${esc(n.summary)}</p>`;
   const cost = costGroups(id).map(group => `<li>${group[0].q} × ${group.map(e => lk(e.f)).join(" or ")}</li>`);
-  const learn = T.filter(e => e.t === id && e.r === "learn").map(e => `<li>${lk(e.f)}</li>`);
+  const learn = T.filter(e => e.t === id && e.r === "learn").map(e => `<li>${lk(e.f)}${e.alt ? " <small>(one of the ways)</small>" : ""}</li>`);
   const tools = T.filter(e => e.t === id && e.r === "tool").map(e => `<li>${lk(e.f)}</li>`);
-  h += sec("Costs", cost) + sec("Make first", learn) + sec("Carry one of", tools);
+  h += sec("Costs", cost) + sec("Learn first", learn) + sec(n.kind === "knowledge" ? "Possible with" : "Carry one of", tools);
+  if (n.hint?.length) h += sec("The character says when it is learned", n.hint.map(l => `<li>“${esc(l)}”</li>`));
   if (ex.fire) h += `<p class="note">Only next to a lit campfire or bonfire.</p>`;
-  if (ex.workbench) h += `<p class="note">Only at a workbench, carrying the knife and the hammer (each job wears both).</p>`;
+  if (ex.workbench) h += `<p class="note">Only at a workbench, carrying the knife and the hammer (each job wears both). At dusk or at night it needs light: a fire nearby or the torch in the hand.</p>`;
   if (ex.hidden) h += `<p class="note">Hidden from the build menu for now.</p>`;
   const rt = rawTotals(id), lp = learnPath(id);
   if (rt && Object.keys(rt).length && cost.length) h += `<h3>All raw materials, crafts included</h3><div class="totals">${Object.entries(rt).map(([k, v]) => `<span>${v} ${esc(nm(k))}</span>`).join("")}</div>`;
   if (lp.length > 1) h += `<h3>Whole learning path (${lp.length})</h3><p style="margin:0">${lp.sort((a, b) => tier[a] - tier[b]).map(lk).join(", ")}</p>`;
   const usedIn = T.filter(e => e.f === id).map(e => `<li>${lk(e.t)} <small>${e.r === "cost" ? e.q + " used up" : e.r === "learn" ? "learned from it" : "carried"}</small></li>`);
   h += sec("Opens", usedIn);
+  const when = c => c.on === "get" ? "when you get it" : c.on === "carry" ? "when you start carrying " + c.carrying.map(nm).join(" and ") : "at dusk, outdoors without light";
+  h += sec("Clues the character gives", (D.clues || []).filter(c => c.id === id).map(c => `<li><small>${esc(when(c))}${c.leadsTo.length ? ", until you learn " + c.leadsTo.map(nm).join(" or ") : ""}:</small><br>${c.lines.map(l => "“" + esc(l) + "”").join(" · ")}</li>`));
+  h += sec("Clues that lead here", (D.clues || []).filter(c => c.leadsTo.includes(id) && c.id !== id).map(c => `<li>${lk(c.id)} <small>${esc(when(c))}</small></li>`));
   h += sec("How to get it", D.src.filter(s => s.res === id).map(s => `<li>${tl(s.tool)} ${s.from === "workshop" ? "craft it" : lk(s.from) + " " + esc(s.act)} <small>${esc(s.amt)}</small></li>`));
   h += sec("What it gives you", D.src.filter(s => s.from === id).map(s => `<li>${lk(s.res)} ${tl(s.tool)} <small>${esc(s.act)}</small></li>`));
   const rel = (r, dir, label) => sec(label, D.eco.filter(e => e.r === r && (dir === "in" ? e.t === id : e.f === id)).map(e => `<li>${lk(dir === "in" ? e.f : e.t)}${e.note ? ` <small>${esc(e.note)}</small>` : ""}</li>`));

@@ -30,7 +30,7 @@ add("carcass", "Carcass", "special"); for (const b of D.biome) {
   const source = add(b.water, b.water === "lake" ? "Lake water" : "Oasis", "special");
   (N[source].biomes ||= []).push(b.id);
 } add("water", "Water", "resource");
-for (const d of D.knowledge) { add(d.id, d.name, "knowledge"); Object.assign(N[d.id], { summary: "Learned when you " + d.todo + ".", biomes: D.biome.map(b => b.id) }); }   // experiences
+for (const d of D.knowledge) { add(d.id, d.name, "knowledge"); Object.assign(N[d.id], { summary: "Learned when you " + d.todo + ".", hint: d.hint || [], biomes: D.biome.map(b => b.id) }); }   // experiences
 add("sapling", "Sapling", "resource"); add("live", "Live animal", "resource"); add("wood", "Wood", "resource");
 
 N.house.name = "House";
@@ -203,7 +203,11 @@ for (const id of Object.keys(N)) {
 if (img.axe) img.groundAxe = img.axe;   // the thrown axe lying on the ground
 img.sapling = { emoji: IC.emoji.sapling_tallGrass || "🌱" }; img.water = { emoji: "💧" };
 if (IC.draw.waterLily) img.lake = { src: IC.draw.waterLily, map: true };
-const DATA = { biomes: D.biome.map(({ id, name }) => ({ id, name })), nodes: N, tree, extra, src, eco, hand, danger, fuel, captive };
+for (const d of D.knowledge) if (!img[d.id] && d.icon) img[d.id] = { emoji: d.icon };
+// ---- pointers: the character's clues about what to learn next (src/player/knowledge.js)
+const clues = [...D.item, ...D.structure].flatMap(d => (d.pointers || []).map(p => ({ id: d.id, on: p.on, lines: p.lines,
+  leadsTo: p.leadsTo === undefined ? [d.id] : requiresNames(parseRequires(p.leadsTo || null)), carrying: p.carrying ? requiresNames(parseRequires(p.carrying)) : [] })));
+const DATA = { biomes: D.biome.map(({ id, name }) => ({ id, name })), nodes: N, tree, extra, src, eco, hand, danger, fuel, captive, clues };
 const tpl = fs.readFileSync(path.join(__dirname, "template.html"), "utf8");
 const today = new Date().toISOString().slice(0, 10);
 const assets = path.join(ROOT, "docs", "elements");
