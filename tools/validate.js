@@ -2,6 +2,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const extract = require("./elements/extract.js");
+const { parseRequires, meetsRequires, requiresNames } = require("../src/registry/requires.js");
 const data = extract();
 const groups = ["fauna", "flora", "item", "feature", "structure", "terrain", "biome"];
 const fields = {
@@ -118,6 +119,9 @@ const verbs = new Set([...source.matchAll(/^  (\w+)\(/gm)].map(match => match[1]
 verbs.add("finishOff");
 verbs.add("harvestBoost");
 const products = new Map([...data.recipes, ...Object.entries(data.builds).map(([id, b]) => ({ id, ...b }))].map(r => [r.id, r]));
+for (const r of products.values()) {                // requirement expressions (src/registry/requires.js): a syntax error is an error
+  try { r.need = parseRequires(r.requires); } catch (e) { errors.push(`${r.id}: ${e.message}`); r.need = null; }
+}
 const reference = (set, id, owner, field) => check(set.has(id), `${owner}: unknown ${field} ${id}`);
 for (const d of definitions.values()) {
   for (const host of d.hosts || []) reference(definitions, host, d.id, "hosted species");
@@ -151,7 +155,7 @@ function visit(id) {
   const r = products.get(id);
   if (!r) return;
   active.add(id);
-  for (const prerequisite of r.requires || []) {
+  for (const prerequisite of requiresNames(r.need)) {
     reference(products, prerequisite, id, "prerequisite");
     visit(prerequisite);
   }
@@ -205,7 +209,7 @@ for (const biome of data.biome) {
     for (const [id, r] of products) {
       if (learned.has(id) || !availableProduct(definitions.get(id)) ||
           !Object.keys(r.cost || {}).every(canPay) ||
-          !(r.requires || []).every(req => learned.has(req)) ||
+          !meetsRequires(r.need, req => learned.has(req)) ||
           (r.tools?.length && !r.tools.some(tool => items.has(tool))) ||
           (r.station && !data.structure.some(d => learned.has(d.id) && d.station === r.station))) continue;
       learned.add(id);

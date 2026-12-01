@@ -8,6 +8,7 @@
 const fs = require("fs"), path = require("path");
 const ROOT = path.join(__dirname, "..", "..");
 const D = require("./extract.js")(ROOT);
+const { parseRequires, requiresNames, alternativeNames } = require("../../src/registry/requires.js");
 const N = {};            // id -> { name, kind, sub }
 const add = (id, name, kind, sub = "") => { if (!N[id]) N[id] = { name, kind, sub }; return id; };
 const nameOf = d => typeof d.name === "string" ? d.name : d.name?.one ?? d.id;
@@ -53,7 +54,8 @@ for (const r of all) {
     const sources = category ? D.item.filter(d => d.materials?.includes(m)).map(d => d.id) : [m];
     for (const f of sources) tree.push({ f, t: r.id, r: "cost", q, ...(category ? { category: m } : {}) });
   }
-  for (const p of r.requires || []) tree.push({ f: p, t: r.id, r: "learn" });
+  const need = parseRequires(r.requires), alt = alternativeNames(need);   // an "or": each of its names is one way to learn it
+  for (const p of requiresNames(need)) tree.push({ f: p, t: r.id, r: "learn", ...(alt.has(p) ? { alt: true } : {}) });
   for (const p of r.tools || []) tree.push({ f: p, t: r.id, r: "tool" });
   const station = D.structure.find(d => d.station === r.station && d.workTools);   // made at a workbench, with its work tools
   if (station) for (const p of [station.id, ...station.workTools]) tree.push({ f: p, t: r.id, r: "tool" });

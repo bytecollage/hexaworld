@@ -68,10 +68,10 @@ const workshopProduct = id => !DEF[id].biomes || activeInBiome(DEF[id]);
 const awayFromBench = r => r.station === "workbench" && !atStation(r);   // made at a workbench: not in the menu away from one (test map too)
 const recipeShown = r => workshopProduct(r.id) && !r.hidden && carriedFits(r) && !awayFromBench(r) && (world.testMap || known.has(r.id) || learned(r) && hasMaterials(r));
 const buildShown = id => workshopProduct(id) && !BUILDS[id].hidden && (world.testMap || known.has(id) || learned(BUILDS[id]) && hasMaterials(BUILDS[id]));   // hidden: not available yet (the house)
-const whyNot = r => !learned(r) ? `\n(first make: ${toLearn(r).map(nameOf).join(", ")})` : !hasTool(r) ? `\n(carry ${orList(r.tools)})`
+const whyNot = r => !learned(r) ? `\n(first: ${learnWords(r)})` : !hasTool(r) ? `\n(carry ${orList(r.tools)})`
   : missingWorkTools(r).length ? `\n(carry ${andList(missingWorkTools(r).map(t => an(nameOf(t))))} to work at the workbench)`
   : !hasMaterials(r) ? "\n(missing materials)" : !atStation(r) ? (r.station === "workbench" ? "\n(go next to a workbench)" : "\n(go next to a lit campfire or bonfire)") : "";
-const needsText = r => (r.requires ? `\nLearned from: ${r.requires.map(nameOf).join(", ")}` : "") + (r.tools ? `\nTool: ${orList(r.tools)}` : "");
+const needsText = r => (r.need ? `\nLearned from: ${describeRequires(r.need, nameOf)}` : "") + (r.tools ? `\nTool: ${orList(r.tools)}` : "");
 function dropLadder() {                                 // (re)plays the ladder falling from the clock
   for (const g in groupAppearedAt) delete groupAppearedAt[g];
   const el = $("workshop"); el.classList.remove("dropping"); void el.offsetWidth; el.classList.add("dropping");

@@ -69,13 +69,15 @@ const carriedFits = r => !r.container || !basket || r.container > basket;   // a
 const known = new Set();                             // recipes and builds made at least once: they stay in the workshop
 const learn = id => { if (!known.has(id)) { known.add(id); renderWorkshop(); } };
 const nameOf = id => (RECIPES.find(r => r.id === id) || BUILDS[id])?.name.toLowerCase() || id;
-const toLearn = r => (r.requires || []).filter(id => !known.has(id));   // skills still missing for it
-const learned = r => toLearn(r).length === 0;
+const knows = id => known.has(id);
+const toLearn = r => missingRequires(r.need, knows);  // what is still missing to know how (a requirement tree, or null)
+const learned = r => meetsRequires(r.need, knows);
+const learnWords = r => describeRequires(toLearn(r), id => "make " + an(nameOf(id)));   // "make a knife and a hammer"
 const hasTool = r => !r.tools || r.tools.some(t => amountOf(t) > 0);
 const orList = l => l.map(t => an(nameOf(t))).join(" or ");
 const andList = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1];
 const canMake = r => workshopProduct(r.id) && !r.hidden && learned(r) && hasTool(r) && hasMaterials(r) && atStation(r) && !missingWorkTools(r).length && carriedFits(r);
-const cannotMake = r => !learned(r) ? `I do not know how yet: first I have to make ${andList(toLearn(r).map(id => an(nameOf(id))))}`
+const cannotMake = r => !learned(r) ? `I do not know how yet: first I have to ${learnWords(r)}`
   : !hasTool(r) ? `I need ${orList(r.tools)} with me for that`
   : !hasMaterials(r) ? `For ${an(r.name.toLowerCase())} I need ${recipeText(r)}`
   : r.station === "workbench" && !atStation(r) ? "I have to be at a workbench for that"

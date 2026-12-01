@@ -58,10 +58,10 @@ function finalizeRegistry() {
   BAITS.push(...products.filter(d => d.baitPriority).sort((a, b) => a.baitPriority - b.baitPriority).map(d => d.id));
   AUTOMATIC_FUELS.push(...products.filter(d => d.fuelPriority).sort((a, b) => a.fuelPriority - b.fuelPriority).map(d => d.id));
   for (const d of products.filter(d => d.recipe).sort((a, b) => a.recipe.order - b.recipe.order)) {
-    RECIPES.push({ id: d.id, name: d.name, ...d.recipe });
+    RECIPES.push({ id: d.id, name: d.name, ...d.recipe, need: parseRequires(d.recipe.requires) });   // need: the requirement tree (requires.js)
   }
   for (const d of products.filter(d => d.build).sort((a, b) => a.build.order - b.build.order)) {
-    BUILDS[d.id] = { name: d.build.label || d.name, ...d.build };
+    BUILDS[d.id] = { name: d.build.label || d.name, ...d.build, need: parseRequires(d.build.requires) };
   }
   const tagSet = { huntable: HUNTABLE, stunnable: STUNNABLE, catchable: LIVE, bigPrey: BIG, drawnInWater: FLAT, fish: FISH, underwater: AQUATIC, bird: BIRD };
   for (const d of Registry.fauna) {
