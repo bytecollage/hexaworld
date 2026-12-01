@@ -11,7 +11,7 @@ function loop(t) {
   if (!simulating) {
     if ((loop.panel = (loop.panel || 0) + dt) > 0.5) {
       loop.panel = 0; perf.slowRuns++;
-      timed("slow", () => { updateTrees(); lifeCycle(); updateFires(); updateFellings(); updateCaptives(); updateWear(); updateWildfire(); watchFireForWorkshop(); });
+      timed("slow", () => { updateTrees(); lifeCycle(); updateWeather(); updateFires(); updateFellings(); updateCaptives(); updateWear(); updateWildfire(); watchFireForWorkshop(); });
       if (inHand() === "torch" || hand.item?.living || inventory.some(r => r?.living)) renderInventory();   // flame bar; live animals' health
       if (player.inside && !player.sleeping) renderContainers();     // the sleep button becomes enabled at dusk
       if (openCageRef) renderContainers();                         // the animals' bars and what they eat from the cage's slots

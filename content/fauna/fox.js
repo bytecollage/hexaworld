@@ -6,7 +6,7 @@ defineFauna({
   name: { one: "Fox", many: "Foxes" },
   meat: 2,
   hide: 1, bones: 1,                              // also given when its meat is cut
-  life: { min: 80, max: 120 },
+  life: { min: 4 * YEAR_DAYS, max: 6 * YEAR_DAYS },
   hunt: {
     preys: new Set(["coati", "raccoon", "opossum", "armadillo", "rabbit", "frog", "crab", "nest", "fish", "school"]), cycle: 2.5, dies: 7,
     active: "night", mode: "chase", view: 8, attack: 1.6, huntSpeed: 3.2, success: 0.25, restTime: 0.3, chaseTime: 8, radius: 6,

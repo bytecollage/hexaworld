@@ -3,7 +3,7 @@ defineFauna({
   ...CHASE_PREDATOR,
   id: "fennec", name: { one: "Fennec", many: "Fennecs" }, biomes: ["desert"],
   doc: { summary: "A small nocturnal predator of jerboas." },
-  life: { min: 85, max: 125 }, meat: 2, hide: 1, bones: 1,
+  life: { min: 4.25 * YEAR_DAYS, max: 6.25 * YEAR_DAYS }, meat: 2, hide: 1, bones: 1,
   hunt: {
     preys: new Set(["jerboa", "lizard"]), cycle: 3, dies: 8, active: "night", mode: "chase",
     view: 8, attack: 1.6, huntSpeed: 3.2, success: 0.3, restTime: 0.3, chaseTime: 8, radius: 6,

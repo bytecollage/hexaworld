@@ -163,6 +163,7 @@ function draw() {
   drawFlyingAxe();
   drawClouds();
   drawDarkness();
+  drawWeather();
   $("needle").style.transform = `rotate(${-cam.rot}deg)`;
   if ($("minimap").classList.contains("visible")) drawMinimap();
 }
@@ -173,6 +174,7 @@ function placementPreview() {
   const a = idxAt(...mouseWorld); if (a === undefined) return null;
   if (placementOf(buildMode) === "shelter") { const h = shelterFootprint(buildMode, a); return h ? { cells: h.cells, ok: true } : { cells: shelterCells(buildMode, a, houseTurn).cells, ok: false }; }
   if (placementOf(buildMode) === "fence") return fencePlan(a);
+  if (placementOf(buildMode) === "workbench") { const f = workbenchFootprint(a); return f ? { cells: f.cells, ok: true } : { cells: [a], ok: false }; }
   if (["gate", "chest", "fire"].includes(placementOf(buildMode))) return { cells: [a], ok: canPlaceAt(a) };
   const t = inHand();
   if (!buildMode && (t === "trap" || t === "cage")) return { cells: [a], ok: canPlaceAt(a) };
@@ -241,13 +243,13 @@ function pickAt(sx, sy) {                     // { x, y, cell } on the ground fo
 // ---- smooth terrain borders: where cells of different terrain meet, the hexagon zigzag is rounded off (corner cutting).
 //      At each corner shared by 3 cells, the corner of the highest terrain is cut with a curve and the corner of the lowest
 //      is filled with one, so the border runs through the middle of each edge in soft arcs instead of along the hexagons.
-const groundLevel = i => world.outcropAt[i] >= 0 ? 5 : TERRAIN[terrain(i)].level;   // outcrops: rocky ground above grass
+const groundLevel = i => world.outcropAt[i] >= 0 ? 7 : TERRAIN[terrain(i)].level;   // outcrops: rocky ground above grass (6)
 function groundStyle(i, fog) {
   const [r, g, b] = world.colors[i];
   return `rgb(${r + (BACKGROUND[0] - r) * fog | 0},${g + (BACKGROUND[1] - g) * fog | 0},${b + (BACKGROUND[2] - b) * fog | 0})`;
 }
 function drawGround(cells) {
-  const byLevel = Array.from({ length: Math.max(5, ...Registry.terrains.map(d => d.level)) + 1 }, () => []);
+  const byLevel = Array.from({ length: Math.max(7, ...Registry.terrains.map(d => d.level)) + 1 }, () => []);
   for (const c of cells) { c.l = groundLevel(c.i); byLevel[c.l].push(c); }
   for (const list of byLevel) for (const c of list) groundCell(c);
 }

@@ -6,12 +6,12 @@ defineFauna({
   meat: 3,
   hide: 1, bones: 2,                              // also given when its meat is cut
   zone: i => !blocked(i), step: 3, speed: 1.6, walk: 0.7, wait: [5, 14],
-  grows: { min: 0.5, days: 20 },
-  life: { min: 200, max: 280 },
+  grows: { min: 0.5, days: 1 * YEAR_DAYS },
+  life: { min: 10 * YEAR_DAYS, max: 14 * YEAR_DAYS },
   hunt: {
     preys: new Set(["deer", "peccary", "coati", "armadillo", "rabbit", "fish", "school"]), cycle: 8, dies: 18, active: "always", mode: "chase",
     view: 9, attack: 2.5, huntSpeed: 4, success: 0.3, restTime: 2, chaseTime: 10, radius: 5, sates: 0.6,
-    wades: 2,                                       // into shallow water up to 2 cells from the shore, after fish
+    wades: 2,                                       // into shallow water up to 2 cells from the shore, after fish; anywhere in shallow water after the character (at half speed)
     groundBirds: true,                              // and birds standing on the ground (gulls on the beach, vultures at a carcass, herons ashore)
     hungryBig: true,                                // it only attacks healthy deer and peccaries when very hungry
     threatensPlayer: "stalk",                       // in the dark it stalks, charges and attacks the character

@@ -69,8 +69,8 @@ function renderBasketButton() {                         // at the right end of t
   const b = $("basketButton");
   if (b) {
     b.hidden = !basket;
-    b.innerHTML = RECIPE_ICON.basket + (basket ? `<span class="life" style="width:${Math.round(44 * (1 - basketWear()))}px"></span>` : "");
-    if (basket) b.title = `Basket: ${basket} more slots in the inventory · ${Math.max(0, Math.ceil(BASKET_LIFE * (1 - basketWear())))} days of use left`;
+    b.innerHTML = RECIPE_ICON[basketType || "basket"] + (basket ? `<span class="life" style="width:${Math.round(44 * (1 - basketWear()))}px"></span>` : "");
+    if (basket) b.title = `${RESOURCE_NAME[basketType] || basketType}: ${basket} more slots in the inventory · ${Math.max(0, Math.ceil(basketLife() * (1 - basketWear())))} days of use left`;
   }
 }
 document.addEventListener("click", e => {

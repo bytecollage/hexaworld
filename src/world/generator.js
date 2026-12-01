@@ -62,6 +62,8 @@ function generate() {
     if (sea[i] !== seaId || toLand[i] <= 1 || d <= 2 || shelf[i]) return ground.shallow;   // lakes, the strip along the coast, the shelves
     return d <= 5 + fine[i] * 3 ? ground.medium : ground.deep;                     // then medium depth and, further out to sea, ocean
   });
+  world.wetland = null;
+  if (!world.testMap) shapeFreshWater({ n, ground, center, Rc, isLand, sea, seaId, fine, wobble });   // a proper lake, inland; a wetland
   if (world.testMap) {                              // test map: a guaranteed lake near the center
     const l = idx(cellsFor(5), cellsFor(-3)), [lq, lr] = world.cells[l];
     for (let i = 0; i < n; i++) if (dist(...canon(world.cells[i][0] - lq, world.cells[i][1] - lr)) <= cellsFor(1)) world.base[i] = ground.shallow;
@@ -95,6 +97,46 @@ function generate() {
   placeCharacter();
   $("follow").checked = true;                          // a new world starts with the camera following the character
   renderMinimapBase();
+}
+
+// ---- fresh water on a normal map: the lake is well inland, of a useful size and near the middle of the continent, and
+//      a low meadow (wetland) floods with the rains (src/sim/weather.js). Sizes in reference cells.
+const LAKE = { radius: 2.5, minRadius: 1.5, seaGap: 4.5, central: [0.4, 0.6, 0.8, 1] };
+const WETLAND = { radius: 2, fromLake: [8, 30], central: 0.8 };
+function shapeFreshWater({ n, ground, center, Rc, isLand, sea, seaId, fine, wobble }) {
+  const base = world.base, water = i => isWater(base[i]);
+  const toSea = stepDistances(i => !isLand[i] && sea[i] === seaId), gap = cellsFor(LAKE.seaGap);
+  const minCells = cellsAround(center, cellsFor(LAKE.minRadius)).length;
+  const dig = (c, r, t) => { for (const i of cellsAround(c, r + 1)) if (isLand[i] && !water(i) && wrapDistance(i, c) <= r - 0.5 + wobble[i] * 1.5) base[i] = t; };
+  // fresh water left by the noise: kept only if big enough and far from the sea; otherwise it is land again
+  const comp = components(i => water(i) && sea[i] !== seaId), groups = {};
+  for (let i = 0; i < n; i++) if (comp[i] >= 0) (groups[comp[i]] ||= []).push(i);
+  let lake = 0;
+  for (const cells of Object.values(groups)) {
+    if (cells.length >= minCells && cells.every(i => toSea[i] >= gap)) { lake = Math.max(lake, cells.length); continue; }
+    for (const i of cells) base[i] = ground.inland;
+  }
+  // none good enough: dig one in the middle of the continent (widening the area if it does not fit), as far from the sea as it can
+  if (lake < minCells) for (const frac of LAKE.central) {
+    let best = -1;
+    for (let i = 0; i < n; i++) if (isLand[i] && !water(i) && wrapDistance(i, center) <= frac * Rc && toSea[i] >= gap + cellsFor(LAKE.minRadius) &&
+      (best < 0 || toSea[i] > toSea[best] || (toSea[i] === toSea[best] && hash(i, 950) > hash(best, 950)))) best = i;
+    if (best < 0) continue;
+    dig(best, Math.min(cellsFor(LAKE.radius), toSea[best] - gap), ground.shallow);
+    break;
+  }
+  // the wetland: a patch of low meadow in open land (where the forests are thinnest), away from the sea, some way from the lake
+  const low = ground.lowland, toFresh = stepDistances(i => water(i) && toSea[i] > 0), R = cellsFor(WETLAND.radius);
+  if (low) {
+    const forest = smoothNoise(...biome().noise.forest), open = i => forest[i] + hash(i, 960) * 0.05;   // the same noise the forests are placed with
+    let best = -1;
+    for (let i = 0; i < n; i++) if (isLand[i] && !water(i) && toSea[i] >= gap + R && toFresh[i] >= cellsFor(WETLAND.fromLake[0]) && toFresh[i] <= cellsFor(WETLAND.fromLake[1]) &&
+      wrapDistance(i, center) <= WETLAND.central * Rc && (best < 0 || open(i) < open(best))) best = i;
+    if (best >= 0) { dig(best, R, low); world.wetland = { center: best, radius: R }; }
+  }
+  // the sand around the water follows the water as it is now (filled holes lose theirs, the dug lake gets its own)
+  const toW = distances(water);
+  for (let i = 0; i < n; i++) if (!water(i) && base[i] !== low) base[i] = toW[i] === 1 || (toW[i] === 2 && fine[i] > 0.6) ? ground.shore : ground.inland;
 }
 
 function recomputeDistances() {        // after generating or painting: distances to water/land and colors

@@ -5,8 +5,8 @@ defineFauna({
   name: { one: "Turtle", many: "Turtles" },
   // on land they stay within 3 cells of water; at sea, the bigger they are the deeper they can go
   zone: i => !blocked(i) && world.toWater[i] <= 3, step: 1.5, speed: 0.35, wait: [4, 14],
-  grows: { min: 0.35, days: 40 },
-  life: { min: 400, max: 600 },
+  grows: { min: 0.35, days: 2 * YEAR_DAYS },
+  life: { min: 20 * YEAR_DAYS, max: 30 * YEAR_DAYS },
   alert: 1,
   breed: { seasons: [1], pct: 0.4, litter: [3, 5], nest: true, cap: 1.6 },   // they lay nests on the beach
   animalZone: (i, a) => {

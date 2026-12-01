@@ -46,6 +46,10 @@ main { flex: 1; min-height: 0; position: relative; overflow: hidden; touch-actio
 .stat .track { fill: none; stroke: #2b1a0c; stroke-width: 4; }
 .stat .bar { fill: none; stroke-width: 2.6; stroke-linecap: round; transition: stroke-dasharray .3s, stroke .3s; }
 #statMind { left: 100.3px; top: 17.7px; }      /* level with the season medallion, mirrored */
+/* the weather (by day) or the moon's phase (at night), on the left of the rim below the season (mirroring the health ring) */
+#weatherMedal { left: 3.05px; top: 48.1px; cursor: default; transition: background .6s; }
+#weatherMedal:hover { filter: none; }
+#weatherMedal svg { width: 24px; height: 24px; }
 #statHealth { left: 114.95px; top: 48.1px; }
 #statFood { left: 111.5px; top: 81.3px; }
 /* unfolded map like a parchment with burnt edges (M key or the map icon) */

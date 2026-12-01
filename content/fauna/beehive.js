@@ -5,7 +5,7 @@ defineFauna({
   doc: { summary: "Hosts pollinators and needs flowers to survive winter." },
   name: { one: "Beehive", many: "Beehives" },
   zone: () => true, step: 0, speed: 0, wait: [1e9, 1e9],
-  life: { min: 100, max: 160 },
+  life: { min: 5 * YEAR_DAYS, max: 8 * YEAR_DAYS },
   spawn: {                                          // in adult trees with flowers nearby
     phase: 140, normalOnly: true,
     run(ctx) {

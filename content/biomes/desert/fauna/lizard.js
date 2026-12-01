@@ -5,7 +5,7 @@ defineFauna({
   live: { icon: "🦎", name: "Live lizard", diet: ["cactusSap"] },
   id: "lizard", name: { one: "Lizard", many: "Lizards" }, biomes: ["desert"],
   doc: { summary: "A small desert animal that provides prey for fennecs." },
-  life: { min: 35, max: 75 }, grows: { min: 0.55, days: 8 }, alert: 2.5,
+  life: { min: 1.75 * YEAR_DAYS, max: 3.75 * YEAR_DAYS }, grows: { min: 0.55, days: 0.4 * YEAR_DAYS }, alert: 2.5,
   needs: { shelter: false, thirst: 2, hunger: 1, dies: 4, diet: new Set(["cactus"]), fleeing: 2.5 },
   breed: { seasons: [0, 1], pct: 0.65, litter: [2, 4], cap: 2 },
   spawn: { phase: 25, run(ctx) { ctx.sow("lizard", 80, i => landZone(i) && ctx.withLake.has(ctx.compD[i])); } },

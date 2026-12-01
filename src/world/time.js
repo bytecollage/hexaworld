@@ -1,9 +1,9 @@
 // =====================================================================================
-//  MAIN LOOP: animals, character, camera and drawing every frame
+//  TIME: game days, seasons and years; the day and night clock
 // =====================================================================================
 // ---- Day and night clock: a full day lasts 6 minutes ----
 const DAY_DURATION = 6 * 60;                       // real seconds (at ×1)
-const SEASON_DAYS = 5, YEAR_DAYS = 4 * SEASON_DAYS;
+const SEASON_DAYS = 13, YEAR_DAYS = 4 * SEASON_DAYS;   // a game day stands for a week: 13 per season, 52 per year
 // each season splits the day differently: fraction of day and of dusk (the rest is night)
 const PHASE_COLORS = {
   "Day":       { color: "#e8c547", dark: "#c9a632" },

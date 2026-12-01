@@ -5,11 +5,11 @@ const SMALL_MAMMAL = Object.freeze({
   bones: 1,                                         // given when its meat is cut (no hide: too small)
   needs: {
     thirst: 1, hunger: 1, dies: 5, hidden: true, fleeing: 2,
-    winterRest: 0.3,                                // winter lethargy: hunger and starving at 30% (there is little food then)
+    winterRest: 0.25,                               // winter lethargy: hunger and starving at 25%, so they last the winter (20 days) without food
     diet: Object.assign(new Set(["fruit", "bush", "flowers"]), { takesBait: true }),   // trap bait (fruit or berries) attracts them
   },
-  life: { min: 40, max: 60 },
-  breed: { seasons: [0], pct: 0.8, litter: [2, 4], food: true, cap: 2.5 },
+  life: { min: 2 * YEAR_DAYS, max: 3 * YEAR_DAYS },
+  breed: { seasons: [0, 1], pct: 0.8, litter: [2, 4], food: true, cap: 4 },   // in spring and again in summer
 });
 
 // They are placed together (one random species per spot), already hidden in the forests:

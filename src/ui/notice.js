@@ -10,6 +10,8 @@ const SAY = {
   fireSpread:  ["The fire caught the plants next to it!", "Sparks from the fire: the grass is burning!", "I put the fire too close to the plants…"],
   fireStarted: ["It caught fire! I should get away", "The fire is spreading…", "Fire! The animals are running"],
   basketDone:  ["Now I can carry more things", "This basket will help a lot", "More room for my things"],
+  workbenchDone: ["A good workbench: now I can make proper tools", "My workbench is ready", "With this table I can work much better"],
+  backpackDone: ["A real backpack: lots of room now", "This backpack carries twice as much", "My things fit much better now"],
   sleep:       ["Time to rest…", "Good night…", "My eyes are closing…"],
   wakeUp:      ["Good morning! I slept well", "What a night! I feel rested", "A new day begins"],
   notSleepy:   ["I am not sleepy yet: maybe at dusk", "It is too early to sleep", "Sleep? The sun is still up"],

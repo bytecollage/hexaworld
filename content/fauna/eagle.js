@@ -6,7 +6,7 @@ defineFauna({
   feathers: 4,                                    // cut with the knife, with its meat, when it is hunted
   name: { one: "Eagle", many: "Eagles" },
   flies: true, zone: () => true, step: 6, speed: 2.5, wait: [1, 3],
-  life: { min: 300, max: 400 },
+  life: { min: 15 * YEAR_DAYS, max: 20 * YEAR_DAYS },
   hunt: {
     preys: new Set(["coati", "raccoon", "opossum", "armadillo", "rabbit", "frog", "fish", "school", "crab"]), cycle: 6, dies: 10,
     active: "day", mode: "chase", view: 10, attack: 2, huntsFrom: 0.5, soar: 3.5, huntSpeed: 2.5, success: 0.35, restTime: 0.4, chaseTime: 8, stealth: 0.4, reach: 0.7,

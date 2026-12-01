@@ -23,31 +23,64 @@ function giveBirth(m, n) {
     world.births = (world.births || 0) + 1; world.bornCount[m.type] = (world.bornCount[m.type] || 0) + 1;
   }
 }
-const NEST_DAYS = 5;
+const NEST_DAYS = 8;                                       // turtle eggs hatch after about two months
+// Breeding comes in rounds of BREED_ROUND_DAYS through each breeding season (a 13-day season: rounds of 5, 5 and 3 days,
+// the last one weighing 3/5): animals eat and are eaten every day, so births keep the same pace per day whatever the
+// length of the seasons. `pct` is the share of pairs that breed in each full round.
+const BREED_ROUND_DAYS = 5;
+const MATURITY_DAYS = 0.5 * YEAR_DAYS;                     // animals that do not grow: able to breed at half a year
+function breedRound(seasonIdx, start, length, rain = false) {   // rain: the round a rain brings (species with breed.rain)
+  for (const [type, e] of Object.entries(SPECIES)) {
+    if (!activeInBiome(e) || !e.breed || !(rain ? e.breed.rain : e.breed.seasons.includes(seasonIdx))) continue;
+    const weight = rain ? e.breed.rain : length / BREED_ROUND_DAYS;
+    const living = world.animals.filter(a => a.type === type && !a.dead && !a.toRemove);
+    const coming = world.pendingBirths.filter(p => p.mother.type === type).reduce((s, p) => s + p.n, 0);
+    if (e.breed.cap && living.length + coming >= e.breed.cap * Math.max(2, world.initialPopulation[type] || 0)) continue;   // the environment cannot support more
+    const expecting = new Set(world.pendingBirths.map(p => p.mother));
+    const adults = living.filter(a => isAdultAnimal(a) && !a.dyingSince && !expecting.has(a));
+    const expected = Math.floor(adults.length / 2) * e.breed.pct * weight;
+    const young = Math.floor(expected) + (rnd() < expected % 1 ? 1 : 0);
+    const mothers = adults.filter(a => !e.breed.food || wellFed(a)).sort(() => rnd() - 0.5).slice(0, young);
+    for (const m of mothers) {
+      const [lo, hi] = e.breed.litter;
+      world.pendingBirths.push({ mother: m, at: start + rnd() * Math.max(0.5, length - 0.5), n: lo + Math.floor(rnd() * (hi - lo + 1)) });
+    }
+  }
+}
+// a rain: frogs breed (a round weighing breed.rain), and if there are fewer than at the start some come to the lakes
+function rainBreeding() {
+  const nowDay = gameDay();
+  breedRound(null, nowDay, 1, true);
+  for (const [type, e] of Object.entries(SPECIES)) {
+    if (!activeInBiome(e) || !e.breed?.rain || e.immigrates === false) continue;
+    const places = world.places?.[type]?.length ? world.places[type] : world.cells.map((_, i) => i).filter(i => e.zone?.(i));   // none at the start: anywhere it can live
+    if (!places.length) continue;
+    const living = world.animals.filter(a => a.type === type && !a.dead && !a.toRemove).length;
+    for (let k = living; k < Math.max(2, world.initialPopulation[type] || 0) && k < living + 3; k++) {
+      const i = places[Math.floor(rnd() * places.length)], [x, y] = toPixel(...world.cells[i]);
+      const a = createAnimal(type, x + (rnd() - 0.5) * 0.4, y + (rnd() - 0.5) * 0.4, { immigrant: true });
+      a.born = nowDay - (e.breed?.maturity ?? MATURITY_DAYS) * (1 + rnd() * 0.5);
+      e.onBorn?.(a, null);
+      world.immigrants = (world.immigrants || 0) + 1; (world.arrived ||= {})[type] = (world.arrived[type] || 0) + 1;
+    }
+  }
+}
 function lifeCycle() {
   const nowDay = gameDay(), year = gameYear(), seasonIdx = seasonIndex(), seasonKey = year * 4 + seasonIdx;
   const dtDays = Math.max(0, nowDay - (world.lastCycle ?? nowDay)); world.lastCycle = nowDay;
-  if (world.breedingSeason !== seasonKey) {             // at the start of each season: who breeds in it
+  const seasonStart = year * YEAR_DAYS + seasonIdx * SEASON_DAYS, round = Math.floor((nowDay - seasonStart) / BREED_ROUND_DAYS);
+  if (world.breedingSeason !== seasonKey) {             // at the start of each season: its events
     world.breedingSeason = seasonKey;
-    const start = year * YEAR_DAYS + seasonIdx * SEASON_DAYS;
-    for (const [type, e] of Object.entries(SPECIES)) {
-      if (!activeInBiome(e) || !e.breed || !e.breed.seasons.includes(seasonIdx)) continue;
-      const living = world.animals.filter(a => a.type === type && !a.dead && !a.toRemove);
-      if (e.breed.cap && living.length >= e.breed.cap * Math.max(2, world.initialPopulation[type] || 0)) continue;   // the environment cannot support more
-      const adults = living.filter(a => isAdultAnimal(a) && !a.dyingSince);
-      const expected = Math.floor(adults.length / 2) * e.breed.pct;
-      const young = Math.floor(expected) + (rnd() < expected % 1 ? 1 : 0);
-      const mothers = adults.filter(a => !e.breed.food || wellFed(a)).sort(() => rnd() - 0.5).slice(0, young);
-      for (const m of mothers) {
-        const [lo, hi] = e.breed.litter;
-        world.pendingBirths.push({ mother: m, at: start + rnd() * (SEASON_DAYS - 0.5), n: lo + Math.floor(rnd() * (hi - lo + 1)) });
-      }
-    }
     for (const d of Registry.fauna.filter(activeInBiome)) d.onSeasonStart?.(seasonIdx, nowDay);   // species-specific season events (beehives split or die…)
     updatePollination();
   }
-  if (seasonIdx === 0 && world.immigration !== year) {        // spring: if a species has almost disappeared, immigrants arrive
-    world.immigration = year;
+  if (world.breedingRound !== seasonKey * 100 + round) {   // each round of the season: who breeds in it
+    world.breedingRound = seasonKey * 100 + round;
+    const start = seasonStart + round * BREED_ROUND_DAYS;
+    breedRound(seasonIdx, start, Math.min(BREED_ROUND_DAYS, seasonStart + SEASON_DAYS - start));
+  }
+  if (seasonIdx !== 3 && world.immigration !== seasonKey) {   // each season but winter: if a species has almost disappeared, immigrants arrive
+    world.immigration = seasonKey;
     for (const [type, places] of Object.entries(world.places || {})) {
       const e = SPECIES[type];
       if (!e || e.immigrates === false) continue;
@@ -56,7 +89,7 @@ function lifeCycle() {
       for (let k = living; k < minimum; k++) {
         const i = places[Math.floor(rnd() * places.length)], [x, y] = toPixel(...world.cells[i]);
         const a = createAnimal(type, x + (rnd() - 0.5) * 0.4, y + (rnd() - 0.5) * 0.4, { immigrant: true });
-        a.born = nowDay - (e.grows ? e.grows.days * 1.2 : 10 + rnd() * 5);
+        a.born = nowDay - (e.grows ? e.grows.days * 1.2 : (e.breed?.maturity ?? MATURITY_DAYS) * (1 + rnd() * 0.5));
         if (e.needs?.hidden) Object.assign(a, { inShelter: true, shelter: i, burrow: e.needs.house ? i : undefined });
         if (e.flies) a.alt = 1;
         e.onBorn?.(a, null);                                 // species-specific setup (school size…)

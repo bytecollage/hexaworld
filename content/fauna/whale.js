@@ -5,8 +5,8 @@ defineFauna({
   tags: ["underwater", "drawnInWater"],
   zone: i => terrain(i) === "deep",
   step: 5, speed: 0.6, wait: [1, 4],
-  grows: { min: 0.5, days: 40 },
-  life: { min: 600, max: 800 },
+  grows: { min: 0.5, days: 2 * YEAR_DAYS },
+  life: { min: 30 * YEAR_DAYS, max: 40 * YEAR_DAYS },
   breed: { seasons: [0], pct: 0.15, litter: [1, 1], cap: 1.5 },
   spawn: { phase: 80, run: ctx => ctx.sow("whale", 900) },
   draw(it) {                    // whale: big shadow under the surface; every now and then it spouts; grows with age

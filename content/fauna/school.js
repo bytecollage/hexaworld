@@ -5,9 +5,9 @@ defineFauna({
   tags: ["fish", "underwater", "drawnInWater"],
   zone: i => (terrain(i) === "water" && !world.lake[i]) || terrain(i) === "medium",
   step: 2, speed: 1.1, walk: 0.6, wait: [1.5, 6], fleeing: 1,
-  life: { min: 60, max: 100 },
+  life: { min: 3 * YEAR_DAYS, max: 5 * YEAR_DAYS },
   alert: 1.5,
-  breed: { seasons: [0], pct: 0.8, litter: [1, 2], cap: 1.5, spawning: true },
+  breed: { seasons: [0, 1], pct: 0.8, litter: [1, 3], cap: 1.5, spawning: true },   // in spring and again in summer
   spawn: [
     { phase: 60, run: ctx => ctx.sow("school", 200, i => terrain(i) === "medium") },   // born in medium depth; they can come close to the shore
     { phase: 85, run: () => { for (const a of world.animals) if (a.type === "school") a.n = 7 + Math.floor(rnd() * 6); } },   // fish of the school

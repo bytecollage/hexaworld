@@ -7,7 +7,8 @@ defineStructure({
   name: "Cage",
   recipe: {
     placement: "carry",
-    group: "capture",
+    group: "containers",
+    station: "workbench",                           // made only next to a workbench, carrying the knife and the hammer
     requires: ["trap", "axe"],
     text: "With it in your hand, click the ground to place it. It holds 4 animals: click it to put in the ones from your inventory, give them food and water, take them out or pick it up.",
     cost: { wood: 8, rope: 2 },

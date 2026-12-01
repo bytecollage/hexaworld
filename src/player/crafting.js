@@ -56,10 +56,16 @@ function spendMaterial(t, n) {                       // from the inventory and t
 }
 const FIRE_REACH = 2;                                // reference cells: "next to a fire" for recipes that need a fire station
 const nearFire = () => player.i >= 0 && world.fires.some(o => DEF[o.type]?.station === "fire" && burning(o) && wrapDistance(o.i, player.i) <= cellsFor(FIRE_REACH));
-const STATIONS = { fire: nearFire };
+// the workbench: next to one of them (it stands over 2 cells), carrying every one of its `workTools` (knife and hammer)
+const WORKBENCH_REACH = 1;                           // reference cells from either of its cells
+const nearWorkbench = () => player.i >= 0 && !player.inside && (world.workbenches || []).some(o => !o.removed && o.cells.some(c => wrapDistance(c, player.i) <= cellsFor(WORKBENCH_REACH)));
+const stationDef = id => Registry.structures.find(d => d.station === id);
+const missingWorkTools = r => (stationDef(r.station)?.workTools || []).filter(t => amountOf(t) === 0);
+const STATIONS = { fire: nearFire, workbench: nearWorkbench };
 const atStation = r => !r.station || !!STATIONS[r.station]?.();
-const upgrades = new Set();                          // recipes with `container` already made (basket): made only once
-let basket = null, basketMadeAt = 0;                 // the basket: how many slots it adds to the inventory (null until it is made), and when
+const upgrades = new Set();                          // carried containers made (basket, backpack): only one at a time
+let basket = null, basketMadeAt = 0, basketType = null;   // the carried container: how many slots it adds (null until one is made), when, and which one
+const carriedFits = r => !r.container || !basket || r.container > basket;   // a container is made only if it is bigger than the one carried
 const known = new Set();                             // recipes and builds made at least once: they stay in the workshop
 const learn = id => { if (!known.has(id)) { known.add(id); renderWorkshop(); } };
 const nameOf = id => (RECIPES.find(r => r.id === id) || BUILDS[id])?.name.toLowerCase() || id;
@@ -68,11 +74,14 @@ const learned = r => toLearn(r).length === 0;
 const hasTool = r => !r.tools || r.tools.some(t => amountOf(t) > 0);
 const orList = l => l.map(t => an(nameOf(t))).join(" or ");
 const andList = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1];
-const canMake = r => workshopProduct(r.id) && learned(r) && hasTool(r) && hasMaterials(r) && atStation(r) && !(r.container && upgrades.has(r.id));
-function resetUpgrades() { upgrades.clear(); known.clear(); basket = null; inventory.length = SLOTS; inventory.fill(null); dropLadder(); }   // new game
+const canMake = r => workshopProduct(r.id) && !r.hidden && learned(r) && hasTool(r) && hasMaterials(r) && atStation(r) && !missingWorkTools(r).length && carriedFits(r);
+function resetUpgrades() { upgrades.clear(); known.clear(); basket = null; basketType = null; inventory.length = SLOTS; inventory.fill(null); dropLadder(); }   // new game
 const cannotMake = r => !learned(r) ? `I do not know how yet: first I have to make ${andList(toLearn(r).map(id => an(nameOf(id))))}`
   : !hasTool(r) ? `I need ${orList(r.tools)} with me for that`
   : !hasMaterials(r) ? `For ${an(r.name.toLowerCase())} I need ${recipeText(r)}`
+  : r.station === "workbench" && !atStation(r) ? "I have to be at a workbench for that"
+  : missingWorkTools(r).length ? `To work at the workbench I need my ${andList(missingWorkTools(r).map(nameOf))}`
+  : !carriedFits(r) ? `I already carry a ${nameOf(basketType)}`
   : `I need a lit fire next to me for that`;
 function spend(type, n) {                            // takes n out of the inventory slots of that type, in order (and if it is not enough, from the hand); frees what becomes empty
   for (let k = 0; k < inventory.length && n > 0; k++) {
@@ -107,9 +116,12 @@ function craftNow(id) {                              // tools, capture items and
   if (!r.container && amountOf(id) === 0 && !inventory.includes(null) && hand.item) { notify(SAY.full); return; }
   if (!payMaterials(r)) return;
   learn(id);
+  for (const t of stationDef(r.station)?.workTools || []) wearTool(t);   // working at the workbench wears the knife and the hammer
   if (r.container) {                                 // a carried container instead of an item: it adds slots to the inventory
-    inventory.push(...Array(r.container).fill(null)); basket = r.container; basketMadeAt = gameDay();   // more inventory slots
-    upgrades.add(id); notify(SAY.basketDone); renderInventory(); return;
+    inventory.push(...Array(r.container - (basket || 0)).fill(null));   // a bigger one replaces the one carried, keeping what it held
+    if (basketType) upgrades.delete(basketType);
+    basket = r.container; basketMadeAt = gameDay(); basketType = id;
+    upgrades.add(id); notify(id === "basket" ? SAY.basketDone : SAY.backpackDone); renderInventory(); renderWorkshop(); return;
   }
   if (id === "torch") { toHand("torch"); if (hand.torchLeft <= 0) hand.torchLeft = TORCH_DURATION; }
   else store(id, r.gives || 1);
@@ -176,7 +188,7 @@ function dropBelongings(at) {
     dropStack(at, r);
   }
   inventory.length = SLOTS; inventory.fill(null); hand.item = null; hand.torchLeft = 0;
-  if (basket) { basket = null; upgrades.delete("basket"); }
+  if (basket) { upgrades.delete(basketType); basket = null; basketType = null; }
   renderInventory(); renderWorkshop();
 }
 function safeSpot(awayFrom) {                          // a meadow away from where you fell, with no predator around and water not far
@@ -198,6 +210,23 @@ async function wakeAfterDeath() {                      // the button on the deat
   notify("I woke up somewhere else… my things must still be where I fell");
 }
 function threatenPlayer(a, e, dt) {                       // returns true if the predator is going after the character
+  if (e.hunt.threatensPlayer === "water") {              // shark: it sees the character in the water as it sees its preys (hunt.view), by day too
+    if (player.i < 0 || player.dead || player.inside || !isWater(terrain(player.i)) || sizeOf(a) < 0.8) { a.stalksPlayer = false; return false; }
+    const d = Math.hypot(...wrapDelta(player.x - a.x, player.y - a.y));
+    if (d > e.hunt.view * SQ3) { a.stalksPlayer = false; return false; }
+    const c = idxAt(a.x, a.y);
+    if (c === player.i || world.neighbors[c]?.includes(player.i)) { a.stalksPlayer = false; startAttack(a, "water"); return true;   // next to it: it bites (half the health), backs off and comes again
+    }
+    if (!a.stalksPlayer) { a.stalksPlayer = true; notify("A fin is coming toward me in the water…"); }
+    // through its own water to a cell next to the character (around the shallows), or as close as it gets
+    const near = new Set([player.i, ...world.neighbors[player.i]].filter(j => j !== undefined && e.zone(j)));
+    if (!a.toPlayer || a.toPlayer.from !== player.i || a.toPlayer.route[a.toPlayer.k] !== c && a.toPlayer.route[a.toPlayer.k + 1] !== c)
+      a.toPlayer = { from: player.i, k: 0, route: near.size ? findRoute(c, i => near.has(i), e.zone, e.hunt.view + 3) ?? [] : [] };
+    const t = a.toPlayer; if (t.route[t.k + 1] === c) t.k++;
+    const next = t.route[t.k + 1], [tx, ty] = next !== undefined ? toPixel(...world.cells[next]) : [player.x, player.y];
+    if (moveToward(a, tx, ty, e.speed * SQ3 * e.hunt.huntSpeed, dt) === "blocked") a.moving = false;   // no way closer: it circles at the edge of the shallows
+    return true;
+  }
   if (!playerInDanger() || sizeOf(a) < 0.8) { a.stalksPlayer = false; return false; }
   const d = Math.hypot(...wrapDelta(player.x - a.x, player.y - a.y));
   if (e.hunt.threatensPlayer === "shore") {            // caiman: on the lake shore or wading in it, next to it

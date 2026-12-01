@@ -24,6 +24,7 @@
         <path d="M12 2 V7 M12 17 V22 M2 12 H7 M17 12 H22" stroke="#f1e2bb" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="2.6" fill="#e5534b"/></svg>
     </div>
     <!-- the character's state on the right of the rim: an icon inside a ring that fills with its value (0-100) -->
+    <div class="medal weatherMedal" id="weatherMedal"></div>
     <div class="stat" id="statMind"><svg viewBox="-17 -17 34 34"><circle class="track" r="14.5"/><circle class="bar" r="14.5" pathLength="100" transform="rotate(-90)"/>
       <g transform="translate(-10 -10) scale(.833)"><path d="M13.2 15.2 C13.4 17.6 13.9 19.2 15 20.8" fill="none" stroke="#6b2a3a" stroke-width="3.2" stroke-linecap="round"/>
         <path d="M13.2 15.2 C13.4 17.6 13.9 19.2 15 20.8" fill="none" stroke="#e48ea3" stroke-width="1.6" stroke-linecap="round"/>
@@ -118,6 +119,7 @@
 <script src="src/core/dom.js"></script>
 <script src="src/registry/registry.js"></script>
 <script src="src/world/world.js"></script>
+<script src="src/world/time.js"></script>
 <script src="src/core/random.js"></script>
 <script src="src/world/terrain.js"></script>
 <script src="src/core/graph.js"></script>
@@ -143,6 +145,7 @@
 <script src="src/sim/predators.js"></script>
 <script src="src/sim/struggle.js"></script>
 <script src="src/sim/population.js"></script>
+<script src="src/sim/weather.js"></script>
 <script src="src/ui/populationChart.js"></script>
 <script src="src/sim/simulate.js"></script>
 <script src="src/sim/wildfire.js"></script>
@@ -164,7 +167,6 @@
 <script src="src/render/characterDraw.js"></script>
 <script src="src/ui/minimap.js"></script>
 <script src="src/player/character.js"></script>
-<script src="src/world/time.js"></script>
 <script src="src/player/durability.js"></script>
 <script src="src/ui/clock.js"></script>
 <script src="src/ui/perf.js"></script>

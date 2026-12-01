@@ -8,7 +8,7 @@ defineFauna({
   doc: { summary: "Feeds in fruit trees and disperses their seeds." },
   name: { one: "Parrot", many: "Parrots" },
   flies: true, zone: () => true, step: 6, speed: 3, wait: [1, 2],
-  life: { min: 200, max: 300 },
+  life: { min: 10 * YEAR_DAYS, max: 15 * YEAR_DAYS },
   breed: { seasons: [0], pct: 0.4, litter: [1, 2], cap: 1.6 },
   spawn: {                                          // groups of 2-3 in adult fruit trees and palms
     phase: 130, normalOnly: true,

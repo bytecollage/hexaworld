@@ -138,6 +138,31 @@ function placeChest(i, type = "chest") {
   if (o) world.chests.push(o);                         // it wears out in 2 years (durability.js)
   if (o) { learn(type); notify(SAY.chestDone); openChest(o); }
 }
+// ---- workbench: a table over 2 cells (the chosen one and a free neighbor, turned the first way that fits)
+function workbenchFootprint(a) {
+  if (!canPlaceAt(a)) return null;
+  for (let k = 0; k < 6; k++) {
+    const d = (k + (houseTurn || 0)) % 6, b = world.neighbors[a][d];
+    if (canPlaceAt(b)) return { cells: [a, b], axis: wrapDelta(...toPixel(...world.cells[b]).map((v, m) => v - toPixel(...world.cells[a])[m])) };
+  }
+  return null;
+}
+function placeWorkbench(i, type = "workbench") {
+  if (!canBuild(type)) { notify(cannotMake(BUILDS[type])); return; }
+  const f = workbenchFootprint(i);
+  if (!f) { notify("It will not fit there: a workbench needs 2 free cells side by side"); return; }
+  if (!payMaterials(BUILDS[type])) return;
+  const o = addObject(i, type, { cells: f.cells, axis: f.axis, builtAt: gameDay(), wear: 0 });
+  if (buildMode === type) buildMode = null;
+  if (o) {
+    o.ox = f.axis[0] / 2; o.oy = f.axis[1] / 2;        // drawn in the middle of its 2 cells
+    for (const c of f.cells) world.houseAt.set(c, o);   // its cells are taken (nothing walks through or grows there)
+    for (const c of f.cells) pushOut(c);
+    (world.workbenches ||= []).push(o);                 // it wears out in 2 years (durability.js)
+    learn(type); notify(SAY.workbenchDone);
+  }
+  renderInventory(); renderWorkshop();
+}
 // ---- hammer: dismantle what was built and recover its materials
 function allFit(types) {                          // is there room for one more of each of these at once? (roughly: a slot per new type)
   const newOnes = types.filter(t => !hasRoomWithoutSlot(t));
@@ -163,7 +188,9 @@ function dismantle(o) {
   if (o === openCageRef) closeCage();
   if (o === openChestRef) closeChest();
   removeObject(o);
-  if (DEF[o.type]?.shelter) { world.houses = world.houses.filter(c => c !== o); for (const c of o.cells) world.houseAt.delete(c); }
+  if (DEF[o.type]?.shelter) world.houses = world.houses.filter(c => c !== o);
+  if (o.cells) for (const c of o.cells) world.houseAt.delete(c);   // house, hut, workbench
+  if (o.type === "workbench") renderWorkshop();
   if (isPost(o)) world.fenceAt.delete(o.i);
   const text = recover(mat);
   notify(`I took the ${ELEMENT_NAME(o.type).toLowerCase()} apart${text ? ": " + text : " (nothing usable left)"}` + (living.length ? ` · I carry ${living.length} animal(s)` : ""));

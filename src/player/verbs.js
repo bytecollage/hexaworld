@@ -32,6 +32,15 @@ const CLICK_VERBS = {
       goAndDo(fromCell, { type: "posts", cells: plan.cells, what: buildMode }); return true;
     }
   },
+  buildWorkbench({ cell }) {
+    if (placementOf(buildMode) === "workbench") {                                          // workbench: over the chosen cell and a neighbor
+      const f = workbenchFootprint(cell);
+      if (!f) { notify("It will not fit there: a workbench needs 2 free cells side by side"); return true; }
+      const fromCell = approachOf(f.cells);
+      if (fromCell === undefined) { notify(SAY.noWay); return true; }
+      goAndDo(fromCell, { type: "placeWorkbench", i: cell, cells: f.cells, what: buildMode }); return true;
+    }
+  },
   buildChest({ cell }) {
     if (placementOf(buildMode) === "chest") {                                              // chest: in the chosen cell
       if (!canPlaceAt(cell)) { notify("It will not fit there: I need a free spot"); return true; }
@@ -70,6 +79,13 @@ const CLICK_VERBS = {
       goAndDo(approachOf([cell]) ?? cell, { type: "openChest", o: chest }); return true;
     }
   },
+  useWorkbench({ cell, t }) {
+    const bench = world.houseAt.get(cell);                                     // workbench: go next to it and open its menu
+    if (acceptsVerb(bench?.type, "useWorkbench") && !enables(t, "dismantle")) {
+      if (adjacent(bench)) { player.route = []; openWorkbench(); return true; }
+      goAndDo(approachOf(bench.cells), { type: "useWorkbench", o: bench }); return true;
+    }
+  },
   openCage({ cell }) {
     const cage = objs(cell).find(o => acceptsVerb(o.type, "openCage"));                 // cage: open its panel
     if (cage) { goAndDo(cell, { type: "openCage", o: cage }); return true; }
@@ -99,6 +115,9 @@ const CLICK_VERBS = {
     }
   },
   fill({ cell, t }) {
+    if (enables(t, "fill") && TERRAIN[terrain(cell)]?.scoop) {                 // jar on mud: scoop it (5 mud)
+      goAndDo(approachOf([cell]) ?? cell, { type: "scoop", i: cell }); return true;
+    }
     if (enables(t, "fill") && isWater(terrain(cell))) {                          // jar: fresh water from lakes
       if (!world.freshWater[cell]) { notify("Sea water is salty: I need a lake"); return true; }
       goAndDo(blockedForPlayer(cell) ? walkableNeighbor(cell) : cell, { type: "fill" }); return true;

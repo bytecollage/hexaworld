@@ -7,16 +7,17 @@
 // =====================================================================================
 const CONTENT = [
   "biomes/temperate/terrains.js", "biomes/temperate/biome.js",
-  "biomes/desert/terrains.js", "biomes/desert/biome.js",
+  // "biomes/desert/terrains.js", "biomes/desert/biome.js",   // the desert is disabled for now (its files are kept; see ARCHITECTURE.md)
   // ---- fauna
   "archetypes/landAnimals.js", "fauna/_smallMammal.js",
   "fauna/deer.js", "fauna/coati.js", "fauna/raccoon.js", "fauna/opossum.js", "fauna/armadillo.js",
   "fauna/turtle.js", "fauna/frog.js", "fauna/fish.js", "fauna/school.js", "fauna/whale.js",
   "fauna/rabbit.js", "fauna/peccary.js", "fauna/crab.js", "fauna/parrot.js", "fauna/beehive.js",
   "fauna/jaguar.js", "fauna/fox.js", "fauna/eagle.js", "fauna/caiman.js", "fauna/shark.js", "fauna/heron.js", "fauna/gull.js", "fauna/vulture.js",
-  "biomes/desert/fauna/camel.js", "biomes/desert/fauna/jerboa.js", "biomes/desert/fauna/fennec.js",
-  "biomes/desert/fauna/lizard.js", "biomes/desert/flora/cactus.js", "biomes/desert/items/cactusSap.js",
-  "biomes/desert/flora/agave.js", "biomes/desert/items/agaveFiber.js",
+  // the desert (disabled for now):
+  // "biomes/desert/fauna/camel.js", "biomes/desert/fauna/jerboa.js", "biomes/desert/fauna/fennec.js",
+  // "biomes/desert/fauna/lizard.js", "biomes/desert/flora/cactus.js", "biomes/desert/items/cactusSap.js",
+  // "biomes/desert/flora/agave.js", "biomes/desert/items/agaveFiber.js",
   // ---- flora
   "flora/pine.js", "flora/fruitTree.js", "flora/palm.js", "flora/bush.js", "flora/tallGrass.js", "flora/flowers.js",
   "flora/waterLily.js", "flora/lotus.js", "flora/reeds.js",
@@ -26,6 +27,7 @@ const CONTENT = [
   "items/grass.js",
   "items/meat.js",
   "items/hide.js",
+  "items/mud.js",
   "items/feathers.js",
   "items/bones.js",
   "items/rope.js",
@@ -44,10 +46,11 @@ const CONTENT = [
   "items/spear.js",
   "items/jar.js",
   "items/basket.js",
+  "items/backpack.js",
   // ---- world features
   "world/nest.js", "world/burrow.js", "world/rockMound.js", "world/monolith.js",
   // ---- structures
-  "structures/campfire.js", "structures/bonfire.js", "structures/trap.js", "structures/cage.js", "structures/fence.js", "structures/gate.js", "structures/chest.js", "structures/house.js", "structures/hut.js",
+  "structures/campfire.js", "structures/bonfire.js", "structures/trap.js", "structures/cage.js", "structures/fence.js", "structures/gate.js", "structures/chest.js", "structures/house.js", "structures/hut.js", "structures/workbench.js",
 ];
 // Classic scripts written during parsing run in order, before main.js (this works when opening index.html from disk).
 for (const f of CONTENT) document.write(`<script src="content/${f}"><\/script>`);
