@@ -28,6 +28,7 @@ function useHandOn(k, z = "inv") {
     giveTo(z, rule.gives, gives);
     if (WEAR_PER_USE[tool]) wearTool(tool);
     notify(rule.say || `I made ${gives} ${name(rule.gives)} from ${take} ${name(r.type)}`);
+    if (rule.learns) learn(rule.learns);              // an experience (cracking a coconut): its hint follows
   });
 }
 function spendFromList(list, type, n) {                // like spend(), but never from the hand (the hand holds the tool)

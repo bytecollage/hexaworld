@@ -67,7 +67,7 @@ const nestedFields = {
   "accepts.dismantle": "time",
   "accepts.mine": "time gives amount",
   "testPlacement.replace": "ground minWater maxWater",
-  "accepts.combine.*": "take gives amount time say",
+  "accepts.combine.*": "take gives amount time say learns",
   "hunt.struggle": "bite preyBite every reach kills",
   "live.needs": "thirst hunger dies",
   seasons: "name icon bg day dusk",
@@ -206,6 +206,7 @@ for (const biome of data.biome) {
   }
   for (const d of data.item) for (const [tool, rule] of Object.entries(d.accepts?.combine || {})) {
     rules.push([rule.gives, () => items.has(d.id) && items.has(tool)]);
+    if (rule.learns) check(knowledge.has(rule.learns), `${d.id}: combine learns unknown knowledge ${rule.learns}`);
   }
   let changed;
   do {

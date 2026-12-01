@@ -4,8 +4,8 @@ defineItem({
   id: "jar", name: "Jar",
   recipe: {
     group: "containers",
-    requires: ["knife"],
-    text: "Stores and carries water: with it in your hand, click a lake to fill it (5 water). Used for the cage's trough. Made from 2 open coconuts (break whole ones with a tool: Ctrl+click on them).",
+    requires: "crackedCoconut",                     // learned by cracking a coconut; shown once 2 open coconuts are at hand
+    text: "Stores and carries water: with it in your hand, click a lake to fill it (5 water). Used for the cage's trough. Made from 2 open coconuts (crack whole ones with stones, or later the hammer: Ctrl+click on them).",
     cost: { openCoconut: 2 },
     time: 3,
     order: 15,

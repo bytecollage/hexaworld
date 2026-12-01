@@ -7,7 +7,7 @@ defineStructure({
   name: "Hut",
   build: {
     placement: "shelter",
-    requires: ["rope", "knife"],
+    requires: "nightOutside",                       // learned after a night spent outdoors
     text: "A cone of branches and thatch over 3 cells. Choose where: the character builds it (10 s). Enter it to be safe from predators; from dusk you can sleep in it until dawn. No storage. Lasts 1 year.",
     label: "Hut",
     cost: { wood: 12, fiber: 20, rope: 3 },

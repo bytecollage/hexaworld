@@ -1,6 +1,8 @@
-// Coconut: falls from palms whole; rots after 5 days and may sprout on sand. Broken open with a tool (Ctrl+click on it with
-// the knife, axe, hammer, pickaxe or stones in the hand) it gives an open coconut: food, and the material of the jar.
-const OPEN_COCONUT = { take: 1, gives: "openCoconut", amount: 1, time: 1.5, say: "I broke the coconut open" };
+// Coconut: falls from palms whole; rots after 5 days and may sprout on sand. Cracked open with stones in the hand (later the
+// hammer; Ctrl+click on it) the character drinks its water and keeps an open coconut: food, and the material of the jar.
+// The first crack teaches how (the crackedCoconut knowledge: the hammer and the jar).
+const OPEN_COCONUT = { take: 1, gives: "openCoconut", amount: 1, time: 1.5, learns: "crackedCoconut",
+  say: ["This water tastes good", "Fresh water, at last", "That was refreshing", "Sweet coconut water… delicious"] };
 defineItem({
   id: "coconut",
   name: "Coconuts",
@@ -10,7 +12,7 @@ defineItem({
   movedByHouse: true,
   harvest: { gives: "coconut", time: 0.5, amount: () => 1, remove: true },
   sprouts: { plant: "palm", ground: "sand", chance: 0.8 },
-  accepts: { combine: { knife: OPEN_COCONUT, axe: OPEN_COCONUT, hammer: OPEN_COCONUT, pickaxe: OPEN_COCONUT, stones: OPEN_COCONUT } },
+  accepts: { combine: { stones: OPEN_COCONUT, hammer: OPEN_COCONUT } },
   draw(it) {                       // coconut fallen at the foot of the palm
     const p = it.p, scl = cam.zoom * p[2], tall = scl * Math.max(Math.sin(cam.tilt * Math.PI / 180), 0.45);
     ctx.beginPath(); groundEllipse(it.x, it.y, 0.12, 0.09); ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.fill();

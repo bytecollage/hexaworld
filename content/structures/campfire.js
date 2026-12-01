@@ -9,6 +9,7 @@ defineStructure({
   recipe: {
     placement: "fire",
     group: "fire",
+    requires: "torch",                              // learned from the torch ("I think I can do it better")
     text: "Choose its cell: the character lights it there. Burns all night (it does not move). Lights up a bit more around it. Keeps predators away.",
     cost: { wood: 3 },
     time: 4,
