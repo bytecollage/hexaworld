@@ -8,10 +8,7 @@ Sizes: S (an afternoon), M (a day or two), L (several days).
 
 ## Ecosystem balance
 
-### E3. Opossums on some maps (S)
-
-On seed 1 opossums stay at the immigration minimum while the other small mammals do well. Look at where they live
-(near fox burrows?) and what kills them.
+None open.
 
 ## Buildings and knowledge *(plan: wait for the review of BUILDINGS_PLAN.md)*
 
@@ -42,6 +39,7 @@ None open.
 
 ## Done
 
+- E3. Opossums on some maps: closed without changes. In the 10-year simulations after E1 and E2 they no longer stay at the immigration minimum (seed 1: 10 → 31-36, seed 42: 10-44, no immigrants).
 - W1. More lakes and wetlands on bigger maps: one lake per 17,000 land cells, one wetland per 38,250 (at least one each; radius 100 unchanged). Kept noise lakes count as whole pieces; the `waterSources` fallback stays as it was (it only acts when no fresh water exists).
 - T1. Verb help generated in the element map: ACTION_HELP in src/player/verbs.js; build.js reads it and warns about tool verbs without help (the knife's strike, finish off and better gathering, and the axe's strike, now shown).
 - E2. Beehives that renew themselves: splitting with 6 flowers, swarms when there are fewer hives than at the start. 10 years on seeds 1 and 42: they grow to the cap (11 and 10) and stay there, splits replacing the 15-18 hives lost.
