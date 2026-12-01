@@ -8,21 +8,6 @@ Sizes: S (an afternoon), M (a day or two), L (several days).
 
 ## Ecosystem balance
 
-### E2. Beehives that renew themselves (S)
-
-**Seen:**
-- Beehives hold their numbers but do not grow: seed 1 goes 7 → 10 → 7, losing hives to old age (5 in 5 years), fallen
-  trees (2) and lack of flowers (2); seed 42 goes 6 → 4 → 10.
-- New hives only come from **splitting** (spring, a hive at least a year old with **8 or more flowers within 5
-  cells**, 50% chance, up to 1.6× the start), and they never come from outside (`immigrates: false`). A map with
-  few flowers near its trees slowly loses them.
-
-**Proposal:**
-1. **Swarms:** each spring and summer, if there are fewer hives than at the start, a swarm settles in another adult
-   tree with some flowers nearby (anywhere on the map, not only near an existing hive), even if no hive can split.
-2. Easier splitting: 6 flowers instead of 8.
-3. Check the trend over 5-10 years on several seeds.
-
 ### E3. Opossums on some maps (S)
 
 On seed 1 opossums stay at the immigration minimum while the other small mammals do well. Look at where they live
@@ -109,6 +94,7 @@ lines). Generate it from the content instead: each verb declares its targets and
 
 ## Done
 
+- E2. Beehives that renew themselves: splitting with 6 flowers, swarms when there are fewer hives than at the start. 10 years on seeds 1 and 42: they grow to the cap (11 and 10) and stay there, splits replacing the 15-18 hives lost.
 - E1. Fish that keep their numbers: more fish, spawning into autumn up to 3× the start (`capFills`), immigration from the sea up to 40% in every season, gulls and herons hunting a bit less. 5 years on seeds 1 and 42: fish 50-150 without immigrants, herons 4-5 and gulls 5-7 without starving.
 - T2. Faster fingerprints: each case in its own Chrome, in parallel (quick about 5 min, full about 13 min; same results).
 
