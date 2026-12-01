@@ -77,12 +77,19 @@ const upgrades = new Set();                          // carried containers made 
 let basket = null, basketMadeAt = 0, basketType = null;   // the carried container: how many slots it adds (null until one is made), when, and which one
 const carriedFits = r => !r.container || !basket || r.container > basket;   // a container is made only if it is bigger than the one carried
 const known = new Set();                             // recipes and builds made at least once: they stay in the workshop
-const learn = id => { if (!known.has(id)) { known.add(id); renderWorkshop(); } };
-const nameOf = id => (RECIPES.find(r => r.id === id) || BUILDS[id])?.name.toLowerCase() || id;
+// learning something new: a recipe or build made once, or an experience (KNOWLEDGE: its hint is said); it stays known
+function learn(id) {
+  if (known.has(id)) return;
+  known.add(id);
+  if (KNOWLEDGE[id]?.hint) notify(KNOWLEDGE[id].hint);
+  if (typeof badgeEarned === "function") badgeEarned(id);   // the badge and the menu rungs that changed (badges.js)
+  renderWorkshop();
+}
+const nameOf = id => (RECIPES.find(r => r.id === id) || BUILDS[id] || KNOWLEDGE[id])?.name.toLowerCase() || id;
 const knows = id => known.has(id);
 const toLearn = r => missingRequires(r.need, knows);  // what is still missing to know how (a requirement tree, or null)
 const learned = r => meetsRequires(r.need, knows);
-const learnWords = r => describeRequires(toLearn(r), id => "make " + an(nameOf(id)));   // "make a knife and a hammer"
+const learnWords = r => describeRequires(toLearn(r), id => KNOWLEDGE[id]?.todo || "make " + an(nameOf(id)));   // "make a knife and crack a coconut open"
 const hasTool = r => !r.tools || r.tools.some(t => amountOf(t) > 0);
 const orList = l => l.map(t => an(nameOf(t))).join(" or ");
 const andList = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1];

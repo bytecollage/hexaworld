@@ -46,7 +46,7 @@
    TYPE Signika (rustic, sturdy) + Source Sans 3
    LAYOUT wood band with title, finding, search and tabs; view left, element card right; phone: stacked, graph scrolls sideways */
 :root{color-scheme:light dark;--bg:light-dark(#fbf6ea,#17120c);--ink:light-dark(#2a1d10,#f2e8d2);--mute:light-dark(#76664f,#b3a58c);--line:light-dark(#e3d6bb,#3a2e20);--panel:light-dark(#ffffff,#211a12);--wood:light-dark(#4a2f17,#2b1c0e);--woodInk:#f5e7c4;--hi:#e3a21a;
---k-resource:light-dark(#a87b43,#c99a5e);--k-craft:light-dark(#b8862a,#d8a845);--k-tool:light-dark(#4f5d6b,#8fa0b2);--k-fire:light-dark(#d0581f,#ee7a3e);--k-container:light-dark(#7d5a2e,#b68a52);--k-workbench:light-dark(#5d6b3a,#9aac6a);--k-build:light-dark(#6b4524,#a8774a);--k-plant:light-dark(#3f7f2f,#6db55a);--k-animal:light-dark(#77902a,#a9c24f);--k-predator:light-dark(#b23a2a,#e0634f);--k-water:light-dark(#2a74a8,#5aa6dc);--k-feature:light-dark(#857d70,#a99f90);--k-special:light-dark(#76589a,#a68bcc)}
+--k-resource:light-dark(#a87b43,#c99a5e);--k-craft:light-dark(#b8862a,#d8a845);--k-tool:light-dark(#4f5d6b,#8fa0b2);--k-fire:light-dark(#d0581f,#ee7a3e);--k-container:light-dark(#7d5a2e,#b68a52);--k-workbench:light-dark(#5d6b3a,#9aac6a);--k-build:light-dark(#6b4524,#a8774a);--k-plant:light-dark(#3f7f2f,#6db55a);--k-animal:light-dark(#77902a,#a9c24f);--k-predator:light-dark(#b23a2a,#e0634f);--k-water:light-dark(#2a74a8,#5aa6dc);--k-feature:light-dark(#857d70,#a99f90);--k-special:light-dark(#76589a,#a68bcc);--k-knowledge:light-dark(#2f7d7a,#5cb8b3)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -210,7 +210,7 @@ if (chosenBiome) {
   const terrainNames = Object.values(N).filter(d => d.kind === "terrain").map(d => d.name);
   document.getElementById("find").textContent = terrainNames.join(" · ");
 }
-const KIND = { resource: "Resource", craft: "Craft", tool: "Tool", fire: "Fire", container: "Container", workbench: "Workbench", build: "Construction", plant: "Plant", animal: "Animal", predator: "Predator", feature: "World feature", special: "World", terrain: "Terrain" };
+const KIND = { resource: "Resource", craft: "Craft", tool: "Tool", fire: "Fire", container: "Container", workbench: "Workbench", build: "Construction", plant: "Plant", animal: "Animal", predator: "Predator", feature: "World feature", special: "World", terrain: "Terrain", knowledge: "Knowledge (learned by doing)" };
 const kc = id => { const n = N[id]; if (!n) return "--k-feature"; if (n.kind === "terrain") return "--k-feature"; return n.sub === "water" && n.kind !== "predator" ? "--k-water" : "--k-" + n.kind; };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const nm = id => N[id]?.name ?? id;
@@ -310,7 +310,7 @@ function drawGraph(svg, cols, edges, colNames, related, opts = {}) {
   svg.innerHTML = s + front + labels;
 }
 const byName = (a, b) => nm(a).localeCompare(nm(b));
-const kindOrder = ["resource", "plant", "craft", "fire", "tool", "workbench", "container", "build", "animal", "predator", "feature", "special"];
+const kindOrder = ["resource", "knowledge", "plant", "craft", "fire", "tool", "workbench", "container", "build", "animal", "predator", "feature", "special"];
 const byKind = (a, b) => kindOrder.indexOf(N[a]?.kind) - kindOrder.indexOf(N[b]?.kind) || byName(a, b);
 
 function drawTree() {

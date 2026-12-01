@@ -4,7 +4,7 @@ const path = require("node:path");
 const extract = require("./elements/extract.js");
 const { parseRequires, meetsRequires, requiresNames } = require("../src/registry/requires.js");
 const data = extract();
-const groups = ["fauna", "flora", "item", "feature", "structure", "terrain", "biome"];
+const groups = ["fauna", "flora", "item", "feature", "structure", "terrain", "biome", "knowledge"];
 const fields = {
   fauna: "alert animalZone asTarget bigCarcass bones breed butcher carcassPlants chasesOff defense disperses feathers fleeing flies followsMother grab grows hide home homeLost hunt immigrates immigration leavesCarcass life live meat migrates nearPlayer needs nightRest onBorn onSeasonStart pollinates provoke restsByDay spawn speed step swimSpeed tags takesOff update wait walk zone",
   flora: "accepts berries browse chart restsInWinter driesInWinter food fuel harvest hosts icon layer leaf movedByHouse place plantable pollinated sapling spreads springSeeds strip testPlacement tree",
@@ -13,6 +13,7 @@ const fields = {
   structure: "accepts build hoverable recipe recover shelter station tool",
   terrain: "beach buildable color cost fertile inland land level scoop shade shallow walk water",
   biome: "carcassPlants default noise seasons terrains water waterSources",
+  knowledge: "icon todo hint reachedBy",
 };
 const definitions = new Map();
 const seen = new Set();
@@ -120,6 +121,12 @@ const verbs = new Set([...source.matchAll(/^  (\w+)\(/gm)].map(match => match[1]
 verbs.add("finishOff");
 verbs.add("harvestBoost");
 const products = new Map([...data.recipes, ...Object.entries(data.builds).map(([id, b]) => ({ id, ...b }))].map(r => [r.id, r]));
+const knowledge = new Map(data.knowledge.map(d => [d.id, d]));   // experiences: names a requires may use besides products
+for (const d of knowledge.values()) {
+  try { d.reach = parseRequires(d.reachedBy); } catch (e) { errors.push(`${d.id}: ${e.message}`); d.reach = null; }
+  for (const id of requiresNames(d.reach)) check(definitions.has(id), `${d.id}: reachedBy names unknown ${id}`);
+  check(!!d.name && !!d.todo, `${d.id}: knowledge needs a name and a todo`);
+}
 for (const r of products.values()) {                // requirement expressions (src/registry/requires.js): a syntax error is an error
   try { r.need = parseRequires(r.requires); } catch (e) { errors.push(`${r.id}: ${e.message}`); r.need = null; }
 }
@@ -157,7 +164,7 @@ function visit(id) {
   if (!r) return;
   active.add(id);
   for (const prerequisite of requiresNames(r.need)) {
-    reference(products, prerequisite, id, "prerequisite");
+    check(products.has(prerequisite) || knowledge.has(prerequisite), `${id}: unknown prerequisite ${prerequisite}`);
     visit(prerequisite);
   }
   active.delete(id);
@@ -205,6 +212,10 @@ for (const biome of data.biome) {
     changed = false;
     for (const [id, ready] of rules) if (!items.has(id) && ready()) {
       items.add(id);
+      changed = true;
+    }
+    for (const [id, d] of knowledge) if (!learned.has(id) && meetsRequires(d.reach, item => items.has(item))) {
+      learned.add(id);                               // an experience: possible once what it needs exists
       changed = true;
     }
     for (const [id, r] of products) {

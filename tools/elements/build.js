@@ -30,6 +30,7 @@ add("carcass", "Carcass", "special"); for (const b of D.biome) {
   const source = add(b.water, b.water === "lake" ? "Lake water" : "Oasis", "special");
   (N[source].biomes ||= []).push(b.id);
 } add("water", "Water", "resource");
+for (const d of D.knowledge) { add(d.id, d.name, "knowledge"); Object.assign(N[d.id], { summary: "Learned when you " + d.todo + ".", biomes: D.biome.map(b => b.id) }); }   // experiences
 add("sapling", "Sapling", "resource"); add("live", "Live animal", "resource"); add("wood", "Wood", "resource");
 
 N.house.name = "House";
@@ -47,6 +48,7 @@ for (const d of D.terrain) {
 
 // ---- 1. crafting tree
 const tree = [];
+for (const d of D.knowledge) for (const p of requiresNames(parseRequires(d.reachedBy))) tree.push({ f: p, t: d.id, r: "tool" });   // what makes the experience possible
 const all = [...D.recipes, ...Object.entries(D.builds).map(([id, b]) => ({ id, ...b }))];
 for (const r of all) {
   for (const [m, q] of Object.entries(r.cost || {})) {
