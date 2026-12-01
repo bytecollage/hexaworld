@@ -212,3 +212,47 @@ const CLICK_VERBS = {
   },
 };
 const CLICK_PRIORITY = Object.values(CLICK_VERBS);
+
+// ---- what each action does, for the element map: tools/elements/build.js reads this block from the file (between the
+//      ACTION_HELP line and its closing "};") without running the game, so it must stay plain data and arrow functions.
+//      Nothing in the game uses it. `targets(d, kind)`: a test on a content definition (kind: fauna, flora, item,
+//      feature or structure; tags may be arrays or { set }); `also(data)`: ids that are not definitions (the carcass,
+//      fresh water). `kinds`: the kinds looked at, in this order (default all). `result` is a text or a function of the
+//      content data (extract.js).
+//      - tools: one entry per verb that a held thing can have in `tool.verbs` (build.js warns about any verb missing here);
+//      - hand: what other held things, or the empty hand, do; `hand: "itself"` means each target is also the thing held;
+//        `rows(data)` gives finished rows { hand, targets, result } when hand and target come in pairs.
+const ACTION_HELP = {
+  tools: {
+    chop: { targets: (d, kind) => kind === "flora" && !!d.accepts?.chop, does: "chop", result: "wood and fruit" },
+    throw: { targets: (d, kind, tag) => kind === "fauna" && tag("huntable"), does: "throw", result: "hunts an animal" },
+    shoot: { targets: (d, kind, tag) => kind === "fauna" && (tag("huntable") || tag("bird")), does: "shoot", result: "hunts an animal (birds on the ground)" },
+    fish: { targets: (d, kind, tag) => kind === "fauna" && tag("fish"), does: "fish", result: "one fish: meat" },
+    stun: { targets: (d, kind, tag) => kind === "fauna" && tag("stunnable"), does: "stun", result: "temporarily stuns" },
+    knock: { targets: (d, kind) => kind === "flora" && !!d.tree?.knock, does: "knock", result: "its fruit falls (summer)" },
+    cut: { also: () => ["carcass"], does: "cut", result: "meat, hide, bones" },
+    strip: { targets: (d, kind) => kind === "flora" && !!d.strip, does: "strip", result: "branches" },
+    dismantle: { targets: (d, kind) => kind === "structure" && !!d.accepts?.dismantle, does: "dismantle", result: "recovers materials" },
+    mine: { targets: (d, kind) => kind === "feature" && !!d.accepts?.mine, does: "mine", result: "stones" },
+    dig: { targets: (d, kind) => kind === "flora" && !!d.plantable, does: "dig", result: "a sapling" },
+    burn: { targets: (d, kind) => kind === "flora" || (kind === "item" && d.layer === "low" && !!d.fuel), does: "burn", result: "starts a wildfire" },
+    fill: { also: data => [...new Set(data.biome.map(b => b.water))], does: "fill", result: "fresh water" },
+    strike: { targets: (d, kind) => kind === "fauna" && !!(d.hunt?.struggle || d.hunt?.bitesPlayer), does: "strike it while it attacks you", result: "hurts it; it may let go and run" },
+    finishOff: { targets: (d, kind, tag) => kind === "fauna" && tag("stunnable"), does: "finish off a stunned one", result: "meat" },
+    harvestBoost: { targets: (d, kind) => !!d.harvest?.knife, does: "gather with it in the hand", result: "more, and quicker" },
+  },
+  hand: [
+    { hand: "seed", targets: (d, kind) => kind === "item" && !!d.sprouts, does: "sow it on free ground", file: "src/player/capture.js",
+      result: data => data.item.filter(d => d.sprouts).map(d => `${d.id} → ${d.sprouts.plant}`).join(", ") },
+    { hand: "sapling", also: () => ["sapling"], does: "replant it", result: "the plant, growing in a day", file: "src/player/capture.js" },
+    { hand: "itself", targets: (d, kind) => kind === "structure" && !!d.accepts?.bait, does: "place and bait", result: "catches compatible animals alive", file: "src/player/capture.js" },
+    { hand: "hand", kinds: ["item", "flora"], targets: (d, kind) => !!d.harvest, does: "gather", result: "into the inventory", file: "src/player/gathering.js" },
+    { hand: "hand", targets: (d, kind) => kind === "fauna" && !!d.grab, does: "grab it", result: "a live animal", file: "src/player/tools.js" },
+    { hand: "hand", targets: (d, kind) => kind === "structure" && !!d.accepts?.feed, does: "feed it", result: "throws one unit of fuel", file: "src/player/work.js" },
+    { hand: "hand", targets: (d, kind) => kind === "structure" && !!(d.accepts?.enter || d.accepts?.openChest || d.accepts?.openCage), does: "enter or open", result: "safety, sleep, storage", file: "src/ui/containers.js" },
+    { hand: "hand", targets: (d, kind) => kind === "structure" && !!d.accepts?.useWorkbench, does: "stand next to it", file: "src/ui/workshop.js",
+      result: data => "enables, in their own menus: " + data.recipes.filter(r => r.station === "workbench").map(r => r.name.toLowerCase()).join(", ") },
+    { does: "Ctrl+click in a slot", file: "src/player/combine.js",
+      rows: data => data.item.flatMap(d => Object.entries(d.accepts?.combine || {}).map(([tool, rule]) => ({ hand: tool, targets: [d.id], result: rule.gives }))) },
+  ],
+};

@@ -18,8 +18,9 @@
     - The content definitions (content/, listed in content/registry.js), read without a browser by
       tools/elements/extract.js, and the workshop's RECIPES (src/player/crafting.js) and BUILDS
       (src/player/building.js).
-    - Rules that live in the engine code rather than in traits (amounts when chopping, what each tool does, a few
-      ecosystem links) are written by hand in tools/elements/build.js ("ENGINE RULES"), from BEHAVIOR.md.
+    - What each held thing does ("In your hand") comes from ACTION_HELP in src/player/verbs.js, next to the verbs.
+    - Rules that live in the engine code rather than in traits (amounts when chopping, a few ecosystem links) are
+      written by hand in tools/elements/build.js ("ENGINE RULES"), from BEHAVIOR.md.
       CONTENT_MODEL_PLAN.md describes how to turn them into traits so that nothing is written by hand.
     - Pictures: tools/elements/pictures.json, made from the running game by tools/elements/capture.sh (map
       drawings cropped from fixed-seed worlds, plus the inventory and workshop icons).

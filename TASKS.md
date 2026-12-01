@@ -86,14 +86,11 @@ grows into the workshop's, without a new rung. The code keeps the name `workshop
 
 ## Tools and documentation
 
-### T1. Verb help generated in the element map (M)
-
-`tools/elements/build.js` writes some of the "what each held thing does" help by hand (`verbDocs` and the `H(...)`
-lines). Generate it from the content instead: each verb declares its targets and effect next to its code
-(`src/player/verbs.js`) or in the content traits, so a new verb or target appears in hexaworld.html by itself.
+None open.
 
 ## Done
 
+- T1. Verb help generated in the element map: ACTION_HELP in src/player/verbs.js; build.js reads it and warns about tool verbs without help (the knife's strike, finish off and better gathering, and the axe's strike, now shown).
 - E2. Beehives that renew themselves: splitting with 6 flowers, swarms when there are fewer hives than at the start. 10 years on seeds 1 and 42: they grow to the cap (11 and 10) and stay there, splits replacing the 15-18 hives lost.
 - E1. Fish that keep their numbers: more fish, spawning into autumn up to 3× the start (`capFills`), immigration from the sea up to 40% in every season, gulls and herons hunting a bit less. 5 years on seeds 1 and 42: fish 50-150 without immigrants, herons 4-5 and gulls 5-7 without starving.
 - T2. Faster fingerprints: each case in its own Chrome, in parallel (quick about 5 min, full about 13 min; same results).
