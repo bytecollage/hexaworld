@@ -2,7 +2,7 @@
 //  BADGES (B key): every piece of knowledge is a badge: the experiences (KNOWLEDGE) and every recipe and build made
 //  (the `known` set). The window shows the badges earned and an empty place for each one still to earn (a dark
 //  silhouette of its icon with a question mark; on hover only its name). When one is earned it shows for a moment,
-//  and the workshop's rungs that now show something new pulse (renderWorkshop, armed by armRungPulse()).
+//  and the workshop's rungs that gain an option flash (renderWorkshop).
 // =====================================================================================
 const BADGE_SHOW_MS = 2600;
 // every badge there is in this game, in a stable order: experiences, then the workshop's groups as the ladder shows them
@@ -33,7 +33,6 @@ function badgeEarned(id) {                            // called by learn() (craf
   el.innerHTML = `<span class="badge-icon">${badgeIcon(b)}</span><span><small>New knowledge</small><b>${escapeHTML(b.name)}</b></span>`;
   el.classList.remove("visible"); void el.offsetWidth; el.classList.add("visible");
   clearTimeout(badgeEarned.t); badgeEarned.t = setTimeout(() => el.classList.remove("visible"), BADGE_SHOW_MS);
-  armRungPulse();
   if ($("badges").classList.contains("visible")) renderBadges();
 }
 function learnEverything() {                          // the test map: everything known from the start (every badge earned)

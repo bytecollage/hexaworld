@@ -234,5 +234,9 @@ body.curtained .sleeping { z-index: 42; }
 .badge-earned.visible { animation: badgeShow 2.6s ease both; }
 @keyframes badgeShow { 0% { opacity: 0; transform: translate(-50%, -8px) scale(.9); } 10%, 80% { opacity: 1; transform: translateX(-50%); } 100% { opacity: 0; transform: translateX(-50%); } }
 /* a workshop rung that shows something new after a learning */
-.slot.group.pulse { animation: rungPulse 1.5s ease-out both; }
-@keyframes rungPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(227,179,65,0); } 20% { box-shadow: 0 0 0 4px rgba(227,179,65,.85), 0 0 16px rgba(227,179,65,.7); } 60% { box-shadow: 0 0 0 2px rgba(227,179,65,.5); } }
+/* a rung that gains an option, and the new option's icon once its menu is open: three golden flashes (src/ui/workshop.js) */
+.slot.group.pulse, .slot.recipe.fresh { animation: rungPulse .8s ease-in-out 3 both; z-index: 1; }
+.slot.group.pulse > *, .slot.recipe.fresh > * { animation: iconFlash .8s ease-in-out 3 both; animation-delay: inherit; }
+@keyframes rungPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(227,179,65,0); transform: none; }
+                       40% { box-shadow: 0 0 0 4px rgba(255,214,102,.95), 0 0 22px 6px rgba(255,200,80,.8); transform: scale(1.12); background: #4a3d1c; } }
+@keyframes iconFlash { 0%, 100% { filter: none; } 40% { opacity: 1; filter: brightness(1.8) drop-shadow(0 0 6px #ffd666); } }

@@ -64,9 +64,10 @@ function openWorkbench() {                             // a click on a workbench
 const WORKSHOP_GROUPS = [["fire", "campfire", "Fire"], ["crafts", "craftsGroup", "Crafts"], ["containers", "chest", "Containers"], ["tools", "toolsGroup", "Tools"],
                          ["construction", "constructionGroup", "Construction"], ["workbench", "workbench", "Workbench"]];
 const APPEAR_MS = 700;                                  // a new rung's animation
-const PULSE_MS = 1500, groupPulseAt = {}, shownBefore = {};   // a rung that shows something new after a learning pulses
-let pulseArmed = false;
-function armRungPulse() { pulseArmed = true; }          // the next render compares what each rung shows (badges.js)
+// the first time an option shows in the menu (learned, materials gathered, a station reached…) its rung flashes, and its
+// icon flashes too when its menu is open (if it is folded, the first time it is opened)
+const PULSE_MS = 2400, groupPulseAt = {}, everShown = new Set(), unseenOptions = new Set(), optionFlashAt = {};
+let workshopRendered = false;                           // the very first render (a new game) flashes nothing
 const groupAppearedAt = {};
 const workshopProduct = id => !DEF[id].biomes || activeInBiome(DEF[id]);
 // made at a station with `hiddenAway` (the workbench): not in the menu away from one (test map too)
@@ -88,20 +89,28 @@ function renderWorkshop() {                             // one rung per group; o
     if (g === "workbench" && !stationNear("bench") && !world.testMap) continue;   // only next to a workbench (on the test map, always)
     const expanded = workshopOpen === g;
     const buildIds = Object.keys(BUILDS).filter(id => (BUILDS[id].group || "construction") === g && buildShown(id));
-    const buildButtons = buildIds.map(id => `<button class="slot recipe ${canBuild(id) ? "ready" : ""} ${buildMode === id ? "building" : ""}" data-build="${id}"
+    const buildButtons = () => buildIds.map(id => `<button data-build="${id}" class="slot recipe ${canBuild(id) ? "ready" : ""} ${buildMode === id ? "building" : ""}${fresh(id)}"
             title="${BUILDS[id].name} — ${recipeText(BUILDS[id])}\n${BUILDS[id].text}${needsText(BUILDS[id])}${canBuild(id) ? "" : whyNot(BUILDS[id])}">${RECIPE_ICON[id]}</button>`);   // builds: the next click on the world chooses where
     const recipes = RECIPES.filter(r => r.group === g && recipeShown(r));
-    const ids = [...recipes.map(r => r.id), ...buildIds], before = shownBefore[g];
-    shownBefore[g] = ids;
-    if (pulseArmed && before?.length && ids.some(id => !before.includes(id))) groupPulseAt[g] = now;   // a rung already there gained something
+    const ids = [...recipes.map(r => r.id), ...buildIds];
+    const gained = ids.filter(id => !everShown.has(id));
+    for (const id of gained) everShown.add(id);
+    if (!workshopRendered || world.testMap) gained.length = 0;
+    if (gained.length) { groupPulseAt[g] = now; for (const id of gained) { unseenOptions.add(id); delete optionFlashAt[id]; } }
     const pulseAge = now - (groupPulseAt[g] ?? -Infinity), pulse = pulseAge < PULSE_MS ? ` pulse" style="animation-delay:${-Math.round(pulseAge)}ms` : "";
+    const fresh = id => {                             // the new option's icon flashes once its menu is open
+      if (!expanded || !unseenOptions.has(id)) return "";
+      const a = now - (optionFlashAt[id] ??= now);
+      if (a >= PULSE_MS) { unseenOptions.delete(id); return ""; }
+      return ` fresh" style="animation-delay:${-Math.round(a)}ms`;
+    };
     const anyReady = recipes.some(canMake) || buildIds.some(canBuild);
     const options = recipes.map(r => {
       const ok = canMake(r);
       const n = queuedCount(r.id);                    // production queue: how many are left to make
-      return `<button class="slot recipe ${ok ? "ready" : ""} ${buildMode === r.id ? "building" : ""}" data-recipe="${r.id}"
+      return `<button data-recipe="${r.id}" class="slot recipe ${ok ? "ready" : ""} ${buildMode === r.id ? "building" : ""}${fresh(r.id)}"
                   title="${r.name} — ${recipeText(r)}${r.station ? ` (next to ${stationName(r.station)})` : ""}\n${r.text}${needsText(r)}${ok ? "" : whyNot(r)}${n ? `\nIn the queue: ${n} (right click: one less)` : ""}">${RECIPE_ICON[r.id]}${n ? `<span class="queue">${n}</span>` : ""}</button>`;
-    }).concat(buildButtons);
+    }).concat(buildButtons());
     if (!options.length) continue;                    // nothing to show yet: no rung
     groupAppearedAt[g] ??= now;
     const age = now - groupAppearedAt[g], appear = age < APPEAR_MS ? ` appear" style="animation-delay:${-Math.round(age)}ms` : "";
@@ -110,7 +119,7 @@ function renderWorkshop() {                             // one rung per group; o
         title="${name}${anyReady ? "" : " (missing materials)"}">${RECIPE_ICON[icon]}${queued ? `<span class="queue">${queued}</span>` : ""}</button>` +
       (expanded ? `<div class="dropdown">${options.join("")}</div>` : "") + `</div>`);
   }
-  pulseArmed = false;
+  workshopRendered = true;
   const el = $("workshop"), wasEmpty = el.classList.contains("empty");
   el.classList.toggle("empty", !rows.length);                   // no rung yet: the ladder is not there at all
   el.innerHTML = rows.length ? rows.join("") + `<div class="rung-end"></div>` : "";
