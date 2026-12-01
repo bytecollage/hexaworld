@@ -129,12 +129,11 @@ grows into the workshop's, without a new rung. The code keeps the name `workshop
 lines). Generate it from the content instead: each verb declares its targets and effect next to its code
 (`src/player/verbs.js`) or in the content traits, so a new verb or target appears in hexaworld.html by itself.
 
-### T2. Faster fingerprints (S)
+## Done
 
-The quick check now takes about 7 minutes (it reaches the first winter of the 52-day year). Look for a shorter case
-that still covers a winter, or run the cases in parallel processes (each case is already independent).
+- T2. Faster fingerprints: each case in its own Chrome, in parallel (quick about 5 min, full about 13 min; same results).
 
-## Done (2026-11-30)
+### 2026-11-30
 
 - 13-day seasons, ecosystem balance, desert disabled (#5).
 - Workbench, Containers menu, backpack; the pickaxe hidden (#6).

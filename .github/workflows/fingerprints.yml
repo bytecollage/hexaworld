@@ -1,8 +1,8 @@
 # Seeds (fingerprints): runs the simulation for a few fixed worlds (seeds) and compares the result with the saved
 # baselines (tools/baseline-quick.json or tools/baseline.json). See ARCHITECTURE.md,
 # "Verifying a refactor" and "Branches and releases".
-#  - On every pull request to `release`: the quick check (about 7 minutes). Required to merge.
-#  - By hand (Actions → Fingerprints → Run workflow): quick or full (about 2 hours); with "update", the result is
+#  - On every pull request to `release`: the quick check (about 5 minutes on a Mac). Required to merge.
+#  - By hand (Actions → Fingerprints → Run workflow): quick or full (about 15 minutes on a Mac; the cases run in parallel); with "update", the result is
 #    committed to that branch as the new baseline (after a change of behavior made on purpose).
 name: Fingerprints
 
@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       run:
-        description: "Which check: quick (about 7 min) or full (about 2 h)"
+        description: "Which check: quick (about 5 min) or full (about 15 min)"
         type: choice
         options: [quick, full]
         default: quick
