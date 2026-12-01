@@ -325,7 +325,7 @@ The simulation is deterministic for a given seed, so a "fingerprint" of a run ca
 | `node tools/compare-fp.js /tmp/fp.json tools/baseline.json` | Compares a full run with its baseline. |
 | `tools/smoke.sh index.html /tmp/shot.png` | Loads the real page, saves a screenshot and prints script errors and registry warnings. |
 
-The current baselines were recorded on 2026-11-30 from `index.html` (after the seasons grew to 13 days, a 52-day year: lifespans in years, breeding in rounds, winter browsing and slower winter rot) with normal maps of radius 100 (`FP_RADIUS`): quick run about 5 min, full run about 13 min on a Mac, with the cases in parallel (2026-12-01).
+The current baselines were recorded on 2026-12-01 from `index.html` (milestone 0: coconuts under the adult palms at the start, palms forced by land area, coconuts rotting in 10 days; the rest of milestone 0 was checked not to change them) with normal maps of radius 100 (`FP_RADIUS`): quick run about 5 min, full run about 13 min on a Mac, with the cases in parallel (2026-12-01).
 
 Notes on the tools:
 
