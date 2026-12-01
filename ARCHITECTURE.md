@@ -309,20 +309,20 @@ The simulation is deterministic for a given seed, so a "fingerprint" of a run ca
 | Command | What it does |
 |---|---|
 | (note) | Normal maps in the fingerprints are always radius 100 (`FP_RADIUS` in tools/fp-adapter-new.js), whatever the game's default size. |
-| `FP_QUICK=1 tools/fp-all.sh index.html tools/fp-adapter-new.js /tmp/fp.json` | Quick check (about 7 min): seed 1 normal map for 42 days (into its first winter), test map for 104 days (2 years). |
-| `tools/fp-all.sh index.html tools/fp-adapter-new.js /tmp/fp.json` | Full check (about 4.5 min): 2 normal maps up to 120 days, 2 test maps up to 200 days. |
+| `FP_QUICK=1 tools/fp-all.sh index.html tools/fp-adapter-new.js /tmp/fp.json` | Quick check (about 5 min): seed 1 normal map for 42 days (into its first winter), test map for 104 days (2 years). |
+| `tools/fp-all.sh index.html tools/fp-adapter-new.js /tmp/fp.json` | Full check (about 13 min): 2 normal maps up to 120 days, 2 test maps up to 200 days. |
 | `node tools/compare-fp.js /tmp/fp.json tools/baseline-quick.json` | Compares a quick run with its baseline. |
 | `node tools/compare-fp.js /tmp/fp.json tools/baseline.json` | Compares a full run with its baseline. |
 | `tools/smoke.sh index.html /tmp/shot.png` | Loads the real page, saves a screenshot and prints script errors and registry warnings. |
 
-The current baselines were recorded on 2026-11-30 from `index.html` (after the seasons grew to 13 days, a 52-day year: lifespans in years, breeding in rounds, winter browsing and slower winter rot) with normal maps of radius 100 (`FP_RADIUS`): quick run about 7 min, full run about 2 h on a Mac (the simulation has grown since the first ones).
+The current baselines were recorded on 2026-11-30 from `index.html` (after the seasons grew to 13 days, a 52-day year: lifespans in years, breeding in rounds, winter browsing and slower winter rot) with normal maps of radius 100 (`FP_RADIUS`): quick run about 5 min, full run about 13 min on a Mac, with the cases in parallel (2026-12-01).
 
 Notes on the tools:
 
 - They are **dev tools** (Node + headless Chrome), not part of the game. They use Chrome at its macOS path; set `CHROME` (and `CHROME_FLAGS`) to use another one, as GitHub Actions does.
 - **On GitHub** (`.github/workflows/fingerprints.yml`, check **Seeds**): every pull request to `release` runs the quick check against `tools/baseline-quick.json`, and fails on any difference (the differences are in the run's summary); it is required to merge (see "Branches and releases"). By hand (Actions → Fingerprints → Run workflow) you choose quick or full, and with **update** the result is committed to that branch as the new baseline. Each run keeps its `fp-result.json` and the comparison as a downloadable artifact.
 - They run Chrome with **`--js-flags=--jitless`**. With V8's JIT, long runs drift after a few dozen game days, and the drift depends on the code's bytes (even a renamed string changes it). This points to some floating-point operation whose result depends on the compiler tier. With the interpreter only, results are exact and comparable.
-- Cases run **one at a time** in fresh pages: parallel or shared runs are not reproducible either.
+- **Each case runs in its own headless Chrome, all at the same time** (`FP_JOBS=n` limits how many at once; `FP_JOBS=1` runs them one after another). Separate processes with the interpreter only give exactly the same result as one at a time (checked on 2026-12-01 against both baselines); what is not reproducible is running several cases in one page. The run prints each case's time; the slowest case sets the total (the quick check's normal map, about 5 min).
 - **Behavior changes need new baselines.** After an intended change, record new ones by running the full and quick commands on the new code and copying the output over the baseline files, or run the GitHub workflow by hand with **update** on the branch.
 
 Other dev-only files in `tools/`:
