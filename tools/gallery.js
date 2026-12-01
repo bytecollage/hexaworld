@@ -41,7 +41,7 @@ addEventListener("load", () => setTimeout(async () => {
     const tp = world.traps[0]; if (tp) tp.prey = { type: "raccoon" };
   }
   player.x = cx + 99; player.i = -1;                                    // character out of the way
-  $("follow").checked = false;
+  view.follow = false;
   cam.tx = cx; cam.ty = cy - 1; cam.rot = +(q.get("rot") || 0); cam.tilt = +(q.get("tilt") || 55); cam.zoom = +(q.get("zoom") || 60);
   const focus = q.get("focus") && objs(world.cells.findIndex((_, i) => objs(i).some(o => o.type === q.get("focus")))).find(o => o.type === q.get("focus"));
   if (focus) { const [fx, fy] = toPixel(...world.cells[focus.i]); cam.tx = fx + focus.ox; cam.ty = fy + focus.oy; cam.zoom = 260; }   // close-up (?focus=cage)

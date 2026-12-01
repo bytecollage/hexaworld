@@ -40,9 +40,8 @@ function draw() {
   updateWind();
   const [x0, x1, y0, y1] = visibleRegion();
   const r0 = Math.floor(y0 / (1.5 * CELL_R)) - 1, r1 = Math.ceil(y1 / (1.5 * CELL_R)) + 1;
-  const edges = [], flats = [], lows = [];
+  const hovers = [], flats = [], lows = [];
   let standing = [];
-  const showEdge = $("edge").checked, showElements = $("elements").checked;
   ctx.lineJoin = "round";
 
   const groundCells = [];
@@ -63,27 +62,20 @@ function draw() {
       const fog = fogOf(center[2]);
       groundCells.push({ i, center, pts, fog });       // filled after the loop, lowest terrain first (smooth borders)
 
-      if (i === hover) edges.push({ type: "hover", x: cx, y: cy });
-      if (showEdge) {
-        const oq = q - cq, or = r - cr;
-        for (let k = 0; k < 6; k++) {
-          const nq = q + DIRS[k][0], nr = r + DIRS[k][1], [aq, ar] = canon(nq, nr);
-          if (nq - aq !== oq || nr - ar !== or) edges.push({ a: pts[k], b: pts[(k + 1) % 6], fog });
-        }
-      }
+      if (i === hover) hovers.push({ type: "hover", x: cx, y: cy });
       // fixed elements of this cell (in this copy of the world)
-      if (showElements && center[2] > 0.3) for (const o of objs(i)) {
+      if (center[2] > 0.3) for (const o of objs(i)) {
         const item = { type: o.type, x: cx + o.ox, y: cy + o.oy, i: o.sem, o, fog };
         (DEF[o.type]?.layer === "flat" ? flats : LOW.has(o.type) ? lows : standing).push(item);
         if (DEF[o.type]?.leaf && DRAW[DEF[o.type].leaf]) flats.push({ ...item, type: DEF[o.type].leaf });   // e.g. the lotus sits on a water lily leaf
       }
-      const y = showElements && world.outcropAt[i] >= 0 && world.outcrops[world.outcropAt[i]];
+      const y = world.outcropAt[i] >= 0 && world.outcrops[world.outcropAt[i]];
       if (y && y.anchor === i && center[2] > 0.26) standing.push({ type: y.type, x: cx + y.ox, y: cy + y.oy, i, outcropAt: y, fog });
     }
   }
   drawGround(groundCells);
   // animals (the copy closest to the camera)
-  if (showElements) for (const a of world.animals) {
+  for (const a of world.animals) {
     let [x, y] = nearCamera(a.x, a.y);
     if (a.heldBy) { x += Math.sin(performance.now() / 45) * 0.05; y += Math.cos(performance.now() / 60) * 0.03; }   // in a predator's jaws: it thrashes
     const p = project(x, y);
@@ -97,15 +89,10 @@ function draw() {
   // low layer: flowers and stones (almost at ground level)
   for (const it of lows) { it.p = project(it.x, it.y); if (it.p) { ctx.globalAlpha = 1 - it.fog; DRAW[it.type]?.(it); } }
   ctx.globalAlpha = 1;
-  for (const b of edges) {
-    if (b.type === "hover") {
-      ctx.beginPath(); groundEllipse(b.x, b.y, CELL_R * 0.85, CELL_R * 0.85, 0, 0, TAU, 32);   // the cell under the mouse: a soft light circle
-      ctx.fillStyle = "rgba(255,255,255,.16)"; ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 2; ctx.stroke();
-    } else {
-      ctx.beginPath(); ctx.moveTo(b.a[0], b.a[1]); ctx.lineTo(b.b[0], b.b[1]);
-      ctx.strokeStyle = `rgba(227,179,65,${0.9 * (1 - b.fog)})`; ctx.lineWidth = 2.5 * Math.min(b.a[2], 1.6); ctx.stroke();
-    }
+  for (const b of hovers) {                           // the cell under the mouse: a soft light circle
+    ctx.beginPath(); groundEllipse(b.x, b.y, CELL_R * 0.85, CELL_R * 0.85, 0, 0, TAU, 32);
+    ctx.fillStyle = "rgba(255,255,255,.16)"; ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 2; ctx.stroke();
   }
   drawRoute();
   drawPlacementPreview();
@@ -159,7 +146,6 @@ function draw() {
   ctx.globalAlpha = 1;
   drawWildfire([...lows, ...sorted]);                 // flames over what is burning
 
-  $("tilt").value = cam.tilt; $("rot").value = cam.rot;
   drawFlyingAxe();
   drawClouds();
   drawDarkness();

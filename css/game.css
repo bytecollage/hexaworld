@@ -9,23 +9,15 @@ body { display: flex; flex-direction: column; background: var(--bg); color: var(
 .group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .heading { color: var(--sub); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
 .lbl { color: var(--sub); }
-.stepper { display: flex; align-items: center; border: 1px solid var(--edge); border-radius: 6px; overflow: hidden; }
-.stepper button { min-width: 28px; height: 28px; border: 0; background: #2a313a; color: var(--txt); font-size: 14px; cursor: pointer; }
-.stepper button:hover:not(:disabled) { background: #36404b; }
-.stepper button:disabled { opacity: .35; cursor: default; }
-.stepper output { min-width: 34px; text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; }
-input[type=range] { width: 80px; accent-color: var(--accent); }
 .btn, .tool { height: 28px; padding: 0 9px; border: 1px solid var(--edge); border-radius: 6px;
                 background: #2a313a; color: var(--txt); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
 .btn:hover, .tool:hover { background: #36404b; }
 .tool.active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
 label.chk { display: inline-flex; align-items: center; gap: 6px; color: var(--sub); cursor: pointer; }
 
 main { flex: 1; min-height: 0; position: relative; overflow: hidden; touch-action: none; }
 #view { width: 100%; height: 100%; display: block; cursor: grab; }
 #view.dragging { cursor: grabbing; }
-#view.painting { cursor: crosshair; }
 
 /* every medal on the clock rim has the same outer diameter, the season one too (MEDAL in clock.js) */
 :root { --medal: 32px; }

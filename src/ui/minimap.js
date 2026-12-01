@@ -76,5 +76,5 @@ mini.addEventListener("click", e => {
   const b = mini.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
   cam.tx = ((e.clientX - b.left) * dpr - mini.width / 2) / mScale;
   cam.ty = ((e.clientY - b.top) * dpr - mini.height / 2) / mScale;
-  $("follow").checked = false; normalizeCamera();
+  view.follow = false; normalizeCamera();
 });

@@ -33,10 +33,4 @@ function updateRegrowth() {
     return false;
   });
 }
-function removeOutcrop(id) {
-  const y = world.outcrops[id];
-  if (!y || y.removed) return;
-  y.removed = true;
-  for (const i of y.cells) { world.outcropAt[i] = -1; world.colors[i] = colorOf(i); miniHex(i); }
-}
 const blocked = i => i === undefined || isWater(terrain(i)) || world.outcropAt[i] >= 0 || !!world.houseAt?.has(i) || !!world.fenceAt?.has(i);   // cannot be walked on
