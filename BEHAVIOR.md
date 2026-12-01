@@ -135,7 +135,7 @@ Every world has its own weather, always the same for the same world (it comes fr
 | Things on the ground (left by a fallen house) | what they are | the whole stack | — |
 | Fallen fruit, coconuts and pine cones | 🍎 Fruit · 🥥 Coconuts · 🌰 Pine cones | 1 each | — |
 
-  - A notice says what was gathered (for example "I got 3 wood, 2 stones").
+  - What was gathered is **not announced** (the inventory shows it), so the character's pointers are not covered; only "I cannot carry any more" is said when something does not fit. Cutting meat is not announced either.
   - If already on that cell, it gathers without moving.
   - What you gather is no longer there for the animals: you compete with them for berries, flowers and tall grass.
   - **If it does not fit in the inventory, it is not gathered** (it stays on the ground) and a notice appears; chopping or cutting meat do not start without room either.

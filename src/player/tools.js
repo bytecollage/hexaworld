@@ -40,7 +40,7 @@ function updateFellings() {
     store(t.material, t.wood);
     const [type, n] = t.fruits; if (n > 0) store(type, n);
     removeObject(t.o);
-    notify(`Timber! I got ${t.wood} ${RESOURCE_NAME[t.material].toLowerCase()}` + (n > 0 ? ` and ${n} ${RESOURCE_NAME[type].toLowerCase()}` : ""));
+    notify("Timber!");                                  // what it gave is not said (the inventory shows it)
     return false;
   });
 }
@@ -82,7 +82,7 @@ function cutMeatNow(a) {
   const n = MEAT[a.type] ?? 1;
   a.toRemove = true;                                    // no carcass left
   store("meat", n); wearTool("knife");
-  notify(`I got ${n} meat${partsOf(a)}`);
+  partsOf(a);                                           // hide and bones too (not said: the inventory shows it)
 }
 const animalParts = species => ANIMAL_PARTS.map(d => [d.id, species[d.animalPart.field]]);
 function partsOf(a) {                                   // hide and bones (the `hide`, `bones` traits) go with the meat
@@ -141,7 +141,7 @@ function killWithKnifeNow(a) {
   a.toRemove = true;
   recordDeath(a, "hunted by the character");
   store("meat", MEAT[a.type] ?? 1); wearTool("knife");
-  notify(`I got ${MEAT[a.type] ?? 1} meat${partsOf(a)}`);
+  partsOf(a);
 }
 function grabNow(a) {                                 // frogs and turtles (the `grab` trait): by hand, alive; with the knife in the hand, meat
   if (inHand() !== "knife") { takeAliveNow(a); return; }

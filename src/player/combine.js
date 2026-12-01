@@ -50,7 +50,7 @@ function butcherLive(z, type) {
   const e = SPECIES[type], a = { type, born: ind.born ?? 0 }, n = e.grab ? e.grab.meat(a) : MEAT[type] ?? 1;   // turtles: by their size
   recordDeath(a, "hunted by the character");
   giveTo(z, "meat", n); wearTool("knife");
-  notify(`I got ${n} meat${z === "inv" ? partsOf(a) : partsInto(z, a)}`);
+  if (z === "inv") partsOf(a); else partsInto(z, a);   // hide and bones too (not said)
 }
 function partsInto(z, a) {                             // hide and bones of an animal killed in a container: into that container
   const e = SPECIES[a.type], got = [];

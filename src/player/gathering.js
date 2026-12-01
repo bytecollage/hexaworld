@@ -39,7 +39,5 @@ function harvestAtNow(i) {                           // gathers everything harve
     if (o.wear) keepWear(h.gives, o.wear);               // e.g. the thrown axe keeps its wear
     if (h.remove) removeObject(o); else h.take(o);
   }
-  const parts = Object.entries(done).map(([t, n]) => `${n} ${(RESOURCE_NAME[t] || t).toLowerCase()}`);
-  if (parts.length) notify("I got " + parts.join(", ") + (full ? " (I cannot carry more)" : ""));
-  else if (full) notify(SAY.full);
+  if (full) notify(SAY.full);                          // what was gathered is not said (the inventory shows it; pointers speak instead)
 }
