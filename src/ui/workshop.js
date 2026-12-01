@@ -64,6 +64,9 @@ function openWorkbench() {                             // a click on a workbench
 const WORKSHOP_GROUPS = [["fire", "campfire", "Fire"], ["crafts", "craftsGroup", "Crafts"], ["containers", "chest", "Containers"], ["tools", "toolsGroup", "Tools"],
                          ["construction", "constructionGroup", "Construction"], ["workbench", "workbench", "Workbench"]];
 const APPEAR_MS = 700;                                  // a new rung's animation
+const PULSE_MS = 1500, groupPulseAt = {}, shownBefore = {};   // a rung that shows something new after a learning pulses
+let pulseArmed = false;
+function armRungPulse() { pulseArmed = true; }          // the next render compares what each rung shows (badges.js)
 const groupAppearedAt = {};
 const workshopProduct = id => !DEF[id].biomes || activeInBiome(DEF[id]);
 // made at a station with `hiddenAway` (the workbench): not in the menu away from one (test map too)
@@ -88,6 +91,10 @@ function renderWorkshop() {                             // one rung per group; o
     const buildButtons = buildIds.map(id => `<button class="slot recipe ${canBuild(id) ? "ready" : ""} ${buildMode === id ? "building" : ""}" data-build="${id}"
             title="${BUILDS[id].name} — ${recipeText(BUILDS[id])}\n${BUILDS[id].text}${needsText(BUILDS[id])}${canBuild(id) ? "" : whyNot(BUILDS[id])}">${RECIPE_ICON[id]}</button>`);   // builds: the next click on the world chooses where
     const recipes = RECIPES.filter(r => r.group === g && recipeShown(r));
+    const ids = [...recipes.map(r => r.id), ...buildIds], before = shownBefore[g];
+    shownBefore[g] = ids;
+    if (pulseArmed && before?.length && ids.some(id => !before.includes(id))) groupPulseAt[g] = now;   // a rung already there gained something
+    const pulseAge = now - (groupPulseAt[g] ?? -Infinity), pulse = pulseAge < PULSE_MS ? ` pulse" style="animation-delay:${-Math.round(pulseAge)}ms` : "";
     const anyReady = recipes.some(canMake) || buildIds.some(canBuild);
     const options = recipes.map(r => {
       const ok = canMake(r);
@@ -99,10 +106,11 @@ function renderWorkshop() {                             // one rung per group; o
     groupAppearedAt[g] ??= now;
     const age = now - groupAppearedAt[g], appear = age < APPEAR_MS ? ` appear" style="animation-delay:${-Math.round(age)}ms` : "";
     const queued = expanded ? 0 : recipes.reduce((s, r) => s + queuedCount(r.id), 0);   // folded: the group shows what is queued in it
-    rows.push(`<div class="row-workshop${appear}"><button class="slot group ${anyReady ? "ready" : ""} ${expanded ? "expanded" : ""}" data-group="${g}"
+    rows.push(`<div class="row-workshop${appear}"><button data-group="${g}" class="slot group ${anyReady ? "ready" : ""} ${expanded ? "expanded" : ""}${pulse}"
         title="${name}${anyReady ? "" : " (missing materials)"}">${RECIPE_ICON[icon]}${queued ? `<span class="queue">${queued}</span>` : ""}</button>` +
       (expanded ? `<div class="dropdown">${options.join("")}</div>` : "") + `</div>`);
   }
+  pulseArmed = false;
   const el = $("workshop"), wasEmpty = el.classList.contains("empty");
   el.classList.toggle("empty", !rows.length);                   // no rung yet: the ladder is not there at all
   el.innerHTML = rows.length ? rows.join("") + `<div class="rung-end"></div>` : "";

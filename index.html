@@ -57,6 +57,11 @@
     <div class="head"><b>Population</b><span id="populationDay"></span><span class="hint">P to close</span></div>
     <canvas id="populationChart"></canvas>
   </div>
+  <div class="badges" id="badges">
+    <div class="head"><b>Knowledge</b><span id="badgesCount"></span><span class="hint">B to close</span></div>
+    <div class="badge-grid" id="badgeGrid"></div>
+  </div>
+  <div class="badge-earned" id="badgeEarned"></div>
   <div class="fps" id="fps" hidden></div>
   <div class="options" id="options">
     <div class="head"><b>Options</b><span class="hint">O to close</span></div>
@@ -90,7 +95,7 @@
 </main>
 
 <footer class="inventory" id="inventory"
-        title="Click: walk · WASD: walk that way · drag/arrows: move view · right click+drag: turn/tilt · Q/E: turn · R/F: tilt · right click: drop what is in the hand · wheel: zoom · M: map · C: find the character · O: options · P: population"></footer>
+        title="Click: walk · WASD: walk that way · drag/arrows: move view · right click+drag: turn/tilt · Q/E: turn · R/F: tilt · right click: drop what is in the hand · wheel: zoom · M: map · C: find the character · O: options · P: population · B: knowledge"></footer>
 
 <script src="src/core/hex.js"></script>
 <script src="src/core/dom.js"></script>
@@ -139,6 +144,7 @@
 <script src="src/render/night.js"></script>
 <script src="src/render/clouds.js"></script>
 <script src="src/ui/workshop.js"></script>
+<script src="src/ui/badges.js"></script>
 <script src="src/render/camera.js"></script>
 <script src="src/render/scene.js"></script>
 <script src="src/render/primitives.js"></script>

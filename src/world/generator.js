@@ -91,6 +91,7 @@ function generate() {
   world.colors = world.cells.map((_, i) => colorOf(i));   // rocky ground under the outcrops
   placeAnimals();
   placeCharacter();
+  if (world.testMap && typeof learnEverything === "function") learnEverything();   // the test map knows everything
   view.follow = true;                                  // a new world starts with the camera following the character
   renderMinimapBase();
 }
