@@ -136,15 +136,14 @@ function floodRing(r) {
   for (const i of cells) { if (player.i === i && !player.inside) continue; pushOut(i); }   // land animals step out of the water
   muddyShore(r);
 }
-// the wetland (world.wetland: a low meadow, src/world/generator.js) fills with water during the rain and keeps it some
-// days; it dries from its edges inward, leaving mud that dries back into low meadow
+// the wetlands (world.wetlands: low meadows, src/world/generator.js) fill with water during the rain and keep it some
+// days; each dries from its edges inward, leaving mud that dries back into low meadow
 function floodWetland(r, step) {
-  const wl = world.wetland; if (!wl) return;
   const floods = world.weather.floods, low = biome().terrains.lowland, cells = [];
-  for (const i of cellsAround(wl.center, Math.ceil(wl.radius * BLOB_STRETCH) + 3)) {
+  for (const wl of world.wetlands || []) for (const i of cellsAround(wl.center, Math.ceil(wl.radius * BLOB_STRETCH) + 3)) {
     const mud = floods.findIndex(f => f.i === i && f.mudUntil !== undefined), was = mud >= 0 ? floods[mud].was : terrain(i);
     if (was !== low || isWater(terrain(i)) || objs(i).length || world.houseAt.has(i) || world.fenceAt?.has(i)) continue;
-    const k = Math.min(1, blobReach(i, wl.center, WETLAND.salt) / (wl.radius + 1));   // 0 in the middle … 1 at the edge
+    const k = Math.min(1, blobReach(i, wl.center, wl.salt) / (wl.radius + 1));   // 0 in the middle … 1 at the edge
     if (step === 0 && k > 0.6) continue;
     if (mud >= 0) floods.splice(mud, 1);
     floods.push({ i, was, rain: r.key, wetland: true, backAt: r.end + WETLAND_DAYS[0] + (WETLAND_DAYS[1] - WETLAND_DAYS[0]) * (1 - k) * (0.85 + 0.15 * hash(i, 671)) });

@@ -13,54 +13,6 @@ Sizes: S (an afternoon), M (a day or two), L (several days).
 On seed 1 opossums stay at the immigration minimum while the other small mammals do well. Look at where they live
 (near fox burrows?) and what kills them.
 
-## World generation
-
-### W1. More lakes and wetlands on bigger maps (M)
-
-**Why:** a normal map always gets exactly one lake and one wetland. When the radius grows (it is fixed at 100 for
-now) the land grows with the square of the radius, so a fixed count, or one that grows with the radius, leaves big
-maps dry. Water should keep the same density per land area at any size (agreed 2026-12-01: by land area, not by
-radius).
-
-**Rule: a water budget from the land**
-1. Count the continent's land cells after shaping it. `lakes = land / LAND_PER_LAKE`,
-   `wetlands = max(1, land / LAND_PER_WETLAND)`. Calibrate both constants so that a radius-100 map gives exactly
-   1 lake and 1 wetland (so today's maps and the fingerprint baselines do not change). A seed with a smaller
-   continent gets less water.
-2. **Fractions**, the same for lakes and wetlands: the whole part gives pieces of normal size; a remainder of
-   **0.5 or more** adds one more piece with that fraction of the normal area (0.7 → a lake at 70%); a remainder under
-   0.5 is shared among the other pieces, which grow a little. So no piece is tiny (half a lake has a radius of about
-   1.8 reference cells, above `LAKE.minRadius` 1.5).
-3. **Variety:** each piece gets a size factor 0.8-1.2 from the seed, then they are scaled back so the total stays the
-   budget.
-4. **Placement, one piece after another:**
-   - the first lake where it goes now (central part of the continent, far from the sea);
-   - each next lake at the land cell farthest from both the sea and the water already placed (spread over the
-     continent, not clustered), keeping `LAKE.seaGap`;
-   - each wetland in open land, 8-30 reference cells from its nearest lake and away from the other wetlands;
-   - lakes left by the noise that pass the size and sea-distance checks count toward the budget by their area; only
-     what is missing is dug.
-
-Expected, with the average land of each size ("1 + 0.6" = one normal piece and one at 60%):
-
-| Radius | Lakes | Wetlands |
-|---|---|---|
-| 100 | 1 | 1 |
-| 150 | 2 (+0.25 shared) | 1 |
-| 200 | 4 | 1 + 0.8 |
-| 250 | 6 (+0.25 shared) | 2 + 0.8 |
-| 300 | 9 | 4 |
-
-**Code:**
-- `world.wetland` becomes a list (`world.wetlands`); `floodWetland` (src/sim/weather.js) floods each one.
-- `shapeFreshWater` (src/world/generator.js) digs in a loop over the budget, each piece with its own `blobReach`
-  outline.
-- The `waterSources` fallback in `generate()` (a lake dug at the land cell farthest from the water) folds into the
-  same budget.
-- BEHAVIOR.md (*World*) and ARCHITECTURE.md (fresh water at generation) describe the rule.
-- Check: a radius-100 map unchanged against the baselines; bigger radii by hand (they need `RADIUS_MAX` raised for
-  the test).
-
 ## Buildings and knowledge *(plan: wait for the review of BUILDINGS_PLAN.md)*
 
 | # | Task | Depends on | Size |
@@ -90,6 +42,7 @@ None open.
 
 ## Done
 
+- W1. More lakes and wetlands on bigger maps: one lake per 17,000 land cells, one wetland per 38,250 (at least one each; radius 100 unchanged). Kept noise lakes count as whole pieces; the `waterSources` fallback stays as it was (it only acts when no fresh water exists).
 - T1. Verb help generated in the element map: ACTION_HELP in src/player/verbs.js; build.js reads it and warns about tool verbs without help (the knife's strike, finish off and better gathering, and the axe's strike, now shown).
 - E2. Beehives that renew themselves: splitting with 6 flowers, swarms when there are fewer hives than at the start. 10 years on seeds 1 and 42: they grow to the cap (11 and 10) and stay there, splits replacing the 15-18 hives lost.
 - E1. Fish that keep their numbers: more fish, spawning into autumn up to 3× the start (`capFills`), immigration from the sea up to 40% in every season, gulls and herons hunting a bit less. 5 years on seeds 1 and 42: fish 50-150 without immigrants, herons 4-5 and gulls 5-7 without starving.
