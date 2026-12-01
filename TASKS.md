@@ -8,28 +8,6 @@ Sizes: S (an afternoon), M (a day or two), L (several days).
 
 ## Ecosystem balance
 
-### E1. Fish that keep their numbers (M)
-
-**Seen** (5-year simulations, seeds 1 and 42, 52-day year):
-- Small fish go from 35 to about 46 in the first summer, then **crash to the immigration minimum (5) in the first
-  autumn** and stay there for good.
-- Once there are only 5, births nearly stop (about 6 a year: two or three pairs).
-- In 5 years on seed 1: 233 fish eaten (gulls 102, herons 57, sharks 44, foxes 15, eagles 13, jaguars 2) against 158
-  born; schools of fish stay at 2.
-- Herons and gulls then live at their own minimum, starving and being replaced by immigrants.
-
-**Why:** fish breed only in spring and summer and by pairs, so a low population cannot come back; their
-predators hunt all year.
-
-**Proposal (to tune in simulations):**
-1. **More fish and more spawning:** a bigger start (about 1.5×), spawning in spring, summer and autumn, bigger
-   litters (fish lay many eggs), a higher carrying capacity.
-2. **The open sea refills the coast:** fish arriving from outside every season (not only in spring) up to a larger
-   minimum (about 40% of the start instead of 15%), as fish swim in from the ocean.
-3. **Less pressure on them:** gulls eat crabs and fish washed up first and fish only when hungry; herons' hunger
-   cycle a bit longer.
-4. Check that herons and gulls then hold their numbers without immigration.
-
 ### E2. Beehives that renew themselves (S)
 
 **Seen:**
@@ -131,6 +109,7 @@ lines). Generate it from the content instead: each verb declares its targets and
 
 ## Done
 
+- E1. Fish that keep their numbers: more fish, spawning into autumn up to 3× the start (`capFills`), immigration from the sea up to 40% in every season, gulls and herons hunting a bit less. 5 years on seeds 1 and 42: fish 50-150 without immigrants, herons 4-5 and gulls 5-7 without starving.
 - T2. Faster fingerprints: each case in its own Chrome, in parallel (quick about 5 min, full about 13 min; same results).
 
 ### 2026-11-30

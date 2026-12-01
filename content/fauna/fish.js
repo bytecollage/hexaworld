@@ -8,8 +8,9 @@ defineFauna({
   life: { min: 1.5 * YEAR_DAYS, max: 2.5 * YEAR_DAYS },
   alert: 1.5,
   asTarget: { hit: 0.8 },                           // small and quick: harder to spear than a school
-  breed: { seasons: [0, 1], pct: 0.9, litter: [6, 10], cap: 1.5, spawning: true },   // they spawn in spring and again in summer, many at a time
-  spawn: { phase: 50, run: ctx => ctx.sow("fish", 45) },
+  breed: { seasons: [0, 1, 2], pct: 0.9, litter: [8, 14], cap: 3, capFills: true, spawning: true },   // they spawn in spring, summer and autumn, many at a time
+  immigration: { minimum: 0.4, winter: true },     // fish swim in from the open sea every season, up to 40% of the start
+  spawn: { phase: 50, run: ctx => ctx.sow("fish", 30) },
   nightRest: "water",                               // still at night wherever it is
   draw(it) {                        // small fish: light silhouette under the water
     const a = it.a, still = a.sleeping ? 0.2 : 1;
