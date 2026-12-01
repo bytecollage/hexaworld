@@ -115,6 +115,9 @@ const CLICK_VERBS = {
     }
   },
   fill({ cell, t }) {
+    if (enables(t, "fill") && TERRAIN[terrain(cell)]?.scoop) {                 // jar on mud: scoop it (5 mud)
+      goAndDo(approachOf([cell]) ?? cell, { type: "scoop", i: cell }); return true;
+    }
     if (enables(t, "fill") && isWater(terrain(cell))) {                          // jar: fresh water from lakes
       if (!world.freshWater[cell]) { notify("Sea water is salty: I need a lake"); return true; }
       goAndDo(blockedForPlayer(cell) ? walkableNeighbor(cell) : cell, { type: "fill" }); return true;

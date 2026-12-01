@@ -29,9 +29,16 @@ function drawFlyingAxe() {                     // the axe spinning to the animal
   ctx.font = `${Math.max(12, scl * 0.45)}px "Apple Color Emoji", sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillText(h.icon || "🪓", 0, 0); ctx.restore();
 }
+// what is drawn of the night: the game's darkness, lighter under a full moon on a clear night and darker under clouds
+// (only the drawing: darkness() itself, which the rules use, does not change)
+function skyDarkness() {
+  const os = darkness(); if (os <= 0 || !world.weather) return os;
+  const clear = weatherNow() === "sunny", k = clear ? 1 - 0.35 * moonPhase().light : 1.12;
+  return Math.min(0.9, os * k);
+}
 function drawDarkness() {
   world.lightsCache = activeLights();
-  const os = darkness();
+  const os = skyDarkness();
   if (os <= 0.01) return;
   const dpr = window.devicePixelRatio || 1;
   if (nightLayer.width !== canvas.width || nightLayer.height !== canvas.height) { nightLayer.width = canvas.width; nightLayer.height = canvas.height; }
@@ -63,4 +70,20 @@ function drawDarkness() {
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 0.8, 0, TAU); ctx.fill();
   }
   ctx.restore();
+}
+// ---- clouds and rain over the view: a grey veil on cloudy and rainy days, and falling streaks while it rains
+function drawWeather() {
+  if (!world.weather) return;
+  const w = weatherNow(); if (w === "sunny") return;
+  const day = 1 - Math.min(1, darkness() / 0.6);
+  if (day > 0) { ctx.fillStyle = `rgba(70,80,96,${(w === "rainy" ? 0.26 : 0.12) * day})`; ctx.fillRect(0, 0, W, H); }
+  if (w !== "rainy") return;
+  const t = performance.now() / 1000, n = Math.round(W * H / 5200), len = 14 + 10 * day, lean = 0.22;
+  ctx.save(); ctx.strokeStyle = `rgba(200,215,235,${0.22 + 0.2 * day})`; ctx.lineWidth = 1; ctx.beginPath();
+  for (let k = 0; k < n; k++) {
+    const sx = (k * 0.6180339) % 1, sp = 0.7 + ((k * 0.7548776) % 1) * 0.6;   // each streak its own column and speed
+    const y = ((t * 900 * sp + k * 97) % (H + 60)) - 30, x = ((sx * (W + 80) + (y + 30) * lean) % (W + 80)) - 40;
+    ctx.moveTo(x, y); ctx.lineTo(x - len * lean, y - len);
+  }
+  ctx.stroke(); ctx.restore();
 }

@@ -56,6 +56,7 @@ function finishTask() {                            // on arrival: chop, cut meat
   if (t.type === "strip" && atPlace(t.i)) { const o = stripTarget(t.i); if (o) work("gather", DEF[o.type].strip.time, () => stripNow(t.i)); }
   if (t.type === "mine" && t.y.cells.some(atPlace)) work("chop", DEF[t.y.type].accepts.mine.time, () => mine(t.y, t.tool), { currentTool: t.tool });
   if (t.type === "fill") work("gather", 1, fillJar);
+  if (t.type === "scoop" && (atPlace(t.i) || player.i === t.i)) work("gather", 1.5, () => scoopMud(t.i));
   if (t.type === "buildHouseTask" && t.h.cells.some(c => world.neighbors[player.i]?.includes(c))) work("build", BUILDS[t.what || "house"].time, () => buildShelter(t.what || "house", t.i), { recipe: t.what || "house" });
   if (t.type === "posts" && t.cells.some(atPlace)) work("build", BUILDS[t.what].time * t.cells.length, () => plantPosts(t.cells, t.what), { recipe: t.what, at: t.cells[t.cells.length - 1] });
   if (t.type === "placeFire" && atPlace(t.i)) work("build", DEF[t.what].recipe.time, () => lightFireAt(t.what, t.i), { recipe: t.what, at: t.i });

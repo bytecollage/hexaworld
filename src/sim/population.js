@@ -29,10 +29,10 @@ const NEST_DAYS = 8;                                       // turtle eggs hatch 
 // length of the seasons. `pct` is the share of pairs that breed in each full round.
 const BREED_ROUND_DAYS = 5;
 const MATURITY_DAYS = 0.5 * YEAR_DAYS;                     // animals that do not grow: able to breed at half a year
-function breedRound(seasonIdx, start, length) {
-  const weight = length / BREED_ROUND_DAYS;
+function breedRound(seasonIdx, start, length, rain = false) {   // rain: the round a rain brings (species with breed.rain)
   for (const [type, e] of Object.entries(SPECIES)) {
-    if (!activeInBiome(e) || !e.breed || !e.breed.seasons.includes(seasonIdx)) continue;
+    if (!activeInBiome(e) || !e.breed || !(rain ? e.breed.rain : e.breed.seasons.includes(seasonIdx))) continue;
+    const weight = rain ? e.breed.rain : length / BREED_ROUND_DAYS;
     const living = world.animals.filter(a => a.type === type && !a.dead && !a.toRemove);
     const coming = world.pendingBirths.filter(p => p.mother.type === type).reduce((s, p) => s + p.n, 0);
     if (e.breed.cap && living.length + coming >= e.breed.cap * Math.max(2, world.initialPopulation[type] || 0)) continue;   // the environment cannot support more
@@ -44,6 +44,24 @@ function breedRound(seasonIdx, start, length) {
     for (const m of mothers) {
       const [lo, hi] = e.breed.litter;
       world.pendingBirths.push({ mother: m, at: start + rnd() * Math.max(0.5, length - 0.5), n: lo + Math.floor(rnd() * (hi - lo + 1)) });
+    }
+  }
+}
+// a rain: frogs breed (a round weighing breed.rain), and if there are fewer than at the start some come to the lakes
+function rainBreeding() {
+  const nowDay = gameDay();
+  breedRound(null, nowDay, 1, true);
+  for (const [type, e] of Object.entries(SPECIES)) {
+    if (!activeInBiome(e) || !e.breed?.rain || e.immigrates === false) continue;
+    const places = world.places?.[type]?.length ? world.places[type] : world.cells.map((_, i) => i).filter(i => e.zone?.(i));   // none at the start: anywhere it can live
+    if (!places.length) continue;
+    const living = world.animals.filter(a => a.type === type && !a.dead && !a.toRemove).length;
+    for (let k = living; k < Math.max(2, world.initialPopulation[type] || 0) && k < living + 3; k++) {
+      const i = places[Math.floor(rnd() * places.length)], [x, y] = toPixel(...world.cells[i]);
+      const a = createAnimal(type, x + (rnd() - 0.5) * 0.4, y + (rnd() - 0.5) * 0.4, { immigrant: true });
+      a.born = nowDay - (e.breed?.maturity ?? MATURITY_DAYS) * (1 + rnd() * 0.5);
+      e.onBorn?.(a, null);
+      world.immigrants = (world.immigrants || 0) + 1; (world.arrived ||= {})[type] = (world.arrived[type] || 0) + 1;
     }
   }
 }

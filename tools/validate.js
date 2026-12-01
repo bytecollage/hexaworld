@@ -10,7 +10,7 @@ const fields = {
   item: "accepts animalPart baitPriority food fuel fuelPriority groundName grovePlacement harvest icon layer materials movedByHouse outcropPlacement place recipe sprouts tool",
   feature: "accepts chart layer outcrop",
   structure: "accepts build hoverable recipe recover shelter station tool workTools",
-  terrain: "beach buildable color cost fertile inland land level shade shallow walk water",
+  terrain: "beach buildable color cost fertile inland land level scoop shade shallow walk water",
   biome: "carcassPlants default noise seasons terrains water waterSources",
 };
 const definitions = new Map();
@@ -23,7 +23,7 @@ const nestedFields = {
   name: "one many",
   grows: "min days",
   life: "min max",
-  breed: "seasons pct litter food cap nest spawning",
+  breed: "seasons pct litter food cap nest spawning maturity rain",
   needs: "thirst hunger dies diet hidden fleeing hungryDiet house shelter winterRest browses",
   spawn: "phase run normalOnly",
   live: "icon name diet needs",

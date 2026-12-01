@@ -7,7 +7,7 @@ defineFauna({
   step: 0.8, speed: 3, wait: [8, 30],
   life: { min: 1.5 * YEAR_DAYS, max: 2.5 * YEAR_DAYS },
   alert: 1.2,
-  breed: { seasons: [0], pct: 0.8, litter: [3, 6], cap: 1.6 },
+  breed: { seasons: [0], pct: 0.8, litter: [3, 6], cap: 1.6, rain: 1 },   // and with every rain (a full round); rain brings frogs back to the lakes
   spawn: {                                          // only in lakes, near their shore
     phase: 40,
     run(ctx) {

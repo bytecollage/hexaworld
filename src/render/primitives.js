@@ -202,7 +202,8 @@ let frameWind = { dir: 0, strength: 0 };
 function updateWind() {
   const d = gameDay() * 3, k = Math.floor(d), f = d - k, s = f * f * (3 - 2 * f);
   const a0 = hash(k, 990) * TAU, a1 = hash(k + 1, 990) * TAU, da = ((a1 - a0 + 3 * Math.PI) % TAU) - Math.PI;
-  frameWind = { dir: a0 + da * s, strength: WIND_SEASON[seasonIndex()] * (0.45 + 0.55 * lerp(hash(k, 991), hash(k + 1, 991), s)) };
+  const windy = world.weather && windyNow() ? 1.7 : 1;   // a windy day (autumn, winter: weather.js): everything bends more
+  frameWind = { dir: a0 + da * s, strength: windy * WIND_SEASON[seasonIndex()] * (0.45 + 0.55 * lerp(hash(k, 991), hash(k + 1, 991), s)) };
 }
 // how much something at `it` bends sideways on the screen right now (in drawing widths): always toward the wind, with gusts
 function windBend(it) {
