@@ -10,7 +10,7 @@ defineFauna({
   hunt: {
     preys: new Set(["fish", "school", "crab"]), cycle: 4, dies: 8, active: "day", mode: "chase",
     view: 6, attack: 1.5, huntSpeed: 2.2, success: 0.35, restTime: 0.25, chaseTime: 6, stealth: 0.5, reach: 0.6,
-    huntsFrom: 0.4, soar: 3, perch: 0,                      // hunts as soon as it is a bit hungry; circles 3 cells around its beach
+    huntsFrom: 0.6, soar: 3, perch: 0,                      // hunts only when fairly hungry; circles 3 cells around its beach
     fishInShallowOnly: true,                        // it only catches fish in shallow water: medium depth is their refuge
   },
   breed: { seasons: [0], pct: 0.4, litter: [1, 2], food: true, cap: 1.6 },
