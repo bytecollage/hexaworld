@@ -52,7 +52,7 @@ const nestedFields = {
   recipe: "group text cost time order requires station container lasts placement hidden",
   build: "placement requires tools text label cost time order group hidden",
   shelter: "life decayFrom storage shape",
-  terrains: "inland shore shallow medium deep",
+  terrains: "inland shore shallow medium deep lowland",
   noise: "forest meadow floral",
   carcassPlants: "large small",
   place: "order terrain match chance fallback",

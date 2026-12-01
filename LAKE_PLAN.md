@@ -1,6 +1,6 @@
 # Plan: a guaranteed lake of useful size, near the middle of the continent and away from the sea (and a wetland)
 
-Status: **pending** (agreed on 2026-11-30, to be done in its own pull request). Read [ARCHITECTURE.md](ARCHITECTURE.md) and
+Status: **implemented** on 2026-11-30 (`shapeFreshWater` in src/world/generator.js, `floodWetland` in src/sim/weather.js); this document stays as the record of why and how. Not done: a bigger or second lake on very large worlds. Read [ARCHITECTURE.md](ARCHITECTURE.md) and
 [BEHAVIOR.md](BEHAVIOR.md) first.
 
 ## The problem

@@ -1,7 +1,7 @@
 // The original island ecosystem.
 defineBiome({
   id: "temperate", name: "Temperate", default: true,
-  terrains: { inland: "grass", shore: "sand", shallow: "water", medium: "medium", deep: "deep" },
+  terrains: { inland: "grass", shore: "sand", shallow: "water", medium: "medium", deep: "deep", lowland: "lowland" },
   noise: { forest: [3, 5], meadow: [4, 4], floral: [5, 3] },
   carcassPlants: { large: ["tallGrass", "tallGrass", "flowers"], small: ["tallGrass", "flowers"] },
   water: "lake",

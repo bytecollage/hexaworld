@@ -243,13 +243,13 @@ function pickAt(sx, sy) {                     // { x, y, cell } on the ground fo
 // ---- smooth terrain borders: where cells of different terrain meet, the hexagon zigzag is rounded off (corner cutting).
 //      At each corner shared by 3 cells, the corner of the highest terrain is cut with a curve and the corner of the lowest
 //      is filled with one, so the border runs through the middle of each edge in soft arcs instead of along the hexagons.
-const groundLevel = i => world.outcropAt[i] >= 0 ? 6 : TERRAIN[terrain(i)].level;   // outcrops: rocky ground above grass (5)
+const groundLevel = i => world.outcropAt[i] >= 0 ? 7 : TERRAIN[terrain(i)].level;   // outcrops: rocky ground above grass (6)
 function groundStyle(i, fog) {
   const [r, g, b] = world.colors[i];
   return `rgb(${r + (BACKGROUND[0] - r) * fog | 0},${g + (BACKGROUND[1] - g) * fog | 0},${b + (BACKGROUND[2] - b) * fog | 0})`;
 }
 function drawGround(cells) {
-  const byLevel = Array.from({ length: Math.max(6, ...Registry.terrains.map(d => d.level)) + 1 }, () => []);
+  const byLevel = Array.from({ length: Math.max(7, ...Registry.terrains.map(d => d.level)) + 1 }, () => []);
   for (const c of cells) { c.l = groundLevel(c.i); byLevel[c.l].push(c); }
   for (const list of byLevel) for (const c of list) groundCell(c);
 }

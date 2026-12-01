@@ -21,6 +21,7 @@ const CLOUDS_AROUND_RAIN = [0.5, 0.3];                // days cloudy before and 
 const RAIN_SPREAD = 0.5;                              // a rain makes this share of the spring spreading happen again (tall grass)
 const FLOOD_RISE = [0.25, 0.65];                      // parts of a rain when the first and the second ring of shore go under
 const FLOOD_BACK = [1, 2];                            // days after the rain until the water is back (second ring first)
+const WETLAND_DAYS = [3, 5];                          // days after the rain the wetland keeps its water: its edges dry first, its middle last
 const MUD_DAYS = 6;                                   // mud nobody scooped dries back into its ground (sand, grass) these days after the water went back
 
 // the rains of a year: one in the first days of spring, then 2 or 3 more spread until the end of summer; each lasts
@@ -87,6 +88,11 @@ function updateWeather() {
     for (let ring = w.done[r.key]; typeof ring === "number" && ring < r.rings && d >= r.start + (r.end - r.start) * FLOOD_RISE[ring]; ring = w.done[r.key]) {
       floodRing(r); w.done[r.key] = ring + 1;
     }
+    const wk = r.key + ":wetland";                       // the wetland fills during the rain: its middle first, then all of it
+    if (typeof w.done[r.key] === "number") w.done[wk] ??= 0;
+    for (let step = w.done[wk]; typeof step === "number" && step < 2 && d >= r.start + (r.end - r.start) * FLOOD_RISE[step]; step = w.done[wk]) {
+      floodWetland(r, step); w.done[wk] = step + 1;
+    }
   }
   const changed = [];
   w.floods = w.floods.filter(f => {
@@ -111,8 +117,9 @@ function rainStarts(r) {                              // frogs breed, plants gro
 }
 // the lake rises one ring of cells: free land cells next to the lake (no plant, item or build on them) go under water
 function floodRing(r) {
-  const cells = [];
+  const cells = [], wet = new Set(world.weather.floods.filter(f => f.wetland && f.mudUntil === undefined).map(f => f.i));
   for (let i = 0; i < world.cells.length; i++) {
+    if (world.lakeEdge[i] && world.neighbors[i].every(j => j === undefined || !world.lake[j] || wet.has(j))) continue;   // the wetland's water does not rise beyond it
     if (!world.lakeEdge[i] || isWater(terrain(i)) || world.outcropAt[i] >= 0 || world.houseAt.has(i) || world.fenceAt?.has(i) || objs(i).length) continue;
     if (world.neighbors[i].some(j => j !== undefined && isWater(terrain(j)) && !world.lake[j])) continue;   // never into the sea: the lake would turn salty
     cells.push(i);
@@ -128,6 +135,24 @@ function floodRing(r) {
   groundChanged(cells);
   for (const i of cells) { if (player.i === i && !player.inside) continue; pushOut(i); }   // land animals step out of the water
   muddyShore(r);
+}
+// the wetland (world.wetland: a low meadow, src/world/generator.js) fills with water during the rain and keeps it some
+// days; it dries from its edges inward, leaving mud that dries back into low meadow
+function floodWetland(r, step) {
+  const wl = world.wetland; if (!wl) return;
+  const floods = world.weather.floods, low = biome().terrains.lowland, cells = [];
+  for (const i of cellsAround(wl.center, wl.radius + 2)) {
+    const mud = floods.findIndex(f => f.i === i && f.mudUntil !== undefined), was = mud >= 0 ? floods[mud].was : terrain(i);
+    if (was !== low || isWater(terrain(i)) || objs(i).length || world.houseAt.has(i) || world.fenceAt?.has(i)) continue;
+    const k = Math.min(1, wrapDistance(i, wl.center) / (wl.radius + 1));   // 0 in the middle … 1 at the edge
+    if (step === 0 && k > 0.6) continue;
+    if (mud >= 0) floods.splice(mud, 1);
+    floods.push({ i, was, rain: r.key, wetland: true, backAt: r.end + WETLAND_DAYS[0] + (WETLAND_DAYS[1] - WETLAND_DAYS[0]) * (1 - k) * (0.85 + 0.15 * hash(i, 671)) });
+    world.painted.set(i, biome().terrains.shallow); cells.push(i);
+  }
+  if (!cells.length) return;
+  groundChanged(cells);
+  for (const i of cells) { if (player.i === i && !player.inside) continue; pushOut(i); }
 }
 // while it rains the sand of the lake's shore (its 2 cells next to the water) turns into mud, with whatever lies on it;
 // the mud stays after the rain and dries back into sand MUD_DAYS after the water has gone back

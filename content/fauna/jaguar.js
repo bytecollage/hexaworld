@@ -11,7 +11,7 @@ defineFauna({
   hunt: {
     preys: new Set(["deer", "peccary", "coati", "armadillo", "rabbit", "fish", "school"]), cycle: 8, dies: 18, active: "always", mode: "chase",
     view: 9, attack: 2.5, huntSpeed: 4, success: 0.3, restTime: 2, chaseTime: 10, radius: 5, sates: 0.6,
-    wades: 2,                                       // into shallow water up to 2 cells from the shore, after fish
+    wades: 2,                                       // into shallow water up to 2 cells from the shore, after fish; anywhere in shallow water after the character (at half speed)
     groundBirds: true,                              // and birds standing on the ground (gulls on the beach, vultures at a carcass, herons ashore)
     hungryBig: true,                                // it only attacks healthy deer and peccaries when very hungry
     threatensPlayer: "stalk",                       // in the dark it stalks, charges and attacks the character
