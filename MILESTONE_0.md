@@ -1,6 +1,7 @@
 # Milestone 0 — Hands, crafts, stone tools, workbench
 
-Status: **reviewed, ready to implement** (2026-12-01). The details and implementation tasks of milestone 0 of
+Status: **implemented** on the branch `feature/milestone-0` (2026-12-01), one commit per task (M0.1-M0.9); waiting for
+the manual test, then the fingerprints (new baselines: M0.9 changes world generation) and the pull request to `release`. The details and implementation tasks of milestone 0 of
 [BUILDINGS_PLAN.md](BUILDINGS_PLAN.md) (read its sections *The rule of knowledge and the milestones*, *Milestones*
 and *Knowledge badges, hints and the menu* first). Nothing here is implemented yet.
 
