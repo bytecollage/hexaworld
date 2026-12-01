@@ -3,7 +3,8 @@
 //  to learn next. Pointers are content: `pointers: [{ on, lines, leadsTo, carrying }]` on an item or structure:
 //    on: "get"    said when the character gets that item (gathered, cut, made…);
 //    on: "carry"  said when the character starts carrying all of `carrying` (a requirement expression);
-//    on: "dusk"   said at dusk, outdoors and without light.
+//    on: "dusk"   said at dusk, outdoors and without light;
+//    on: "near"   said when the character is within `reach` reference cells of one lying in the world (a coconut on the sand).
 //  leadsTo: what it points to (a requirement expression; default: the definition itself). A pointer is said each time its
 //  moment comes, at most once every POINTER_WAIT real seconds, until what it leads to is known; then never again.
 // =====================================================================================
@@ -37,6 +38,9 @@ function obtained(type) {                             // the character got somet
 let duskSaidDay = -1, nightClock = null;
 function watchKnowledge() {
   if (world.testMap || player.dead || player.i < 0) return;
+  for (const p of pointerList()) if (p.on === "near" && !(p.goal && meetsRequires(p.goal, knows))) {   // one lying close by
+    if (cellsAround(player.i, cellsFor(p.reach || 3)).some(i => objs(i).some(o => o.type === p.of))) sayPointer(p);
+  }
   for (const p of pointerList()) if (p.on === "carry") {
     const now = meetsRequires(p.holding, t => amountOf(t) > 0);
     if (now && !p.was) sayPointer(p);

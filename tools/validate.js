@@ -54,7 +54,7 @@ const nestedFields = {
   recipe: "group text cost time order requires station container lasts placement hidden",
   build: "placement requires tools text label cost time order group hidden station",
   station: "traits reach name workTools lit hiddenAway",
-  pointers: "on lines leadsTo carrying",
+  pointers: "on lines leadsTo carrying reach",
   shelter: "life decayFrom storage shape",
   terrains: "inland shore shallow medium deep lowland",
   noise: "forest meadow floral",
@@ -129,7 +129,7 @@ for (const d of knowledge.values()) {
   check(!!d.name && !!d.todo, `${d.id}: knowledge needs a name and a todo`);
 }
 for (const d of definitions.values()) for (const p of d.pointers || []) {   // pointers (src/player/knowledge.js)
-  check(["get", "carry", "dusk"].includes(p.on), `${d.id}: unknown pointer moment ${p.on}`);
+  check(["get", "carry", "dusk", "near"].includes(p.on), `${d.id}: unknown pointer moment ${p.on}`);
   check(Array.isArray(p.lines) && p.lines.length > 0, `${d.id}: a pointer needs lines`);
   for (const [field, text] of [["leadsTo", p.leadsTo], ["carrying", p.carrying]]) if (text) {
     try { for (const id of requiresNames(parseRequires(text))) check(definitions.has(id), `${d.id}: pointer ${field} names unknown ${id}`); }

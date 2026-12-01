@@ -5,6 +5,7 @@ const OPEN_COCONUT = { take: 1, gives: "openCoconut", amount: 1, time: 1.5, lear
   say: ["This water tastes good", "Fresh water, at last", "That was refreshing", "Sweet coconut water… delicious"] };
 defineItem({
   pointers: [   // clues in the character's voice (src/player/knowledge.js)
+    { on: "near", reach: 3, leadsTo: "crackedCoconut", lines: ["Coconuts under that palm… I wonder what is inside", "Those coconuts on the sand… they could be worth picking up", "A coconut over there. I could take it and crack it open"] },
     { on: "get", leadsTo: "crackedCoconut", lines: ["Looks like this has some water inside", "I can hear water inside this", "Maybe I can open this… with a stone?"] },
   ],
   id: "coconut",
