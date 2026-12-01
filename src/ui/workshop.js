@@ -72,7 +72,8 @@ const recipeShown = r => workshopProduct(r.id) && !r.hidden && carriedFits(r) &&
 const buildShown = id => workshopProduct(id) && !BUILDS[id].hidden && !awayFromStation(BUILDS[id]) && (world.testMap || known.has(id) || learned(BUILDS[id]) && hasMaterials(BUILDS[id]));   // hidden: not available yet (the house)
 const whyNot = r => !learned(r) ? `\n(first: ${learnWords(r)})` : !hasTool(r) ? `\n(carry ${orList(r.tools)})`
   : missingWorkTools(r).length ? `\n(carry ${andList(missingWorkTools(r).map(t => an(nameOf(t))))} to work at ${stationName(r.station)})`
-  : !hasMaterials(r) ? "\n(missing materials)" : !atStation(r) ? `\n(go next to ${stationName(r.station)})` : "";
+  : !hasMaterials(r) ? "\n(missing materials)" : !atStation(r) ? `\n(go next to ${stationName(r.station)})`
+  : !litFor(r) ? "\n(too dark: I need the light of a fire or a torch)" : "";
 const needsText = r => (r.need ? `\nLearned from: ${describeRequires(r.need, nameOf)}` : "") + (r.tools ? `\nTool: ${orList(r.tools)}` : "");
 function dropLadder() {                                 // (re)plays the ladder falling from the clock
   for (const g in groupAppearedAt) delete groupAppearedAt[g];

@@ -21,6 +21,8 @@ const SAY = {
   missed:      ["Missed! It ran off", "So close… it got away", "Missed!"],
   torchLit:    ["Some light for the night", "Better with a little light", "Now I can see a bit"],
   torchOut:    ["My torch went out", "Darkness again… the torch is out"],
+  tooDark:     ["It is too dark to work here", "I need some light to see what I am doing", "I cannot see my hands… I need a fire or a torch"],
+  darkStop:    ["It got too dark to keep working", "I cannot see anymore: I need some light", "Too dark now… I stop"],
   crafted:     [n => `I made ${an(n)}`, n => `Done: ${an(n)}`, n => `That ${n} came out well`],
 };
 const sayText = (text, args) => {                   // a string, or a list of options (strings or functions of args): one at random

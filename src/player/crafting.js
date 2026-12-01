@@ -73,6 +73,9 @@ function stationNear(trait) {                        // a working station with t
 const atStation = r => !r.station || !!stationNear(r.station);
 const workToolsOf = r => !r.station ? [] : ((stationNear(r.station) && stationOf(stationNear(r.station))) || stationsWith(r.station)[0]?.station)?.workTools || [];
 const missingWorkTools = r => workToolsOf(r).filter(t => amountOf(t) === 0);
+// working at a station needs light: by day always; at dusk and at night inside the light of a fire or with the torch in the hand
+const stationLit = () => currentPhase().name === "Day" || characterLit() || (inHand() === "torch" && !player.inside);
+const litFor = r => !r.station || stationLit();
 const upgrades = new Set();                          // carried containers made (basket, backpack): only one at a time
 let basket = null, basketMadeAt = 0, basketType = null;   // the carried container: how many slots it adds (null until one is made), when, and which one
 const carriedFits = r => !r.container || !basket || r.container > basket;   // a container is made only if it is bigger than the one carried
@@ -93,12 +96,13 @@ const learnWords = r => describeRequires(toLearn(r), id => KNOWLEDGE[id]?.todo |
 const hasTool = r => !r.tools || r.tools.some(t => amountOf(t) > 0);
 const orList = l => l.map(t => an(nameOf(t))).join(" or ");
 const andList = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1];
-const canMake = r => workshopProduct(r.id) && !r.hidden && learned(r) && hasTool(r) && hasMaterials(r) && atStation(r) && !missingWorkTools(r).length && carriedFits(r);
+const canMake = r => workshopProduct(r.id) && !r.hidden && learned(r) && hasTool(r) && hasMaterials(r) && atStation(r) && !missingWorkTools(r).length && litFor(r) && carriedFits(r);
 const cannotMake = r => !learned(r) ? `I do not know how yet: first I have to ${learnWords(r)}`
   : !hasTool(r) ? `I need ${orList(r.tools)} with me for that`
   : !hasMaterials(r) ? `For ${an(r.name.toLowerCase())} I need ${recipeText(r)}`
   : !atStation(r) ? `I have to be next to ${stationName(r.station)} for that`
   : missingWorkTools(r).length ? `To work at ${stationName(r.station)} I need my ${andList(missingWorkTools(r).map(nameOf))}`
+  : !litFor(r) ? sayText(SAY.tooDark, [])
   : !carriedFits(r) ? `I already carry a ${nameOf(basketType)}`
   : `I cannot make that now`;
 function spend(type, n) {                            // takes n out of the inventory slots of that type, in order (and if it is not enough, from the hand); frees what becomes empty

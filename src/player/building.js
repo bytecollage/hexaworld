@@ -58,7 +58,7 @@ function pushOut(c) {                                 // animals standing on a c
   const [x, y] = toPixel(...world.cells[out]);
   for (const a of world.animals) if (!SPECIES[a.type].flies && idxAt(a.x, a.y) === c) { const [dx, dy] = wrapDelta(x - a.x, y - a.y); a.x += dx; a.y += dy; a.moving = false; a.goal = null; }
 }
-const canBuild = id => learned(BUILDS[id]) && hasTool(BUILDS[id]) && hasMaterials(BUILDS[id]) && atStation(BUILDS[id]) && !missingWorkTools(BUILDS[id]).length;
+const canBuild = id => learned(BUILDS[id]) && hasTool(BUILDS[id]) && hasMaterials(BUILDS[id]) && atStation(BUILDS[id]) && !missingWorkTools(BUILDS[id]).length && litFor(BUILDS[id]);
 function payBuild(id) {                                // materials, and the work tools of its station (the chest at a workbench)
   if (!payMaterials(BUILDS[id])) return false;
   for (const t of workToolsOf(BUILDS[id])) wearTool(t);
