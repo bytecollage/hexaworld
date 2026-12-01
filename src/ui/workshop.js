@@ -40,18 +40,19 @@ const recipeText = r => Object.entries(r.cost).map(([t, n]) => {
   const name = materialName(types?.length === 1 ? types[0] : t);
   return types?.length > 1 ? `${n} ${name} (${types.map(materialName).join(" or ")})` : `${n} ${name}`;
 }).join(" + ");
-let workshopOpen = null, workshopNearFire = null, workshopNearBench = null;
-function watchFireForWorkshop() {                      // recipes made next to a fire or a workbench light up when you get there (slow systems tick)
-  const n = nearFire(), b = nearWorkbench();
-  if (n !== workshopNearFire || b !== workshopNearBench) {
-    workshopNearFire = n; workshopNearBench = b;
-    if (!b && workshopOpen === "workbench") workshopOpen = null;
+let workshopOpen = null, workshopStations = "";
+const stationTraits = () => [...new Set(Registry.structures.flatMap(d => d.station?.traits || []))];
+function watchFireForWorkshop() {                      // recipes made at a station light up when you get there (slow systems tick)
+  const now = stationTraits().filter(t => stationNear(t)).join(" ");
+  if (now !== workshopStations) {
+    workshopStations = now;
+    if (!stationNear("bench") && workshopOpen === "workbench") workshopOpen = null;
     renderWorkshop();
   }
 }
 function openWorkbench() {                             // a click on a workbench, from next to it: what it enables lights up in its own menus
-  workshopNearBench = true; renderWorkshop();
-  const missing = missingWorkTools({ station: "workbench" });
+  renderWorkshop();
+  const missing = missingWorkTools({ station: "bench" });
   notify(missing.length ? `To work at the workbench I need my ${andList(missing.map(nameOf))}`
     : "At the workbench: now I can make tools, traps and cages (in their menus)");
 }                             // open menu: "fire", "tools" or none
@@ -65,12 +66,13 @@ const WORKSHOP_GROUPS = [["fire", "campfire", "Fire"], ["crafts", "craftsGroup",
 const APPEAR_MS = 700;                                  // a new rung's animation
 const groupAppearedAt = {};
 const workshopProduct = id => !DEF[id].biomes || activeInBiome(DEF[id]);
-const awayFromBench = r => r.station === "workbench" && !atStation(r);   // made at a workbench: not in the menu away from one (test map too)
-const recipeShown = r => workshopProduct(r.id) && !r.hidden && carriedFits(r) && !awayFromBench(r) && (world.testMap || known.has(r.id) || learned(r) && hasMaterials(r));
-const buildShown = id => workshopProduct(id) && !BUILDS[id].hidden && (world.testMap || known.has(id) || learned(BUILDS[id]) && hasMaterials(BUILDS[id]));   // hidden: not available yet (the house)
+// made at a station with `hiddenAway` (the workbench): not in the menu away from one (test map too)
+const awayFromStation = r => !!r.station && stationsWith(r.station).some(d => d.station.hiddenAway) && !atStation(r);
+const recipeShown = r => workshopProduct(r.id) && !r.hidden && carriedFits(r) && !awayFromStation(r) && (world.testMap || known.has(r.id) || learned(r) && hasMaterials(r));
+const buildShown = id => workshopProduct(id) && !BUILDS[id].hidden && !awayFromStation(BUILDS[id]) && (world.testMap || known.has(id) || learned(BUILDS[id]) && hasMaterials(BUILDS[id]));   // hidden: not available yet (the house)
 const whyNot = r => !learned(r) ? `\n(first: ${learnWords(r)})` : !hasTool(r) ? `\n(carry ${orList(r.tools)})`
-  : missingWorkTools(r).length ? `\n(carry ${andList(missingWorkTools(r).map(t => an(nameOf(t))))} to work at the workbench)`
-  : !hasMaterials(r) ? "\n(missing materials)" : !atStation(r) ? (r.station === "workbench" ? "\n(go next to a workbench)" : "\n(go next to a lit campfire or bonfire)") : "";
+  : missingWorkTools(r).length ? `\n(carry ${andList(missingWorkTools(r).map(t => an(nameOf(t))))} to work at ${stationName(r.station)})`
+  : !hasMaterials(r) ? "\n(missing materials)" : !atStation(r) ? `\n(go next to ${stationName(r.station)})` : "";
 const needsText = r => (r.need ? `\nLearned from: ${describeRequires(r.need, nameOf)}` : "") + (r.tools ? `\nTool: ${orList(r.tools)}` : "");
 function dropLadder() {                                 // (re)plays the ladder falling from the clock
   for (const g in groupAppearedAt) delete groupAppearedAt[g];
@@ -79,7 +81,7 @@ function dropLadder() {                                 // (re)plays the ladder 
 function renderWorkshop() {                             // one rung per group; on click its options unfold to the right
   const now = performance.now(), rows = [];
   for (const [g, icon, name] of WORKSHOP_GROUPS) {
-    if (g === "workbench" && !nearWorkbench() && !world.testMap) continue;   // only next to a workbench (on the test map, always)
+    if (g === "workbench" && !stationNear("bench") && !world.testMap) continue;   // only next to a workbench (on the test map, always)
     const expanded = workshopOpen === g;
     const buildIds = Object.keys(BUILDS).filter(id => (BUILDS[id].group || "construction") === g && buildShown(id));
     const buildButtons = buildIds.map(id => `<button class="slot recipe ${canBuild(id) ? "ready" : ""} ${buildMode === id ? "building" : ""}" data-build="${id}"
@@ -90,7 +92,7 @@ function renderWorkshop() {                             // one rung per group; o
       const ok = canMake(r);
       const n = queuedCount(r.id);                    // production queue: how many are left to make
       return `<button class="slot recipe ${ok ? "ready" : ""} ${buildMode === r.id ? "building" : ""}" data-recipe="${r.id}"
-                  title="${r.name} — ${recipeText(r)}${r.station ? " (next to a lit fire)" : ""}\n${r.text}${needsText(r)}${ok ? "" : whyNot(r)}${n ? `\nIn the queue: ${n} (right click: one less)` : ""}">${RECIPE_ICON[r.id]}${n ? `<span class="queue">${n}</span>` : ""}</button>`;
+                  title="${r.name} — ${recipeText(r)}${r.station ? ` (next to ${stationName(r.station)})` : ""}\n${r.text}${needsText(r)}${ok ? "" : whyNot(r)}${n ? `\nIn the queue: ${n} (right click: one less)` : ""}">${RECIPE_ICON[r.id]}${n ? `<span class="queue">${n}</span>` : ""}</button>`;
     }).concat(buildButtons);
     if (!options.length) continue;                    // nothing to show yet: no rung
     groupAppearedAt[g] ??= now;

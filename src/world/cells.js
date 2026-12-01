@@ -14,6 +14,7 @@ function addObject(i, type, extra = {}) {
   const ox = (hash(sem, 61) - 0.5) * 0.35 * CELL_R, oy = (hash(sem, 62) - 0.5) * 0.3 * CELL_R;
   const o = { type, i, sem, ox, oy, ...extra };
   l.push(o);
+  if (DEF[type].station) (world.stations ||= []).push(o);    // a station (fire, workbench…): found by its traits (crafting.js)
   return o;
 }
 // puts an element in cell i or, if it is taken, in a free walkable cell around it (rings up to `rings` steps away)

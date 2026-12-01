@@ -57,11 +57,11 @@ for (const r of all) {
   const need = parseRequires(r.requires), alt = alternativeNames(need);   // an "or": each of its names is one way to learn it
   for (const p of requiresNames(need)) tree.push({ f: p, t: r.id, r: "learn", ...(alt.has(p) ? { alt: true } : {}) });
   for (const p of r.tools || []) tree.push({ f: p, t: r.id, r: "tool" });
-  const station = D.structure.find(d => d.station === r.station && d.workTools);   // made at a workbench, with its work tools
-  if (station) for (const p of [station.id, ...station.workTools]) tree.push({ f: p, t: r.id, r: "tool" });
+  const station = D.structure.find(d => d.station?.traits?.includes(r.station) && d.station.workTools);   // made at a workbench, with its work tools
+  if (station) for (const p of [station.id, ...station.station.workTools]) tree.push({ f: p, t: r.id, r: "tool" });
 }
 const extra = {};          // per product: needsFire, container, hidden, text
-for (const r of all) extra[r.id] = { fire: r.station === "fire", workbench: r.station === "workbench", container: r.container || 0, hidden: !!r.hidden, text: r.text };
+for (const r of all) extra[r.id] = { fire: r.station === "fire", workbench: r.station === "bench", container: r.container || 0, hidden: !!r.hidden, text: r.text };
 
 // ---- 2. where things come from: { res, from, tool, act, amt, file }
 const src = [];

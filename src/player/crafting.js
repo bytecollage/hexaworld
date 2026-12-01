@@ -54,15 +54,25 @@ function spendMaterial(t, n) {                       // from the inventory and t
   });
   if (nearbyStores().length) renderContainers();
 }
-const FIRE_REACH = 2;                                // reference cells: "next to a fire" for recipes that need a fire station
-const nearFire = () => player.i >= 0 && world.fires.some(o => DEF[o.type]?.station === "fire" && burning(o) && wrapDistance(o.i, player.i) <= cellsFor(FIRE_REACH));
-// the workbench: next to one of them (it stands over 2 cells), carrying every one of its `workTools` (knife and hammer)
-const WORKBENCH_REACH = 1;                           // reference cells from either of its cells
-const nearWorkbench = () => player.i >= 0 && !player.inside && (world.workbenches || []).some(o => !o.removed && o.cells.some(c => wrapDistance(c, player.i) <= cellsFor(WORKBENCH_REACH)));
-const stationDef = id => Registry.structures.find(d => d.station === id);
-const missingWorkTools = r => (stationDef(r.station)?.workTools || []).filter(t => amountOf(t) === 0);
-const STATIONS = { fire: nearFire, workbench: nearWorkbench };
-const atStation = r => !r.station || !!STATIONS[r.station]?.();
+// ---- stations, by traits: a structure with `station: { traits, reach, name, workTools, lit, hiddenAway }` is a place where
+//      recipes and builds asking for one of its traits (`station: "fire"`, `station: "bench"`) are made. Any station sharing
+//      the trait serves: reach in reference cells from any of its cells; `lit`: only while it burns; `workTools`: carried,
+//      each job wears them; `hiddenAway`: its recipes leave the menu away from it; `name`: for the character's lines.
+const stationOf = o => DEF[o.type]?.station;
+const stationsWith = trait => Registry.structures.filter(d => d.station?.traits.includes(trait));
+const stationName = trait => stationsWith(trait)[0]?.station.name ?? trait;   // "a workbench", "a lit fire"
+function stationNear(trait) {                        // a working station with that trait within its reach of the character, or null
+  if (player.i < 0 || player.inside) return null;
+  for (const o of world.stations || []) {
+    const s = stationOf(o);
+    if (o.removed || !s?.traits.includes(trait) || (s.lit && !burning(o))) continue;
+    if ((o.cells || [o.i]).some(c => wrapDistance(c, player.i) <= cellsFor(s.reach))) return o;
+  }
+  return null;
+}
+const atStation = r => !r.station || !!stationNear(r.station);
+const workToolsOf = r => !r.station ? [] : ((stationNear(r.station) && stationOf(stationNear(r.station))) || stationsWith(r.station)[0]?.station)?.workTools || [];
+const missingWorkTools = r => workToolsOf(r).filter(t => amountOf(t) === 0);
 const upgrades = new Set();                          // carried containers made (basket, backpack): only one at a time
 let basket = null, basketMadeAt = 0, basketType = null;   // the carried container: how many slots it adds (null until one is made), when, and which one
 const carriedFits = r => !r.container || !basket || r.container > basket;   // a container is made only if it is bigger than the one carried
@@ -80,10 +90,10 @@ const canMake = r => workshopProduct(r.id) && !r.hidden && learned(r) && hasTool
 const cannotMake = r => !learned(r) ? `I do not know how yet: first I have to ${learnWords(r)}`
   : !hasTool(r) ? `I need ${orList(r.tools)} with me for that`
   : !hasMaterials(r) ? `For ${an(r.name.toLowerCase())} I need ${recipeText(r)}`
-  : r.station === "workbench" && !atStation(r) ? "I have to be at a workbench for that"
-  : missingWorkTools(r).length ? `To work at the workbench I need my ${andList(missingWorkTools(r).map(nameOf))}`
+  : !atStation(r) ? `I have to be next to ${stationName(r.station)} for that`
+  : missingWorkTools(r).length ? `To work at ${stationName(r.station)} I need my ${andList(missingWorkTools(r).map(nameOf))}`
   : !carriedFits(r) ? `I already carry a ${nameOf(basketType)}`
-  : `I need a lit fire next to me for that`;
+  : `I cannot make that now`;
 function spend(type, n) {                            // takes n out of the inventory slots of that type, in order (and if it is not enough, from the hand); frees what becomes empty
   for (let k = 0; k < inventory.length && n > 0; k++) {
     const r = inventory[k];
@@ -117,7 +127,7 @@ function craftNow(id) {                              // tools, capture items and
   if (!r.container && amountOf(id) === 0 && !inventory.includes(null) && hand.item) { notify(SAY.full); return; }
   if (!payMaterials(r)) return;
   learn(id);
-  for (const t of stationDef(r.station)?.workTools || []) wearTool(t);   // working at the workbench wears the knife and the hammer
+  for (const t of workToolsOf(r)) wearTool(t);   // working at a station wears its work tools (the workbench: the knife and the hammer)
   if (r.container) {                                 // a carried container instead of an item: it adds slots to the inventory
     inventory.push(...Array(r.container - (basket || 0)).fill(null));   // a bigger one replaces the one carried, keeping what it held
     if (basketType) upgrades.delete(basketType);
@@ -146,6 +156,7 @@ function updateFires() {                         // extinguished campfires → a
   const nowDay = gameDay();
   for (const o of world.fires) if (o.type === "campfire" && !o.removed && nowDay > o.burnsUntil + 1) removeObject(o);
   world.fires = world.fires.filter(o => !o.removed);
+  if (world.stations?.some(o => o.removed)) world.stations = world.stations.filter(o => !o.removed);
   if (inHand() === "torch" && darkness() > 0.05) { // the torch only burns in the dark (it does not wear out by day)
     hand.torchLeft -= (nowDay - (hand.last ?? nowDay));
     if (hand.torchLeft <= 0) {

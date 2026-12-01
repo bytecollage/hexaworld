@@ -1,12 +1,11 @@
 // Workbench: a rough table over 2 cells. Next to it, with the knife and the hammer, the axe, the shovel, the spear, the
-// trap and the cage are made (recipes with station "workbench"); every job there wears the knife and the hammer.
+// trap and the cage are made (recipes with station "bench"); every job there wears the knife and the hammer.
 defineStructure({
   accepts: { useWorkbench: true, dismantle: { time: 3 } },
   recover: { branches: 6, rope: 1 },
   id: "workbench",
   name: "Workbench",
-  station: "workbench",
-  workTools: ["knife", "hammer"],                   // carried to work at it; each job wears both once
+  station: { traits: ["bench"], reach: 1, name: "a workbench", workTools: ["knife", "hammer"], hiddenAway: true },   // work tools: carried, each job wears both once; hiddenAway: its recipes leave the menu away from it
   build: {
     placement: "workbench",
     requires: ["knife", "hammer"],

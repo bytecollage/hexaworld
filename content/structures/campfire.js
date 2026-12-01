@@ -1,6 +1,6 @@
 // Campfire: lights the night until dawn; keeps predators away.
 defineStructure({
-  station: "fire",
+  station: { traits: ["fire"], reach: 2, name: "a lit fire", lit: true },   // recipes asking for "fire" are made next to it while it burns
   recover: {  },
   accepts: { feed: true, dismantle: { time: 1 } },
  

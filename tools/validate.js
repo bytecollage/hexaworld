@@ -10,7 +10,7 @@ const fields = {
   flora: "accepts berries browse chart restsInWinter driesInWinter food fuel harvest hosts icon layer leaf movedByHouse place plantable pollinated sapling spreads springSeeds strip testPlacement tree",
   item: "accepts animalPart baitPriority food fuel fuelPriority groundName grovePlacement harvest icon layer materials movedByHouse outcropPlacement place recipe sprouts tool",
   feature: "accepts chart layer outcrop",
-  structure: "accepts build hoverable recipe recover shelter station tool workTools",
+  structure: "accepts build hoverable recipe recover shelter station tool",
   terrain: "beach buildable color cost fertile inland land level scoop shade shallow walk water",
   biome: "carcassPlants default noise seasons terrains water waterSources",
 };
@@ -51,7 +51,8 @@ const nestedFields = {
   outcropPlacement: "count",
   sprouts: "plant ground chance",
   recipe: "group text cost time order requires station container lasts placement hidden",
-  build: "placement requires tools text label cost time order group hidden",
+  build: "placement requires tools text label cost time order group hidden station",
+  station: "traits reach name workTools lit hiddenAway",
   shelter: "life decayFrom storage shape",
   terrains: "inland shore shallow medium deep lowland",
   noise: "forest meadow floral",
@@ -211,7 +212,7 @@ for (const biome of data.biome) {
           !Object.keys(r.cost || {}).every(canPay) ||
           !meetsRequires(r.need, req => learned.has(req)) ||
           (r.tools?.length && !r.tools.some(tool => items.has(tool))) ||
-          (r.station && !data.structure.some(d => learned.has(d.id) && d.station === r.station))) continue;
+          (r.station && !data.structure.some(d => learned.has(d.id) && d.station?.traits?.includes(r.station)))) continue;
       learned.add(id);
       if (!r.container && (!r.placement || r.placement === "carry")) items.add(id);
       changed = true;
