@@ -1,24 +1,11 @@
 // =====================================================================================
 //  INTERACTION
 // =====================================================================================
-let currentTool = "move", spaceHeld = false, gesture = null, paintedFlag = false;
+let spaceHeld = false, gesture = null;
+// the camera follows the character until it is dragged or panned (C or the target icon: back to following)
+const view = { follow: true };
 
-function cellAt(sx, sy) { const p = unproject(sx, sy); return p ? idxAt(p[0], p[1]) : -1; }   // the ground (terrain brushes)
 const pickedCell = (sx, sy) => pickAt(sx, sy)?.cell ?? -1;                                     // what the pointer means (trees, animals…)
-function paintAt(sx, sy) {
-  const i = cellAt(sx, sy);
-  if (i < 0 || i === undefined || terrain(i) === currentTool) return;
-  world.painted.set(i, currentTool);
-  clearCell(i);                                  // whatever was on top disappears
-  if (world.outcropAt[i] >= 0) removeOutcrop(world.outcropAt[i]);
-  world.colors[i] = colorOf(i);
-  miniHex(i); paintedFlag = true;
-}
-function finishPainting() {                       // on release: recompute shores, colors and minimap
-  if (!paintedFlag) return;
-  paintedFlag = false;
-  recomputeDistances(); renderMinimapBase(); world.forestComp = components(isGrove);
-}
 const pos = e => { const b = canvas.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
 
 canvas.addEventListener("pointerdown", e => {
@@ -27,16 +14,15 @@ canvas.addEventListener("pointerdown", e => {
   const ctrlClick = e.button === 2 && e.ctrlKey;          // on a Mac, Ctrl+click comes as a right click: it is still a Ctrl+click
   if (e.button === 2 && !ctrlClick) gesture = { type: "orbit", x, y, x0: x, y0: y, drag: false };   // drag: turn the camera; a plain click: drop
   else if (ctrlClick) gesture = { type: "move", x, y, x0: x, y0: y, drag: false, ctrlClick };
-  else if (currentTool === "move" || spaceHeld || e.button === 1) gesture = { type: "move", x, y, x0: x, y0: y, drag: false };
-  else { gesture = { type: "paint" }; paintAt(x, y); }
-  if (gesture.type !== "paint") canvas.classList.add("dragging");
+  else gesture = { type: "move", x, y, x0: x, y0: y, drag: false };
+  canvas.classList.add("dragging");
 });
 canvas.addEventListener("pointermove", e => {
   const [x, y] = pos(e);
   mouseWorld = unproject(x, y);
-  if (currentTool === "move") { const pk = pickAt(x, y); if (pk?.what?.o) mouseWorld = toPixel(...world.cells[pk.cell]); }
+  { const pk = pickAt(x, y); if (pk?.what?.o) mouseWorld = toPixel(...world.cells[pk.cell]); }
   if (gesture?.type === "move") {
-    if (!gesture.drag && Math.hypot(x - gesture.x0, y - gesture.y0) > 5) { gesture.drag = true; $("follow").checked = false; }
+    if (!gesture.drag && Math.hypot(x - gesture.x0, y - gesture.y0) > 5) { gesture.drag = true; view.follow = false; }
     if (gesture.drag) {
       const a = unproject(gesture.x, gesture.y), b = unproject(x, y);
       if (a && b) { cam.tx += a[0] - b[0]; cam.ty += a[1] - b[1]; normalizeCamera(); }
@@ -47,12 +33,12 @@ canvas.addEventListener("pointermove", e => {
     cam.rot = ((cam.rot - (x - gesture.x) * 0.3 + 540) % 360) - 180;
     cam.tilt = Math.min(72, Math.max(0, cam.tilt + (y - gesture.y) * 0.25));
     gesture.x = x; gesture.y = y;
-  } else if (gesture?.type === "paint") paintAt(x, y);
+  }
 
-  hover = (currentTool === "move" ? pickedCell(x, y) : cellAt(x, y)) ?? -1;
+  hover = pickedCell(x, y) ?? -1;
 });
 // Ctrl+click (or Cmd+click) repeats the job on the nearby ones: chop, dig up, cut branches, gather
-const release = () => { gesture = null; canvas.classList.remove("dragging"); finishPainting(); };
+const release = () => { gesture = null; canvas.classList.remove("dragging"); };
 canvas.addEventListener("pointerup", e => {
   if (gesture?.type === "move" && !gesture.drag && (e.button === 0 || gesture.ctrlClick) && !spaceHeld) {
     const pk = pickAt(...pos(e)), p = pk && [pk.x, pk.y];
@@ -90,35 +76,6 @@ canvas.addEventListener("wheel", e => {
   if (before && after) { cam.tx += before[0] - after[0]; cam.ty += before[1] - after[1]; normalizeCamera(); }
 }, { passive: false });
 
-function renderTerrainBrushes() {
-  const tools = $("tools");
-  for (const [index, def] of Registry.terrains.entries()) {
-    const button = document.createElement("button");
-    const swatch = document.createElement("span");
-    button.className = "tool";
-    button.dataset.tool = def.id;
-    button.title = `${def.name} (Shift+${index + 1})`;
-    swatch.className = "swatch";
-    swatch.style.background = `rgb(${def.color.join(",")})`;
-    button.append(swatch, def.name);
-    tools.append(button);
-  }
-}
-
-function selectTool(h) {
-  currentTool = h;
-  for (const b of document.querySelectorAll("#tools .tool")) b.classList.toggle("active", b.dataset.tool === h);
-  canvas.classList.toggle("painting", h !== "move");
-}
-$("tools").addEventListener("click", e => { const b = e.target.closest(".tool"); if (b) selectTool(b.dataset.tool); });
-document.querySelector(".stepper").addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b) return;
-  world.testMap = false;
-  world.N = Math.min(RADIUS_MAX, Math.max(RADIUS_MIN, world.N + +b.dataset.delta));
-  generate();
-});
-$("tilt").addEventListener("input", e => { cam.tilt = +e.target.value; });
-$("rot").addEventListener("input", e => { cam.rot = +e.target.value; });
 $("compass").onclick = () => { cam.rot = 0; };
 $("mapButton").onclick = toggleMap;
 $("wakeAfterDeath").onclick = wakeAfterDeath;            // dying does not change the map: the next morning you wake up somewhere safe
@@ -150,23 +107,6 @@ $("workshop").addEventListener("contextmenu", e => {     // right click on a rec
   const b = e.target.closest("[data-recipe]"); if (!b) return;
   e.preventDefault(); unqueue(b.dataset.recipe);
 });
-$("newWorld").onclick = () => {
-  withLoading("Creating a new world…", () => {          // the size changes only with the new world (the old one keeps moving until then)
-    if (world.testMap) { world.testMap = false; world.N = RADIUS_MIN; }
-    const biomeBefore = biome();
-    world.biome = $("biomeChoice").value;
-    if (world.biome !== biomeBefore.id) {
-      player.inside = player.house = player.job = player.task = player.repeat = null;
-      buildMode = null;
-      closeChest();
-      closeCage();
-      hand.item = null;
-      hand.torchLeft = 0;
-      resetUpgrades();
-    }
-    world.seed = 1 + Math.floor(Math.random() * 1e9); generate();
-  });
-};
 $("fillInventory").onclick = () => {                   // testing: the natural resources without gathering, on the same map
   for (const t of TEST_RESOURCES) { const missing = STACK_LIMIT.inventory - amountOf(t); if (missing > 0) store(t, missing); }   // a full slot of each
   notify(`I have ${STACK_LIMIT.inventory} of each natural resource`);
@@ -206,7 +146,7 @@ function updateCameraKeys(dt) {                       // loop.js, every frame
   }
 }
 function panScreen(dx, dy) {
-  $("follow").checked = false;
+  view.follow = false;
   const a = unproject(W / 2, H * 0.55), b = unproject(W / 2 - dx, H * 0.55 - dy);
   if (a && b) { cam.tx += b[0] - a[0]; cam.ty += b[1] - a[1]; normalizeCamera(); }
 }
@@ -215,7 +155,7 @@ function locatePlayer() {
   if (player.i < 0) return;
   const [x, y] = nearCamera(player.x, player.y);
   cam.tx = x; cam.ty = y; normalizeCamera();
-  $("follow").checked = true;
+  view.follow = true;
 }
 $("locateButton").onclick = locatePlayer;
 // the population (P) and options (O) popups: one at a time; returns whether it is now open
@@ -226,20 +166,19 @@ function togglePopup(id) {
 }
 document.addEventListener("keydown", e => {
   if (e.target.tagName === "INPUT" && e.target.type !== "checkbox") return;
-  if (/^Digit\d$/.test(e.code)) {                         // 1-9 and 0: inventory slots; with Ctrl, the basket's; with Shift, terrain brushes
+  if (/^Digit\d$/.test(e.code)) {                         // 1-9 and 0: inventory slots; with Ctrl, the basket's or backpack's
     const n = +e.code.slice(5);
     e.preventDefault();
-    if (e.shiftKey) { const h = ["move", ...TERRAINS][n]; if (h) selectTool(h); }
-    else if (e.ctrlKey) { const k = SLOTS + (n + 9) % 10; if (!player.dead && k < inventory.length) swapSlot(k); }   // Ctrl+1…0: the basket's or backpack's slots
+    if (e.ctrlKey) { const k = SLOTS + (n + 9) % 10; if (!player.dead && k < inventory.length) swapSlot(k); }   // Ctrl+1…0: the basket's or backpack's slots
     else if (!player.dead) swapSlot((n + 9) % 10);
     return;
   }
   if (e.key === "Escape") { if (buildMode) chooseBuild(buildMode); closeCage(); closeContainers(); $("options").classList.remove("visible"); return; }
-  const k = e.key.toLowerCase(), toggleCheck = id => { $(id).checked = !$(id).checked; };
+  const k = e.key.toLowerCase();
   const keyActions = {
     "+": () => { cam.zoom = Math.min(ZOOM_MAX, cam.zoom * 1.15); zoomInput(); }, "=": () => { cam.zoom = Math.min(ZOOM_MAX, cam.zoom * 1.15); zoomInput(); },
     "-": () => { cam.zoom = Math.max(ZOOM_CLOUDS, cam.zoom / 1.15); zoomInput(); },
-    b: () => toggleCheck("edge"), c: () => locatePlayer(), v: () => toggleCheck("elements"),
+    c: () => locatePlayer(),
     m: () => toggleMap(), o: () => togglePopup("options"),
     p: () => { if (togglePopup("population")) { populationCursor = null; drawPopulation(); } },
     " ": () => { spaceHeld = true; },

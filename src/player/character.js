@@ -103,7 +103,7 @@ function walkTo(destination, point = null) {
     pts.push({ x, y });
   }
   if (point) { const [cx, cy] = toPixel(q, r); pts.push({ x: cx + point.dx, y: cy + point.dy }); }
-  const route = $("straightLine").checked ? smoothPath(pts) : pts;
+  const route = smoothPath(pts);
   player.route = route.slice(1).filter((p, k, arr) => k === 0 || Math.hypot(p.x - arr[k - 1].x, p.y - arr[k - 1].y) > 1e-6);
   player.destination = destination; player.destPoint = point;
 }
