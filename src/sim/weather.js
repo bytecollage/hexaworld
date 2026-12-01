@@ -141,10 +141,10 @@ function floodRing(r) {
 function floodWetland(r, step) {
   const wl = world.wetland; if (!wl) return;
   const floods = world.weather.floods, low = biome().terrains.lowland, cells = [];
-  for (const i of cellsAround(wl.center, wl.radius + 2)) {
+  for (const i of cellsAround(wl.center, Math.ceil(wl.radius * BLOB_STRETCH) + 3)) {
     const mud = floods.findIndex(f => f.i === i && f.mudUntil !== undefined), was = mud >= 0 ? floods[mud].was : terrain(i);
     if (was !== low || isWater(terrain(i)) || objs(i).length || world.houseAt.has(i) || world.fenceAt?.has(i)) continue;
-    const k = Math.min(1, wrapDistance(i, wl.center) / (wl.radius + 1));   // 0 in the middle … 1 at the edge
+    const k = Math.min(1, blobReach(i, wl.center, WETLAND.salt) / (wl.radius + 1));   // 0 in the middle … 1 at the edge
     if (step === 0 && k > 0.6) continue;
     if (mud >= 0) floods.splice(mud, 1);
     floods.push({ i, was, rain: r.key, wetland: true, backAt: r.end + WETLAND_DAYS[0] + (WETLAND_DAYS[1] - WETLAND_DAYS[0]) * (1 - k) * (0.85 + 0.15 * hash(i, 671)) });

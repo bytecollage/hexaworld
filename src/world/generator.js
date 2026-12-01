@@ -86,28 +86,34 @@ function generate() {
     } else break;
   }
 
-  $("radius").textContent = N;
-  $("cellCount").textContent = `${n.toLocaleString("en")} cells`;
-  for (const b of document.querySelectorAll(".stepper button")) {
-    const v = N + +b.dataset.delta; b.disabled = v < RADIUS_MIN || v > RADIUS_MAX;
-  }
+  $("worldInfo").textContent = `Seed ${world.seed}, Radius ${N}, ${n.toLocaleString("en")} cells`;
   placeElements();
   world.colors = world.cells.map((_, i) => colorOf(i));   // rocky ground under the outcrops
   placeAnimals();
   placeCharacter();
-  $("follow").checked = true;                          // a new world starts with the camera following the character
+  view.follow = true;                                  // a new world starts with the camera following the character
   renderMinimapBase();
 }
 
 // ---- fresh water on a normal map: the lake is well inland, of a useful size and near the middle of the continent, and
 //      a low meadow (wetland) floods with the rains (src/sim/weather.js). Sizes in reference cells.
-const LAKE = { radius: 2.5, minRadius: 1.5, seaGap: 4.5, central: [0.4, 0.6, 0.8, 1] };
-const WETLAND = { radius: 2, fromLake: [8, 30], central: 0.8 };
+const LAKE = { radius: 2.5, minRadius: 1.5, seaGap: 4.5, central: [0.4, 0.6, 0.8, 1], salt: 955 };
+const WETLAND = { radius: 2, fromLake: [8, 30], central: 0.8, salt: 965 };
+// a patch dug with the grid distance comes out as a hexagon: blobReach measures in the plane (round) and divides by a
+// slow wave around the center (2, 3 and 5 lobes with phases from the cell), so the outline is irregular. A patch of
+// radius r holds the cells with blobReach <= r; it reaches at most BLOB_STRETCH * r grid steps from its center.
+const BLOB_STRETCH = 1.45;
+function blobReach(i, c, salt) {
+  const [q1, r1] = world.cells[c], [q2, r2] = world.cells[i];
+  const [x, y] = toPixel(...canon(q2 - q1, r2 - r1)), d = Math.hypot(x, y) / (SQ3 * CELL_R);   // in grid steps
+  const a = Math.atan2(y, x), ph = k => hash(c * 8 + k, salt) * TAU;
+  return d / (1 + 0.22 * Math.sin(2 * a + ph(1)) + 0.14 * Math.sin(3 * a + ph(2)) + 0.07 * Math.sin(5 * a + ph(3)));
+}
 function shapeFreshWater({ n, ground, center, Rc, isLand, sea, seaId, fine, wobble }) {
   const base = world.base, water = i => isWater(base[i]);
   const toSea = stepDistances(i => !isLand[i] && sea[i] === seaId), gap = cellsFor(LAKE.seaGap);
   const minCells = cellsAround(center, cellsFor(LAKE.minRadius)).length;
-  const dig = (c, r, t) => { for (const i of cellsAround(c, r + 1)) if (isLand[i] && !water(i) && wrapDistance(i, c) <= r - 0.5 + wobble[i] * 1.5) base[i] = t; };
+  const dig = (c, r, t, salt) => { for (const i of cellsAround(c, Math.ceil(r * BLOB_STRETCH) + 1)) if (isLand[i] && !water(i) && blobReach(i, c, salt) <= r - 0.5 + wobble[i] * 1.5) base[i] = t; };
   // fresh water left by the noise: kept only if big enough and far from the sea; otherwise it is land again
   const comp = components(i => water(i) && sea[i] !== seaId), groups = {};
   for (let i = 0; i < n; i++) if (comp[i] >= 0) (groups[comp[i]] ||= []).push(i);
@@ -122,7 +128,7 @@ function shapeFreshWater({ n, ground, center, Rc, isLand, sea, seaId, fine, wobb
     for (let i = 0; i < n; i++) if (isLand[i] && !water(i) && wrapDistance(i, center) <= frac * Rc && toSea[i] >= gap + cellsFor(LAKE.minRadius) &&
       (best < 0 || toSea[i] > toSea[best] || (toSea[i] === toSea[best] && hash(i, 950) > hash(best, 950)))) best = i;
     if (best < 0) continue;
-    dig(best, Math.min(cellsFor(LAKE.radius), toSea[best] - gap), ground.shallow);
+    dig(best, Math.min(cellsFor(LAKE.radius), toSea[best] - gap), ground.shallow, LAKE.salt);
     break;
   }
   // the wetland: a patch of low meadow in open land (where the forests are thinnest), away from the sea, some way from the lake
@@ -132,7 +138,7 @@ function shapeFreshWater({ n, ground, center, Rc, isLand, sea, seaId, fine, wobb
     let best = -1;
     for (let i = 0; i < n; i++) if (isLand[i] && !water(i) && toSea[i] >= gap + R && toFresh[i] >= cellsFor(WETLAND.fromLake[0]) && toFresh[i] <= cellsFor(WETLAND.fromLake[1]) &&
       wrapDistance(i, center) <= WETLAND.central * Rc && (best < 0 || open(i) < open(best))) best = i;
-    if (best >= 0) { dig(best, R, low); world.wetland = { center: best, radius: R }; }
+    if (best >= 0) { dig(best, R, low, WETLAND.salt); world.wetland = { center: best, radius: R }; }
   }
   // the sand around the water follows the water as it is now (filled holes lose theirs, the dug lake gets its own)
   const toW = distances(water);
