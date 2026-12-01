@@ -27,6 +27,7 @@ const CONTENT = [
   "items/grass.js",
   "items/meat.js",
   "items/hide.js",
+  "items/mud.js",
   "items/feathers.js",
   "items/bones.js",
   "items/rope.js",

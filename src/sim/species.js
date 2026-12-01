@@ -10,11 +10,15 @@ const sizeOf = a => {
 const zoneOf = a => {
   const e = SPECIES[a.type];
   if (e.animalZone) return i => e.animalZone(i, a);
-  return e.hunt?.wades ? (i => e.zone(i) || (wading(a) && wadable(e, i))) : e.zone;
+  return e.hunt?.wades ? (i => e.zone(i) || (wading(a) && wadable(e, i, a))) : e.zone;
 };
-// hunt.wades: n: a land predator that goes into shallow water up to n cells from the shore, only after fish (and to come back out)
-const wadable = (e, i) => i !== undefined && terrainHas(terrain(i), "shallow") && world.toLand[i] <= e.hunt.wades;
-const wading = a => (a.chaseTarget && FISH.has(a.chaseTarget.type)) || isWater(terrain(idxAt(a.x, a.y)));
+// hunt.wades: n: a land predator that goes into shallow water up to n cells from the shore after fish (and to come back
+// out); going after the character (stalking or attacking it) it follows it anywhere in shallow water. In the water it is
+// slower (WADE_SPEED, moveToward)
+const afterPlayer = a => !!(a.attacksPlayer || a.stalksPlayer);
+const wadable = (e, i, a) => i !== undefined && terrainHas(terrain(i), "shallow") && (world.toLand[i] <= e.hunt.wades || (a && afterPlayer(a)));
+const wading = a => (a.chaseTarget && FISH.has(a.chaseTarget.type)) || afterPlayer(a) || isWater(terrain(idxAt(a.x, a.y)));
+const WADE_SPEED = 0.5;                               // a land animal walking in water moves at half its speed
 // hunt.groundBirds: it also hunts birds standing on the ground (not flying nor perched up a tree)
 const onGround = p => BIRD.has(p.type) && (p.alt || 0) <= 0.1;
 const huntsIt = (c, p) => p.isNest ? c.preys.has("nest") : c.preys.has(p.type) || (!!c.groundBirds && onGround(p));

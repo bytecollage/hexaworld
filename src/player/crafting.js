@@ -210,6 +210,23 @@ async function wakeAfterDeath() {                      // the button on the deat
   notify("I woke up somewhere else… my things must still be where I fell");
 }
 function threatenPlayer(a, e, dt) {                       // returns true if the predator is going after the character
+  if (e.hunt.threatensPlayer === "water") {              // shark: it sees the character in the water as it sees its preys (hunt.view), by day too
+    if (player.i < 0 || player.dead || player.inside || !isWater(terrain(player.i)) || sizeOf(a) < 0.8) { a.stalksPlayer = false; return false; }
+    const d = Math.hypot(...wrapDelta(player.x - a.x, player.y - a.y));
+    if (d > e.hunt.view * SQ3) { a.stalksPlayer = false; return false; }
+    const c = idxAt(a.x, a.y);
+    if (c === player.i || world.neighbors[c]?.includes(player.i)) { a.stalksPlayer = false; startAttack(a, "water"); return true;   // next to it: it bites (half the health), backs off and comes again
+    }
+    if (!a.stalksPlayer) { a.stalksPlayer = true; notify("A fin is coming toward me in the water…"); }
+    // through its own water to a cell next to the character (around the shallows), or as close as it gets
+    const near = new Set([player.i, ...world.neighbors[player.i]].filter(j => j !== undefined && e.zone(j)));
+    if (!a.toPlayer || a.toPlayer.from !== player.i || a.toPlayer.route[a.toPlayer.k] !== c && a.toPlayer.route[a.toPlayer.k + 1] !== c)
+      a.toPlayer = { from: player.i, k: 0, route: near.size ? findRoute(c, i => near.has(i), e.zone, e.hunt.view + 3) ?? [] : [] };
+    const t = a.toPlayer; if (t.route[t.k + 1] === c) t.k++;
+    const next = t.route[t.k + 1], [tx, ty] = next !== undefined ? toPixel(...world.cells[next]) : [player.x, player.y];
+    if (moveToward(a, tx, ty, e.speed * SQ3 * e.hunt.huntSpeed, dt) === "blocked") a.moving = false;   // no way closer: it circles at the edge of the shallows
+    return true;
+  }
   if (!playerInDanger() || sizeOf(a) < 0.8) { a.stalksPlayer = false; return false; }
   const d = Math.hypot(...wrapDelta(player.x - a.x, player.y - a.y));
   if (e.hunt.threatensPlayer === "shore") {            // caiman: on the lake shore or wading in it, next to it

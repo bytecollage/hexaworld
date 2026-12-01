@@ -2,8 +2,10 @@
 function moveToward(a, tx, ty, v, dt) {
   const [dx, dy] = wrapDelta(tx - a.x, ty - a.y), d = Math.hypot(dx, dy);
   if (d < 1e-3) { a.moving = false; return "arrived"; }
+  const e = SPECIES[a.type], here = idxAt(a.x, a.y);
+  if (!e.flies && here !== undefined && isWater(terrain(here)) && !e.zone(here)) v *= WADE_SPEED;   // a land predator wading: slower
   const step = Math.min(d, v * dt), nx = a.x + dx / d * step, ny = a.y + dy / d * step;
-  if (!SPECIES[a.type].flies) { const i = idxAt(nx, ny); if (i === undefined || !zoneOf(a)(i)) { a.moving = false; return "blocked"; } }
+  if (!e.flies) { const i = idxAt(nx, ny); if (i === undefined || !zoneOf(a)(i)) { a.moving = false; return "blocked"; } }
   a.x = nx; a.y = ny; a.dir = Math.atan2(dy, dx); a.moving = true; wrapAnimal(a);
   return step >= d - 1e-6 ? "arrived" : "moving";
 }

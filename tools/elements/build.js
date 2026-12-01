@@ -40,6 +40,7 @@ for (const d of D.terrain) {
   const id = "terrain-" + d.id;
   add(id, d.name, "terrain");
   N[id].biomes = D.biome.filter(b => Object.values(b.terrains).includes(d.id)).map(b => b.id);
+  if (!N[id].biomes.length && d.scoop) N[id].biomes = D.biome.filter(b => b.default).map(b => b.id);   // mud: made by the weather, not by a biome
 }
 
 // ---- 1. crafting tree
@@ -67,6 +68,7 @@ const fromVerb = (res, from, verb, act, amt, file) => {
     S1(res, from, tool.id, act, amt, file);
   }
 };
+for (const t of D.terrain) if (t.scoop) fromVerb(t.scoop.gives, "terrain-" + t.id, "fill", "scoop it (left by a lake after a rain)", t.scoop.amount, "src/sim/weather.js");
 for (const d of [...D.item, ...D.flora]) {
   const h = d.harvest; if (!h) continue;
   if (h.stack) { S1("pile", d.id, "hand", "pick up a pile", "the whole stack it holds", "content/items/pile.js"); continue; }

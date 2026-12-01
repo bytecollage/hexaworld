@@ -113,8 +113,7 @@ function routePoint(a, k) {                         // center of cell k of the r
   if (k === m.route.length - 1) {
     if (m.type === "drink") {                        // comes close to the water's edge
       const l = world.neighbors[i].find(j => world.lake[j]);
-      const [lx, ly] = toPixel(...world.cells[l]), [dx, dy] = wrapDelta(lx - x, ly - y), d = Math.hypot(dx, dy);
-      x += dx / d * 0.3; y += dy / d * 0.3;
+      if (l !== undefined) { const [lx, ly] = toPixel(...world.cells[l]), [dx, dy] = wrapDelta(lx - x, ly - y), d = Math.hypot(dx, dy); x += dx / d * 0.3; y += dy / d * 0.3; }   // (the lake may have moved after a rain)
     } else { x += m.end[0]; y += m.end[1]; }       // next to the food, or in its corner of the grove
   }
   const [dx, dy] = wrapDelta(x - a.x, y - a.y);

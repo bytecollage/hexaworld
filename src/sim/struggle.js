@@ -54,8 +54,9 @@ function startAttack(a, cause) {                        // it reached the charac
   cancelWork(null); player.repeat = null;
   bitePlayer(a); if (a.attacksPlayer) backOff(a);         // the first bite, then a few cells back before the next one
 }
+const playerBite = e => e.hunt.struggle ?? e.hunt.bitesPlayer;   // { bite, reach, kills }: the struggle's, or the shark's bite
 function attackPlayer(a, e, dt) {                       // updatePredator, while attacking the character
-  const s = e.hunt.struggle, nowDay = gameDay();
+  const s = playerBite(e), nowDay = gameDay();
   if (player.dead || player.i < 0 || player.inside || player.sleeping) {   // in a shelter it is safe: the predator leaves
     if (player.inside && !player.dead) notify(`I am safe in here. The ${SINGULAR[a.type].toLowerCase()} is prowling outside…`);
     a.attacksPlayer = null; a.backOff = null; a.restsUntil = nowDay + 0.05; a.moving = false; return;
@@ -84,12 +85,13 @@ function backOff(a) {                                   // a point 2-3 cells awa
   a.backOff = { x: a.x, y: a.y, until };                 // nowhere to go: it just waits a moment where it is
 }
 function bitePlayer(a) {
-  const e = SPECIES[a.type], s = e.hunt.struggle, name = SINGULAR[a.type].toLowerCase();
+  const e = SPECIES[a.type], s = playerBite(e), name = SINGULAR[a.type].toLowerCase();
   a.dir = Math.atan2(...wrapDelta(player.x - a.x, player.y - a.y).reverse());
   const left = hurt(player, s.bite, HEAL_PER_DAY.player);
   if (simulating) { if (left <= 0) { a.attacksPlayer = null; killPlayer(s.kills); } return; }
   hurtFlash();
   if (left <= 0) { const why = a.attacksPlayer === "provoked" && e.provoke ? e.provoke.kills : s.kills; a.attacksPlayer = null; killPlayer(why); return; }
+  if (a.attacksPlayer === "water") { notify(`The ${name} bit me! I have to get out of the water`); return; }
   notify(left > 60 ? `The ${name} bit me! I have to get to a shelter or fight it off`
        : left > 30 ? `It bit me again… I am bleeding. A shelter, or my weapon!`
        : `I can barely stand… one more bite and I am done`);

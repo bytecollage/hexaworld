@@ -64,10 +64,23 @@ function drawClock() {
   c.fillText(seasonInfo.icon, mx, my + mr * 0.06);
   c.restore();
   const seasonDay = ((clock.day - 1) % SEASON_DAYS) + 1;
+  drawWeatherMedal();
   $("clockBox").title = `${seasonInfo.name} · day ${seasonDay} of ${SEASON_DAYS} · year ${gameYear() + 1}\n` +
     `Day ${Math.round(seasonInfo.day * 100)}% · dusk ${Math.round(seasonInfo.dusk * 100)}% · night ${Math.round((1 - seasonInfo.day - seasonInfo.dusk) * 100)}%`;
 }
 
+// ---- the weather medal (left of the rim): the weather by day; at night the moon's phase on a clear night, or the clouds
+let weatherShown = null;
+function drawWeatherMedal() {
+  const box = $("weatherMedal"); if (!box || !world.weather) return;
+  const kind = weatherNow(), w = WEATHERS[kind], night = isNightTime(), moon = moonPhase();
+  const key = [kind, night, moon.name].join();
+  if (key === weatherShown) return;
+  weatherShown = key;
+  box.innerHTML = weatherIcon(kind, night, moon);   // the sun or the moon (white, in its phase), with a cloud or a raining cloud
+  box.style.background = night ? "radial-gradient(circle at 35% 30%, #3d4a78, #1f2747 70%, #141a33)" : `radial-gradient(circle at 35% 30%, ${w.bg}, #6b4524 135%)`;
+  box.title = (night ? `${w.night} · ${moon.name}${kind === "sunny" ? "" : " (behind the clouds)"}` : w.name);
+}
 // ---- the character's state on the right of the clock: mind, health and food (0-100), each a ring around its icon
 // Only shown for now: health is the real one (bites, healing); mind and food stay full until their rules exist.
 const CHARACTER_STATE = [
