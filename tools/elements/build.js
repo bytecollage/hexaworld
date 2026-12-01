@@ -2,6 +2,7 @@
 // interacts with the others). Run it with `node tools/elements/build.js` after changing content or game rules.
 //   - Content traits are read from the definitions (extract.js): preys, diets, fruit, sprouts, harvest, strip,
 //     combinations, fuel, recipes and builds.
+//   - "In your hand" comes from ACTION_HELP in src/player/verbs.js (next to the verbs' code).
 //   - Pictures come from pictures.json, made from the running game by capture.sh (run it when a drawing changes).
 "use strict";
 const fs = require("fs"), path = require("path");
@@ -157,36 +158,27 @@ for (const d of D.flora.filter(d => d.berries && d.harvest?.gives)) E(d.id, d.ha
 const hand = [];
 const H = (h, targets, does, result, file) => hand.push({ hand: h, targets, does, result, file });
 const fa = D.fauna, ids = f => fa.filter(f).map(d => d.id);
-const huntable = ids(d => S(d.tags).includes("huntable"));
-const verbDocs = {
-  chop: [D.flora.filter(d => d.accepts?.chop), "chop", "wood and fruit"],
-  throw: [fa.filter(d => huntable.includes(d.id)), "throw", "hunts an animal"],
-  shoot: [fa.filter(d => huntable.includes(d.id) || S(d.tags).includes("bird")), "shoot", "hunts an animal (birds on the ground)"],
-  fish: [fa.filter(d => S(d.tags).includes("fish")), "fish", "one fish: meat"],
-  stun: [fa.filter(d => S(d.tags).includes("stunnable")), "stun", "temporarily stuns"],
-  knock: [D.flora.filter(d => d.tree?.knock), "knock", "its fruit falls (summer)"],
-  cut: [[{ id: "carcass" }], "cut", "meat, hide, bones"],
-  strip: [D.flora.filter(d => d.strip), "strip", "branches"],
-  dismantle: [D.structure.filter(d => d.accepts?.dismantle), "dismantle", "recovers materials"],
-  mine: [D.feature.filter(d => d.accepts?.mine), "mine", "stones"],
-  dig: [D.flora.filter(d => d.plantable), "dig", "a sapling"],
-  burn: [[...D.flora, ...D.item.filter(d => d.layer === "low" && d.fuel)], "burn", "starts a wildfire"],
-  fill: [[...new Set(D.biome.map(b => b.water))].map(id => ({ id })), "fill", "fresh water"],
-};
+// the help lives next to the code: ACTION_HELP in src/player/verbs.js (plain data, read here without running the game)
+const verbsFile = fs.readFileSync(path.join(ROOT, "src/player/verbs.js"), "utf8");
+const helpSource = verbsFile.slice(verbsFile.indexOf("const ACTION_HELP = {")).match(/^const ACTION_HELP = (\{[\s\S]*?\n\});/m)[1];
+const HELP = new Function(`return (${helpSource});`)();
+const KINDS = ["fauna", "flora", "item", "feature", "structure"];
+const helpTargets = entry => [
+  ...(entry.targets ? (entry.kinds || KINDS).flatMap(kind => D[kind].filter(d => entry.targets(d, kind, tag => S(d.tags).includes(tag))).map(d => d.id)) : []),
+  ...(entry.also ? entry.also(D) : []),
+];
+const helpResult = entry => typeof entry.result === "function" ? entry.result(D) : entry.result;
 for (const d of D.item) for (const verb of d.tool?.verbs || []) {
-  const doc = verbDocs[verb];
-  if (doc) H(d.id, doc[0].map(target => target.id), doc[1], doc[2], "src/player/verbs.js");
+  const entry = HELP.tools[verb];
+  if (entry) H(d.id, helpTargets(entry), entry.does, helpResult(entry), "src/player/verbs.js");
 }
-H("seed", D.item.filter(d => d.sprouts).map(d => d.id), "sow it on free ground", D.item.filter(d => d.sprouts).map(d => `${d.id} → ${d.sprouts.plant}`).join(", "), "src/player/capture.js");
-H("sapling", ["sapling"], "replant it", "the plant, growing in a day", "src/player/capture.js");
-for (const d of D.structure.filter(d => d.accepts?.bait)) H(d.id, [d.id], "place and bait", "catches compatible animals alive", "src/player/capture.js");
-H("hand", D.item.filter(d => d.harvest).map(d => d.id).concat(D.flora.filter(d => d.harvest).map(d => d.id)), "gather", "into the inventory", "src/player/gathering.js");
-H("hand", ids(d => d.grab), "grab it", "a live animal", "src/player/tools.js");
-H("hand", D.structure.filter(d => d.accepts?.feed).map(d => d.id), "feed it", "throws one unit of fuel", "src/player/work.js");
-H("hand", D.structure.filter(d => d.accepts?.enter || d.accepts?.openChest || d.accepts?.openCage).map(d => d.id), "enter or open", "safety, sleep, storage", "src/ui/containers.js");
-H("hand", D.structure.filter(d => d.accepts?.useWorkbench).map(d => d.id), "stand next to it", "enables, in their own menus: " + D.recipes.filter(r => r.station === "workbench").map(r => r.name.toLowerCase()).join(", "), "src/ui/workshop.js");
-for (const d of D.item) for (const [tool, rule] of Object.entries(d.accepts?.combine || {})) {
-  H(tool, [d.id], "Ctrl+click in a slot", rule.gives, "src/player/combine.js");
+const helpless = [...new Set(D.item.flatMap(d => d.tool?.verbs || []))].filter(verb => !HELP.tools[verb]);
+if (helpless.length) console.warn("tool verbs without help in ACTION_HELP (src/player/verbs.js):", helpless.join(", "));
+for (const entry of HELP.hand) {
+  if (entry.rows) { for (const row of entry.rows(D)) H(row.hand, row.targets, entry.does, row.result, entry.file); continue; }
+  const targets = helpTargets(entry);
+  if (entry.hand === "itself") for (const id of targets) H(id, [id], entry.does, helpResult(entry), entry.file);
+  else H(entry.hand, targets, entry.does, helpResult(entry), entry.file);
 }
 
 const danger = fa.filter(d => d.hunt?.threatensPlayer || d.provoke).map(d => ({ id: d.id, how: d.hunt?.threatensPlayer, provoke: d.provoke ? { radius: d.provoke.radius, times: d.provoke.times, kills: d.provoke.kills } : null }));

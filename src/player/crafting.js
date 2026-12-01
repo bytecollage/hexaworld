@@ -75,7 +75,6 @@ const hasTool = r => !r.tools || r.tools.some(t => amountOf(t) > 0);
 const orList = l => l.map(t => an(nameOf(t))).join(" or ");
 const andList = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1];
 const canMake = r => workshopProduct(r.id) && !r.hidden && learned(r) && hasTool(r) && hasMaterials(r) && atStation(r) && !missingWorkTools(r).length && carriedFits(r);
-function resetUpgrades() { upgrades.clear(); known.clear(); basket = null; basketType = null; inventory.length = SLOTS; inventory.fill(null); dropLadder(); }   // new game
 const cannotMake = r => !learned(r) ? `I do not know how yet: first I have to make ${andList(toLearn(r).map(id => an(nameOf(id))))}`
   : !hasTool(r) ? `I need ${orList(r.tools)} with me for that`
   : !hasMaterials(r) ? `For ${an(r.name.toLowerCase())} I need ${recipeText(r)}`
@@ -205,7 +204,7 @@ async function wakeAfterDeath() {                      // the button on the deat
   await new Promise(r => setTimeout(r, 900));
   await simulate(nextDawn() + 0.002 - gameDay(), 1, true, () => drawClock());
   const i = safeSpot(fell); player.i = i; [player.x, player.y] = toPixel(...world.cells[i]); player.route = [];
-  cam.tx = player.x; cam.ty = player.y; $("follow").checked = true;
+  cam.tx = player.x; cam.ty = player.y; view.follow = true;
   player.dead = false; player.health = MAX_HEALTH; player.hurtAt = gameDay(); curtain(false);
   notify("I woke up somewhere else… my things must still be where I fell");
 }

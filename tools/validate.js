@@ -5,7 +5,7 @@ const extract = require("./elements/extract.js");
 const data = extract();
 const groups = ["fauna", "flora", "item", "feature", "structure", "terrain", "biome"];
 const fields = {
-  fauna: "alert animalZone asTarget bigCarcass bones breed butcher carcassPlants chasesOff defense disperses feathers fleeing flies followsMother grab grows hide home homeLost hunt immigrates leavesCarcass life live meat migrates nearPlayer needs nightRest onBorn onSeasonStart pollinates provoke restsByDay spawn speed step swimSpeed tags takesOff update wait walk zone",
+  fauna: "alert animalZone asTarget bigCarcass bones breed butcher carcassPlants chasesOff defense disperses feathers fleeing flies followsMother grab grows hide home homeLost hunt immigrates immigration leavesCarcass life live meat migrates nearPlayer needs nightRest onBorn onSeasonStart pollinates provoke restsByDay spawn speed step swimSpeed tags takesOff update wait walk zone",
   flora: "accepts berries browse chart restsInWinter driesInWinter food fuel harvest hosts icon layer leaf movedByHouse place plantable pollinated sapling spreads springSeeds strip testPlacement tree",
   item: "accepts animalPart baitPriority food fuel fuelPriority groundName grovePlacement harvest icon layer materials movedByHouse outcropPlacement place recipe sprouts tool",
   feature: "accepts chart layer outcrop",
@@ -23,7 +23,7 @@ const nestedFields = {
   name: "one many",
   grows: "min days",
   life: "min max",
-  breed: "seasons pct litter food cap nest spawning maturity rain",
+  breed: "seasons pct litter food cap capFills nest spawning maturity rain",
   needs: "thirst hunger dies diet hidden fleeing hungryDiet house shelter winterRest browses",
   spawn: "phase run normalOnly",
   live: "icon name diet needs",

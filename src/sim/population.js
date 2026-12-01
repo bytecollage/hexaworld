@@ -23,6 +23,7 @@ function giveBirth(m, n) {
     world.births = (world.births || 0) + 1; world.bornCount[m.type] = (world.bornCount[m.type] || 0) + 1;
   }
 }
+const IMMIGRATION_MINIMUM = 0.15;                          // immigrants bring a species back up to this share of its start
 const NEST_DAYS = 8;                                       // turtle eggs hatch after about two months
 // Breeding comes in rounds of BREED_ROUND_DAYS through each breeding season (a 13-day season: rounds of 5, 5 and 3 days,
 // the last one weighing 3/5): animals eat and are eaten every day, so births keep the same pace per day whatever the
@@ -35,15 +36,19 @@ function breedRound(seasonIdx, start, length, rain = false) {   // rain: the rou
     const weight = rain ? e.breed.rain : length / BREED_ROUND_DAYS;
     const living = world.animals.filter(a => a.type === type && !a.dead && !a.toRemove);
     const coming = world.pendingBirths.filter(p => p.mother.type === type).reduce((s, p) => s + p.n, 0);
-    if (e.breed.cap && living.length + coming >= e.breed.cap * Math.max(2, world.initialPopulation[type] || 0)) continue;   // the environment cannot support more
+    const room = e.breed.cap ? e.breed.cap * Math.max(2, world.initialPopulation[type] || 0) - living.length - coming : Infinity;
+    if (room <= 0) continue;                                // the environment cannot support more
     const expecting = new Set(world.pendingBirths.map(p => p.mother));
     const adults = living.filter(a => isAdultAnimal(a) && !a.dyingSince && !expecting.has(a));
     const expected = Math.floor(adults.length / 2) * e.breed.pct * weight;
     const young = Math.floor(expected) + (rnd() < expected % 1 ? 1 : 0);
     const mothers = adults.filter(a => !e.breed.food || wellFed(a)).sort(() => rnd() - 0.5).slice(0, young);
+    let left = e.breed.capFills ? room : Infinity;         // capFills: the young of a round only fill what is left up to the cap
     for (const m of mothers) {
-      const [lo, hi] = e.breed.litter;
-      world.pendingBirths.push({ mother: m, at: start + rnd() * Math.max(0.5, length - 0.5), n: lo + Math.floor(rnd() * (hi - lo + 1)) });
+      if (left <= 0) break;
+      const [lo, hi] = e.breed.litter, n = Math.min(left, lo + Math.floor(rnd() * (hi - lo + 1)));
+      world.pendingBirths.push({ mother: m, at: start + rnd() * Math.max(0.5, length - 0.5), n });
+      left -= n;
     }
   }
 }
@@ -79,13 +84,13 @@ function lifeCycle() {
     const start = seasonStart + round * BREED_ROUND_DAYS;
     breedRound(seasonIdx, start, Math.min(BREED_ROUND_DAYS, seasonStart + SEASON_DAYS - start));
   }
-  if (seasonIdx !== 3 && world.immigration !== seasonKey) {   // each season but winter: if a species has almost disappeared, immigrants arrive
+  if (world.immigration !== seasonKey) {   // each season but winter (and winter too for `immigration.winter`): if a species has almost disappeared, immigrants arrive
     world.immigration = seasonKey;
     for (const [type, places] of Object.entries(world.places || {})) {
       const e = SPECIES[type];
-      if (!e || e.immigrates === false) continue;
+      if (!e || e.immigrates === false || (seasonIdx === 3 && !e.immigration?.winter)) continue;
       const living = world.animals.filter(a => a.type === type && !a.dead && !a.toRemove).length;
-      const minimum = Math.max(2, Math.round(0.15 * (world.initialPopulation[type] || 0)));
+      const minimum = Math.max(2, Math.round((e.immigration?.minimum ?? IMMIGRATION_MINIMUM) * (world.initialPopulation[type] || 0)));
       for (let k = living; k < minimum; k++) {
         const i = places[Math.floor(rnd() * places.length)], [x, y] = toPixel(...world.cells[i]);
         const a = createAnimal(type, x + (rnd() - 0.5) * 0.4, y + (rnd() - 0.5) * 0.4, { immigrant: true });

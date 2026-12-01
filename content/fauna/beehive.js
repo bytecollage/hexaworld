@@ -9,8 +9,7 @@ defineFauna({
   spawn: {                                          // in adult trees with flowers nearby
     phase: 140, normalOnly: true,
     run(ctx) {
-      const spots = world.trees.filter(o => isAdult(o) && DEF[o.type].hosts?.includes("beehive") && foodPlantsNear(SPECIES.beehive.pollinates.flower, o.i, 3) >= 3)
-        .sort(() => rnd() - 0.5).slice(0, Math.min(12, Math.max(3, Math.round(world.trees.length / 300))));
+      const spots = beehiveSpots().sort(() => rnd() - 0.5).slice(0, Math.min(12, Math.max(3, Math.round(world.trees.length / 300))));
       for (const o of spots) { const h = createBeehive(o, gameDay()); h.born = gameDay() - rnd() * h.life * 0.6; }
     },
   },
@@ -23,12 +22,20 @@ defineFauna({
       const beehives = world.animals.filter(a => a.type === "beehive" && !a.toRemove);
       let gap = Math.round(1.6 * Math.max(3, world.initialPopulation.beehive || 0)) - beehives.length;
       for (const h of beehives) {
-        if (gap <= 0 || ageOf(h) < YEAR_DAYS || foodPlantsNear(SPECIES.beehive.pollinates.flower, h.tree.i, 5) < 8 || rnd() > 0.5) continue;
+        if (gap <= 0 || ageOf(h) < YEAR_DAYS || foodPlantsNear(SPECIES.beehive.pollinates.flower, h.tree.i, 5) < BEEHIVE_SPLIT_FLOWERS || rnd() > 0.5) continue;
         gap--;
         const spots = world.trees.filter(o => isAdult(o) && o.fellAt === undefined && DEF[o.type].hosts?.includes("beehive") &&
           wrapDistance(o.i, h.tree.i) <= cellsFor(8) && wrapDistance(o.i, h.tree.i) >= cellsFor(2) &&
           !world.animals.some(b => b.type === "beehive" && b.tree === o));
         if (spots.length) { createBeehive(spots[Math.floor(rnd() * spots.length)], nowDay); world.births = (world.births || 0) + 1; }
+      }
+    }
+    if (seasonIdx <= 1) {                           // spring and summer: with fewer hives than at the start, swarms from outside settle
+      const living = world.animals.filter(a => a.type === "beehive" && !a.toRemove).length;   // in free adult trees with flowers nearby, anywhere
+      const spots = beehiveSpots().filter(o => !world.animals.some(b => b.type === "beehive" && !b.toRemove && b.tree === o));
+      for (let k = living; k < (world.initialPopulation.beehive || 0) && k < living + BEEHIVE_SWARMS && spots.length; k++) {
+        createBeehive(spots.splice(Math.floor(rnd() * spots.length), 1)[0], nowDay);
+        world.immigrants = (world.immigrants || 0) + 1; (world.arrived ||= {}).beehive = (world.arrived.beehive || 0) + 1;
       }
     }
     if (seasonIdx === 3) for (const h of world.animals.filter(a => a.type === "beehive" && !a.toRemove))   // winter: without flowers, they die
@@ -57,6 +64,11 @@ defineFauna({
   },
 });
 
+const BEEHIVE_SPLIT_FLOWERS = 6;                    // flowers within 5 cells a hive needs to split in spring
+const BEEHIVE_SWARMS = 2;                           // at most this many swarms settle each spring and summer
+// adult trees that can hold a beehive, standing, with at least 3 flowers within 3 cells
+const beehiveSpots = () => world.trees.filter(o => isAdult(o) && o.fellAt === undefined && !o.removed && DEF[o.type].hosts?.includes("beehive") &&
+  foodPlantsNear(SPECIES.beehive.pollinates.flower, o.i, 3) >= 3);
 // a beehive hanging from tree o, with the flower its bees fly toward
 function createBeehive(o, nowDay) {
   const [x, y] = toPixel(...world.cells[o.i]);

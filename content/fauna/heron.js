@@ -8,7 +8,7 @@ defineFauna({
   zone: i => terrain(i) === "water" || (!blocked(i) && world.toWater[i] <= 1), step: 1, speed: 0.7, wait: [4, 12],
   life: { min: 7.5 * YEAR_DAYS, max: 11 * YEAR_DAYS },
   hunt: {
-    preys: new Set(["fish", "frog", "crab", "school"]), cycle: 2.5, dies: 7, active: "day", mode: "chase",
+    preys: new Set(["fish", "frog", "crab", "school"]), cycle: 3, dies: 7, active: "day", mode: "chase",
     view: 6, attack: 1, huntSpeed: 2, success: 0.5, restTime: 0.3, chaseTime: 15, radius: 4, stealth: 0.1, reach: 1.4,   // stalks slowly and pecks
     fishInShallowOnly: true,                        // it only catches fish in shallow water
   },

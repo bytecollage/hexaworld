@@ -23,7 +23,7 @@ function loop(t) {
   updateCharacter(dt);
   updateCameraKeys(dt);                             // Q / E, R / F and the arrows held down: the camera turns, tilts and moves smoothly
   updateZoomReturn();                               // below zoom 30 (clouds) the camera comes back by itself
-  if ($("follow").checked && player.i >= 0) {
+  if (view.follow && player.i >= 0) {
     const [gx, gy] = nearCamera(player.x, player.y), f = 1 - Math.exp(-dt * 4);
     cam.tx += (gx - cam.tx) * f; cam.ty += (gy - cam.ty) * f; normalizeCamera();
   }
