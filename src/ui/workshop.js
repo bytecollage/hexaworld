@@ -66,7 +66,7 @@ const WORKSHOP_GROUPS = [["fire", "campfire", "Fire"], ["crafts", "craftsGroup",
 const APPEAR_MS = 700;                                  // a new rung's animation
 // the first time an option shows in the menu (learned, materials gathered, a station reached…) its rung flashes, and its
 // icon flashes too when its menu is open (if it is folded, the first time it is opened)
-const PULSE_MS = 2400, groupPulseAt = {}, everShown = new Set(), unseenOptions = new Set(), optionFlashAt = {};
+const PULSE_MS = 1000, groupPulseAt = {}, everShown = new Set(), unseenOptions = new Set(), optionFlashAt = {};
 let workshopRendered = false;                           // the very first render (a new game) flashes nothing
 const groupAppearedAt = {};
 const workshopProduct = id => !DEF[id].biomes || activeInBiome(DEF[id]);
