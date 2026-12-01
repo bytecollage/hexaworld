@@ -6,6 +6,7 @@ function store(type, n) {                          // into the hand (if it holds
   if (r.amount && !hand.item) { const m = Math.min(r.amount, type === "jar" ? 1 : STACK_LIMIT.inventory); hand.item = { type, amount: m }; r.amount -= m; }
   if (r.amount && player.i >= 0) { dropStack(player.inside ? doorOf(player.inside) : player.i, r); notify(`I cannot carry more: I leave ${r.amount} ${(RESOURCE_NAME[type] || type).toLowerCase()} on the ground`); }
   renderInventory();
+  obtained(type);                                    // a pointer about it, if any (knowledge.js)
 }
 function dropHand(type, i) {                          // the whole hand stack goes to the ground (a pile you can gather again)
   const r = hand.item;

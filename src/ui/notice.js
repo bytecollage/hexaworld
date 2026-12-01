@@ -23,9 +23,24 @@ const SAY = {
   torchOut:    ["My torch went out", "Darkness again… the torch is out"],
   crafted:     [n => `I made ${an(n)}`, n => `Done: ${an(n)}`, n => `That ${n} came out well`],
 };
-function notify(text, ...args) {                     // text: a string, or a list of options (strings or functions of args)
+const sayText = (text, args) => {                   // a string, or a list of options (strings or functions of args): one at random
   if (Array.isArray(text)) text = text[Math.floor(Math.random() * text.length)];   // Math.random: never the world's seeded rnd
-  if (typeof text === "function") text = text(...args);
+  return typeof text === "function" ? text(...args) : text;
+};
+const NOTICE_MS = 2200, noticeQueue = [];           // thoughts waiting for the one on screen to end (hints, pointers)
+function showNotice(text) {
   const el = $("notice"); el.textContent = text; el.classList.add("visible");
-  clearTimeout(notify.t); notify.t = setTimeout(() => el.classList.remove("visible"), 2200);
+  clearTimeout(notify.t); notify.t = setTimeout(() => {
+    el.classList.remove("visible");
+    if (noticeQueue.length) notify.t = setTimeout(() => showNotice(noticeQueue.shift()), 300);
+  }, NOTICE_MS);
+}
+function notify(text, ...args) { showNotice(sayText(text, args)); }   // now, over whatever is on screen
+function notifyAfter(text, ...args) {                // after the thought on screen (a hint after "I made…"); at most 3 waiting
+  text = sayText(text, args);
+  if (!noticeQueue.includes(text) && noticeQueue.length < 3) noticeQueue.push(text);
+  // nothing on screen: shown a moment later, so a line said right after it in the same action ("I made…") goes first
+  if (!$("notice").classList.contains("visible")) setTimeout(() => {
+    if (!$("notice").classList.contains("visible") && noticeQueue.length) showNotice(noticeQueue.shift());
+  }, 60);
 }

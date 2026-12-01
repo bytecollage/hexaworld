@@ -1,5 +1,8 @@
 // Branches: lie on the ground, mostly in forests; gathered as wood.
 defineItem({
+  pointers: [   // clues in the character's voice (src/player/knowledge.js)
+    { on: "get", leadsTo: "torch", lines: ["These branches could be useful", "Dry wood… it could burn", "With some dry grass, this wood would make a torch"] },
+  ],
   fuelPriority: 1,
   grovePlacement: { terrain: "grass", byDistance: [0.12, 0.1, 0.05], elsewhere: 0.006 },
   materials: ["wood"],

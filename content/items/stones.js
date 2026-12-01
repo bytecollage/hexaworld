@@ -1,5 +1,8 @@
 // Loose stones: scattered and around outcrops; gathered as stones.
 defineItem({
+  pointers: [   // clues in the character's voice (src/player/knowledge.js)
+    { on: "get", leadsTo: "sharpStone", lines: ["A sharp edge could cut things", "If I hit one stone with another…", "Chipped right, a stone gets a good edge"] },
+  ],
   tool: { verbs: ["stun", "knock"], reach: 4.5 },
   outcropPlacement: { count: 4 },
   place: [

@@ -81,7 +81,7 @@ const known = new Set();                             // recipes and builds made 
 function learn(id) {
   if (known.has(id)) return;
   known.add(id);
-  if (KNOWLEDGE[id]?.hint) notify(KNOWLEDGE[id].hint);
+  if (KNOWLEDGE[id]?.hint) notifyAfter(KNOWLEDGE[id].hint);
   if (typeof badgeEarned === "function") badgeEarned(id);   // the badge and the menu rungs that changed (badges.js)
   renderWorkshop();
 }
@@ -122,6 +122,7 @@ function storeHand() {                              // click on the hand: into t
   renderInventory();
 }
 function toHand(type) {                              // puts a freshly made object in the hand; whatever was there goes to the inventory
+  obtained(type);
   if (inHand() === type && !single(hand.item) && hand.item.amount < STACK_LIMIT.inventory) { hand.item.amount++; return; }
   if (hand.item) storeHand();
   if (hand.item) { store(type, 1); return; }        // what is in the hand does not fit: the new item goes to the inventory
@@ -139,7 +140,7 @@ function craftNow(id) {                              // tools, capture items and
     inventory.push(...Array(r.container - (basket || 0)).fill(null));   // a bigger one replaces the one carried, keeping what it held
     if (basketType) upgrades.delete(basketType);
     basket = r.container; basketMadeAt = gameDay(); basketType = id;
-    upgrades.add(id); notify(id === "basket" ? SAY.basketDone : SAY.backpackDone); renderInventory(); renderWorkshop(); return;
+    upgrades.add(id); notify(id === "basket" ? SAY.basketDone : SAY.backpackDone); obtained(id); renderInventory(); renderWorkshop(); return;
   }
   if (id === "torch") { toHand("torch"); if (hand.torchLeft <= 0) hand.torchLeft = TORCH_DURATION; }
   else store(id, r.gives || 1);

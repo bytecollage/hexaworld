@@ -8,9 +8,9 @@ const groups = ["fauna", "flora", "item", "feature", "structure", "terrain", "bi
 const fields = {
   fauna: "alert animalZone asTarget bigCarcass bones breed butcher carcassPlants chasesOff defense disperses feathers fleeing flies followsMother grab grows hide home homeLost hunt immigrates immigration leavesCarcass life live meat migrates nearPlayer needs nightRest onBorn onSeasonStart pollinates provoke restsByDay spawn speed step swimSpeed tags takesOff update wait walk zone",
   flora: "accepts berries browse chart restsInWinter driesInWinter food fuel harvest hosts icon layer leaf movedByHouse place plantable pollinated sapling spreads springSeeds strip testPlacement tree",
-  item: "accepts animalPart baitPriority food fuel fuelPriority groundName grovePlacement harvest icon layer materials movedByHouse outcropPlacement place recipe sprouts tool",
+  item: "accepts animalPart baitPriority food fuel fuelPriority groundName grovePlacement harvest icon layer materials movedByHouse outcropPlacement place pointers recipe sprouts tool",
   feature: "accepts chart layer outcrop",
-  structure: "accepts build hoverable recipe recover shelter station tool",
+  structure: "accepts build hoverable pointers recipe recover shelter station tool",
   terrain: "beach buildable color cost fertile inland land level scoop shade shallow walk water",
   biome: "carcassPlants default noise seasons terrains water waterSources",
   knowledge: "icon todo hint reachedBy",
@@ -54,6 +54,7 @@ const nestedFields = {
   recipe: "group text cost time order requires station container lasts placement hidden",
   build: "placement requires tools text label cost time order group hidden station",
   station: "traits reach name workTools lit hiddenAway",
+  pointers: "on lines leadsTo carrying",
   shelter: "life decayFrom storage shape",
   terrains: "inland shore shallow medium deep lowland",
   noise: "forest meadow floral",
@@ -83,7 +84,7 @@ function validateShape(value, field, label) {
   if (Array.isArray(value)) {
     if (field === "life") check(value.length === 2 && value.every(Number.isFinite), label + ": expected a lifetime range");
     else {
-      check(["spawn", "place", "seasons"].includes(field), label + ": unexpected array");
+      check(["spawn", "place", "seasons", "pointers"].includes(field), label + ": unexpected array");
       for (const [index, entry] of value.entries()) validateShape(entry, field, label + "[" + index + "]");
     }
     return;
@@ -126,6 +127,14 @@ for (const d of knowledge.values()) {
   try { d.reach = parseRequires(d.reachedBy); } catch (e) { errors.push(`${d.id}: ${e.message}`); d.reach = null; }
   for (const id of requiresNames(d.reach)) check(definitions.has(id), `${d.id}: reachedBy names unknown ${id}`);
   check(!!d.name && !!d.todo, `${d.id}: knowledge needs a name and a todo`);
+}
+for (const d of definitions.values()) for (const p of d.pointers || []) {   // pointers (src/player/knowledge.js)
+  check(["get", "carry", "dusk"].includes(p.on), `${d.id}: unknown pointer moment ${p.on}`);
+  check(Array.isArray(p.lines) && p.lines.length > 0, `${d.id}: a pointer needs lines`);
+  for (const [field, text] of [["leadsTo", p.leadsTo], ["carrying", p.carrying]]) if (text) {
+    try { for (const id of requiresNames(parseRequires(text))) check(definitions.has(id), `${d.id}: pointer ${field} names unknown ${id}`); }
+    catch (e) { errors.push(`${d.id}: pointer ${field}: ${e.message}`); }
+  }
 }
 for (const r of products.values()) {                // requirement expressions (src/registry/requires.js): a syntax error is an error
   try { r.need = parseRequires(r.requires); } catch (e) { errors.push(`${r.id}: ${e.message}`); r.need = null; }

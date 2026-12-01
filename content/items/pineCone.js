@@ -1,5 +1,8 @@
 // Pine cone: left by dead or chopped pines; rots after 5 days and may sprout. Drawn lying on the ground.
 defineItem({
+  pointers: [   // clues in the character's voice (src/player/knowledge.js)
+    { on: "get", leadsTo: "resin", lines: ["They smell of resin… the fire could melt it", "Sticky… by a fire this would melt into something useful"] },
+  ],
   id: "pineCone",
   materials: ["resinSource"],
   name: "Pine cones",
