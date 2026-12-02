@@ -1,13 +1,14 @@
 // Hut: a cone of branches and thatch over 3 cells; a safe shelter from predators where you can sleep (from dusk). No storage.
 defineStructure({
-  accepts: { enter: true, dismantle: { time: 4 } },
+  burns: true,                                     // a spreading fire burns it down (src/sim/wildfire.js)
+  accepts: { burn: { gives: "charcoal", amount: [2, 2] }, enter: true, dismantle: { time: 4 } },
   recover: {branches: 12,grass: 20,rope: 3},
  
   id: "hut",
   name: "Hut",
   build: {
     placement: "shelter",
-    requires: ["rope", "knife"],
+    requires: "nightOutside",                       // learned after a night spent outdoors
     text: "A cone of branches and thatch over 3 cells. Choose where: the character builds it (10 s). Enter it to be safe from predators; from dusk you can sleep in it until dawn. No storage. Lasts 1 year.",
     label: "Hut",
     cost: { wood: 12, fiber: 20, rope: 3 },

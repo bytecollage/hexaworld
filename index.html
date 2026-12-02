@@ -44,7 +44,8 @@
         <circle cx="16.5" cy="9" r="1.3" fill="#c0392b"/></svg>
     </div>
   </div>
-  <div class="notice" id="notice"></div>
+  <div class="cards" id="cards"></div>
+  <div class="hints" id="hints"></div>
   <div class="workshop" id="workshop"></div>
   <div class="containers" id="containers"></div>
   <div class="sleeping" id="sleeping">💤 Sleeping… the night goes by quickly</div>
@@ -56,6 +57,10 @@
   <div class="population" id="population">
     <div class="head"><b>Population</b><span id="populationDay"></span><span class="hint">P to close</span></div>
     <canvas id="populationChart"></canvas>
+  </div>
+  <div class="badges" id="badges">
+    <div class="head"><b>Knowledge</b><span id="badgesCount"></span><span class="hint">B to close</span></div>
+    <div class="badge-grid" id="badgeGrid"></div>
   </div>
   <div class="fps" id="fps" hidden></div>
   <div class="options" id="options">
@@ -90,10 +95,11 @@
 </main>
 
 <footer class="inventory" id="inventory"
-        title="Click: walk · WASD: walk that way · drag/arrows: move view · right click+drag: turn/tilt · Q/E: turn · R/F: tilt · right click: drop what is in the hand · wheel: zoom · M: map · C: find the character · O: options · P: population"></footer>
+        title="Click: walk · WASD: walk that way · drag/arrows: move view · right click+drag: turn/tilt · Q/E: turn · R/F: tilt · right click: drop what is in the hand · wheel: zoom · M: map · C: find the character · O: options · P: population · B: knowledge"></footer>
 
 <script src="src/core/hex.js"></script>
 <script src="src/core/dom.js"></script>
+<script src="src/registry/requires.js"></script>
 <script src="src/registry/registry.js"></script>
 <script src="src/world/world.js"></script>
 <script src="src/world/time.js"></script>
@@ -134,9 +140,11 @@
 <script src="src/player/work.js"></script>
 <script src="src/player/capture.js"></script>
 <script src="src/player/building.js"></script>
+<script src="src/player/knowledge.js"></script>
 <script src="src/render/night.js"></script>
 <script src="src/render/clouds.js"></script>
 <script src="src/ui/workshop.js"></script>
+<script src="src/ui/badges.js"></script>
 <script src="src/render/camera.js"></script>
 <script src="src/render/scene.js"></script>
 <script src="src/render/primitives.js"></script>

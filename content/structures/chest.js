@@ -1,6 +1,7 @@
 // Chest: a rough wooden box with 10 storage slots, built in a cell; it cannot be moved (the hammer takes it apart when empty).
 defineStructure({
-  accepts: { openChest: true, dismantle: { time: 2 } },
+  burns: true,                                     // a spreading fire burns it down (src/sim/wildfire.js)
+  accepts: { burn: { gives: "charcoal", amount: [1, 1] }, openChest: true, dismantle: { time: 2 } },
   recover: {branches: 6,rope: 2},
  
   id: "chest",
@@ -8,8 +9,9 @@ defineStructure({
   build: {
     placement: "chest",
     group: "containers",
-    requires: ["workbench", "rope"],              // learned once a workbench is built
-    text: "A wooden box in the cell you choose: it stays there (it cannot be moved). Click it to open its 10 slots above your inventory and drag things in and out. With the hammer, take it apart when it is empty.",
+    requires: "basket",                             // the basket teaches how to keep things
+    station: "bench",                               // built next to a workbench, carrying the knife and the hammer (each wears)
+    text: "A wooden box built next to a workbench, in the cell you choose (carry the knife and the hammer): it stays there (it cannot be moved). Click it to open its 10 slots above your inventory and drag things in and out. With the hammer, take it apart when it is empty.",
     label: "Chest",
     cost: { wood: 6, rope: 2 },
     time: 5,

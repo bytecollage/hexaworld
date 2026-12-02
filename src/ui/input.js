@@ -161,7 +161,7 @@ $("locateButton").onclick = locatePlayer;
 // the population (P) and options (O) popups: one at a time; returns whether it is now open
 function togglePopup(id) {
   const open = !$(id).classList.contains("visible");
-  for (const p of ["population", "options"]) $(p).classList.toggle("visible", open && p === id);
+  for (const p of ["population", "options", "badges"]) $(p).classList.toggle("visible", open && p === id);
   return open;
 }
 document.addEventListener("keydown", e => {
@@ -173,7 +173,7 @@ document.addEventListener("keydown", e => {
     else if (!player.dead) swapSlot((n + 9) % 10);
     return;
   }
-  if (e.key === "Escape") { if (buildMode) chooseBuild(buildMode); closeCage(); closeContainers(); $("options").classList.remove("visible"); return; }
+  if (e.key === "Escape") { if (buildMode) chooseBuild(buildMode); closeCage(); closeContainers(); $("options").classList.remove("visible"); $("badges").classList.remove("visible"); return; }
   const k = e.key.toLowerCase();
   const keyActions = {
     "+": () => { cam.zoom = Math.min(ZOOM_MAX, cam.zoom * 1.15); zoomInput(); }, "=": () => { cam.zoom = Math.min(ZOOM_MAX, cam.zoom * 1.15); zoomInput(); },
@@ -181,6 +181,8 @@ document.addEventListener("keydown", e => {
     c: () => locatePlayer(),
     m: () => toggleMap(), o: () => togglePopup("options"),
     p: () => { if (togglePopup("population")) { populationCursor = null; drawPopulation(); } },
+    b: () => { if (togglePopup("badges")) renderBadges(); },
+    enter: () => useOnSelf(),                               // what is in the hand, on the character itself (combine.js)
     " ": () => { spaceHeld = true; },
   };
   if (MOVE_KEYS[k] && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); heldMoves.add(k); return; }   // W A S D walk the character

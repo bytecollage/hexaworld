@@ -12,7 +12,7 @@ function placeCharacter() {      // grassland cell closest to the center of the 
   while (tail.length) {
     const i = tail.shift();
     const farFromTallGrass = !world.testMap || !testTallGrass || wrapDistance(i, testTallGrass) > cellsFor(6);   // test: do not scare the deer
-    if (terrainHas(terrain(i), "inland") && !objs(i).length && world.outcropAt[i] < 0 && farFromTallGrass) { player.i = i; break; }
+    if (terrainHas(terrain(i), "inland") && !terrainHas(terrain(i), "floods") && !objs(i).length && world.outcropAt[i] < 0 && farFromTallGrass) { player.i = i; break; }
     for (const j of world.neighbors[i]) if (!seen.has(j)) { seen.add(j); tail.push(j); }
   }
   [player.x, player.y] = toPixel(...world.cells[player.i]);

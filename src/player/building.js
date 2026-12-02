@@ -58,8 +58,12 @@ function pushOut(c) {                                 // animals standing on a c
   const [x, y] = toPixel(...world.cells[out]);
   for (const a of world.animals) if (!SPECIES[a.type].flies && idxAt(a.x, a.y) === c) { const [dx, dy] = wrapDelta(x - a.x, y - a.y); a.x += dx; a.y += dy; a.moving = false; a.goal = null; }
 }
-const canBuild = id => learned(BUILDS[id]) && hasTool(BUILDS[id]) && hasMaterials(BUILDS[id]);
-function payBuild(id) { payMaterials(BUILDS[id]); renderInventory(); }
+const canBuild = id => learned(BUILDS[id]) && hasTool(BUILDS[id]) && hasMaterials(BUILDS[id]) && atStation(BUILDS[id]) && !missingWorkTools(BUILDS[id]).length && litFor(BUILDS[id]);
+function payBuild(id) {                                // materials, and the work tools of its station (the chest at a workbench)
+  if (!payMaterials(BUILDS[id])) return false;
+  for (const t of workToolsOf(BUILDS[id])) wearTool(t);
+  renderInventory(); return true;
+}
 // the house is a rectangle of HOUSE_HALF world units around the anchor cell, along one of 6 directions (30° + 60°·k).
 // It takes every cell whose center falls under it. Small things on the ground are moved aside; trees, bushes or builds prevent it
 const HOUSE_HALF = [1.45, 0.9];
@@ -131,7 +135,7 @@ function leaveHouse() {
 function placeChest(i, type = "chest") {
   if (!canBuild(type)) { notify(cannotMake(BUILDS[type])); return; }
   if (!canPlaceAt(i)) { notify("It will not fit there: I need a free spot"); return; }
-  if (!payMaterials(BUILDS[type])) return;
+  if (!payBuild(type)) return;
   const o = addObject(i, type, { storage: Array(CHEST_SLOTS).fill(null), builtAt: gameDay() });
   if (buildMode === type) buildMode = null;
   renderInventory();
@@ -151,7 +155,7 @@ function placeWorkbench(i, type = "workbench") {
   if (!canBuild(type)) { notify(cannotMake(BUILDS[type])); return; }
   const f = workbenchFootprint(i);
   if (!f) { notify("It will not fit there: a workbench needs 2 free cells side by side"); return; }
-  if (!payMaterials(BUILDS[type])) return;
+  if (!payBuild(type)) return;
   const o = addObject(i, type, { cells: f.cells, axis: f.axis, builtAt: gameDay(), wear: 0 });
   if (buildMode === type) buildMode = null;
   if (o) {

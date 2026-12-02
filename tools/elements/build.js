@@ -4,10 +4,12 @@
 //     combinations, fuel, recipes and builds.
 //   - "In your hand" comes from ACTION_HELP in src/player/verbs.js (next to the verbs' code).
 //   - Pictures come from pictures.json, made from the running game by capture.sh (run it when a drawing changes).
+//   - Disabled things (recipe.hidden, build.hidden) are left out of every list (see DISABLED below).
 "use strict";
 const fs = require("fs"), path = require("path");
 const ROOT = path.join(__dirname, "..", "..");
 const D = require("./extract.js")(ROOT);
+const { parseRequires, requiresNames, alternativeNames } = require("../../src/registry/requires.js");
 const N = {};            // id -> { name, kind, sub }
 const add = (id, name, kind, sub = "") => { if (!N[id]) N[id] = { name, kind, sub }; return id; };
 const nameOf = d => typeof d.name === "string" ? d.name : d.name?.one ?? d.id;
@@ -29,6 +31,7 @@ add("carcass", "Carcass", "special"); for (const b of D.biome) {
   const source = add(b.water, b.water === "lake" ? "Lake water" : "Oasis", "special");
   (N[source].biomes ||= []).push(b.id);
 } add("water", "Water", "resource");
+for (const d of D.knowledge) { add(d.id, d.name, "knowledge"); Object.assign(N[d.id], { summary: "Learned when you " + d.todo + ".", hint: d.hint || [], biomes: D.biome.map(b => b.id) }); }   // experiences
 add("sapling", "Sapling", "resource"); add("live", "Live animal", "resource"); add("wood", "Wood", "resource");
 
 N.house.name = "House";
@@ -46,6 +49,7 @@ for (const d of D.terrain) {
 
 // ---- 1. crafting tree
 const tree = [];
+for (const d of D.knowledge) for (const p of requiresNames(parseRequires(d.reachedBy))) tree.push({ f: p, t: d.id, r: "tool" });   // what makes the experience possible
 const all = [...D.recipes, ...Object.entries(D.builds).map(([id, b]) => ({ id, ...b }))];
 for (const r of all) {
   for (const [m, q] of Object.entries(r.cost || {})) {
@@ -53,13 +57,14 @@ for (const r of all) {
     const sources = category ? D.item.filter(d => d.materials?.includes(m)).map(d => d.id) : [m];
     for (const f of sources) tree.push({ f, t: r.id, r: "cost", q, ...(category ? { category: m } : {}) });
   }
-  for (const p of r.requires || []) tree.push({ f: p, t: r.id, r: "learn" });
+  const need = parseRequires(r.requires), alt = alternativeNames(need);   // an "or": each of its names is one way to learn it
+  for (const p of requiresNames(need)) tree.push({ f: p, t: r.id, r: "learn", ...(alt.has(p) ? { alt: true } : {}) });
   for (const p of r.tools || []) tree.push({ f: p, t: r.id, r: "tool" });
-  const station = D.structure.find(d => d.station === r.station && d.workTools);   // made at a workbench, with its work tools
-  if (station) for (const p of [station.id, ...station.workTools]) tree.push({ f: p, t: r.id, r: "tool" });
+  const station = D.structure.find(d => d.station?.traits?.includes(r.station) && d.station.workTools);   // made at a workbench, with its work tools
+  if (station) for (const p of [station.id, ...station.station.workTools]) tree.push({ f: p, t: r.id, r: "tool" });
 }
 const extra = {};          // per product: needsFire, container, hidden, text
-for (const r of all) extra[r.id] = { fire: r.station === "fire", workbench: r.station === "workbench", container: r.container || 0, hidden: !!r.hidden, text: r.text };
+for (const r of all) extra[r.id] = { fire: r.station === "fire", workbench: r.station === "bench", container: r.container || 0, hidden: !!r.hidden, text: r.text };
 
 // ---- 2. where things come from: { res, from, tool, act, amt, file }
 const src = [];
@@ -156,7 +161,7 @@ for (const d of D.flora.filter(d => d.berries && d.harvest?.gives)) E(d.id, d.ha
 
 // ---- 4. in your hand: { hand, target, does, result, file }
 const hand = [];
-const H = (h, targets, does, result, file) => hand.push({ hand: h, targets, does, result, file });
+const H = (h, targets, does, result, file, slot) => hand.push({ hand: h, targets, does, result, file, ...(slot ? { slot: true } : {}) });
 const fa = D.fauna, ids = f => fa.filter(f).map(d => d.id);
 // the help lives next to the code: ACTION_HELP in src/player/verbs.js (plain data, read here without running the game)
 const verbsFile = fs.readFileSync(path.join(ROOT, "src/player/verbs.js"), "utf8");
@@ -175,7 +180,7 @@ for (const d of D.item) for (const verb of d.tool?.verbs || []) {
 const helpless = [...new Set(D.item.flatMap(d => d.tool?.verbs || []))].filter(verb => !HELP.tools[verb]);
 if (helpless.length) console.warn("tool verbs without help in ACTION_HELP (src/player/verbs.js):", helpless.join(", "));
 for (const entry of HELP.hand) {
-  if (entry.rows) { for (const row of entry.rows(D)) H(row.hand, row.targets, entry.does, row.result, entry.file); continue; }
+  if (entry.rows) { for (const row of entry.rows(D)) H(row.hand, row.targets, row.does || entry.does, row.result, entry.file, entry.slot); continue; }
   const targets = helpTargets(entry);
   if (entry.hand === "itself") for (const id of targets) H(id, [id], entry.does, helpResult(entry), entry.file);
   else H(entry.hand, targets, entry.does, helpResult(entry), entry.file);
@@ -199,7 +204,26 @@ for (const id of Object.keys(N)) {
 if (img.axe) img.groundAxe = img.axe;   // the thrown axe lying on the ground
 img.sapling = { emoji: IC.emoji.sapling_tallGrass || "🌱" }; img.water = { emoji: "💧" };
 if (IC.draw.waterLily) img.lake = { src: IC.draw.waterLily, map: true };
-const DATA = { biomes: D.biome.map(({ id, name }) => ({ id, name })), nodes: N, tree, extra, src, eco, hand, danger, fuel, captive };
+for (const d of D.knowledge) if (!img[d.id] && d.icon) img[d.id] = { emoji: d.icon };
+// ---- pointers: the character's clues about what to learn next (src/player/knowledge.js)
+const clues = [...D.item, ...D.structure].flatMap(d => (d.pointers || []).map(p => ({ id: d.id, on: p.on, lines: p.lines,
+  leadsTo: p.leadsTo === undefined ? [d.id] : requiresNames(parseRequires(p.leadsTo || null)), carrying: p.carrying ? requiresNames(parseRequires(p.carrying)) : [] })));
+// ---- disabled things (recipe.hidden, build.hidden: the pickaxe and the house for now) are out of the game, so they are
+//      shown nowhere: no node, no relation, no row, no picture. Every list above goes through here before it is written.
+const DISABLED = new Set([...D.recipes.filter(r => r.hidden).map(r => r.id), ...Object.entries(D.builds).filter(([, b]) => b.hidden).map(([id]) => id)]);
+const shown = id => !DISABLED.has(id);
+for (const id of DISABLED) { delete N[id]; delete extra[id]; delete img[id]; }
+const keep = (list, ...fields) => list.filter(e => fields.every(f => shown(e[f])));
+const treeShown = keep(tree, "f", "t"), srcShown = keep(src, "res", "from", "tool"), ecoShown = keep(eco, "f", "t");
+const handShown = hand.filter(h => shown(h.hand) && shown(h.result)).map(h => ({ ...h, targets: h.targets.filter(shown) })).filter(h => h.targets.length);
+const cluesShown = clues.filter(c => shown(c.id)).map(c => ({ ...c, leadsTo: c.leadsTo.filter(shown), carrying: c.carrying.filter(shown) }));
+const DATA = { biomes: D.biome.map(({ id, name }) => ({ id, name })), nodes: N, tree: treeShown, extra, src: srcShown, eco: ecoShown, hand: handShown,
+               danger: danger.filter(d => shown(d.id)), fuel: fuel.filter(f => shown(f.id)), captive: captive.filter(c => shown(c.id)), clues: cluesShown };
+{ // a disabled id left anywhere in the data (a list added later that does not go through the filter above) stops the build
+  const json = JSON.stringify(DATA);
+  const leak = [...DISABLED].filter(id => new RegExp(`"${id}"`).test(json));
+  if (leak.length) throw new Error("disabled elements still in the element map data: " + leak.join(", ") + " (filter them in build.js)");
+}
 const tpl = fs.readFileSync(path.join(__dirname, "template.html"), "utf8");
 const today = new Date().toISOString().slice(0, 10);
 const assets = path.join(ROOT, "docs", "elements");
@@ -207,4 +231,4 @@ fs.mkdirSync(assets, { recursive: true });
 fs.writeFileSync(path.join(assets, "elements.js"), `const ELEMENTS = ${JSON.stringify(DATA)};\n`);
 fs.writeFileSync(path.join(assets, "pictures.js"), `const ELEMENT_PICTURES = ${JSON.stringify(img)};\n`);
 fs.writeFileSync(path.join(ROOT, "hexaworld.html"), tpl.replaceAll("{{GENERATED}}", today));
-console.log("hexaworld.html:", Object.keys(N).length, "elements,", tree.length + src.length + eco.length, "relations,", Object.keys(img).length, "pictures");
+console.log("hexaworld.html:", Object.keys(N).length, "elements,", treeShown.length + srcShown.length + ecoShown.length, "relations,", Object.keys(img).length, "pictures", DISABLED.size ? `(${[...DISABLED].join(", ")} disabled: left out)` : "");

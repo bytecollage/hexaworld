@@ -40,7 +40,7 @@ function updateFellings() {
     store(t.material, t.wood);
     const [type, n] = t.fruits; if (n > 0) store(type, n);
     removeObject(t.o);
-    notify(`Timber! I got ${t.wood} ${RESOURCE_NAME[t.material].toLowerCase()}` + (n > 0 ? ` and ${n} ${RESOURCE_NAME[type].toLowerCase()}` : ""));
+    notify("Timber!");                                  // what it gave is not said (the inventory shows it)
     return false;
   });
 }
@@ -82,7 +82,7 @@ function cutMeatNow(a) {
   const n = MEAT[a.type] ?? 1;
   a.toRemove = true;                                    // no carcass left
   store("meat", n); wearTool("knife");
-  notify(`I got ${n} meat${partsOf(a)}`);
+  partsOf(a);                                           // hide and bones too (not said: the inventory shows it)
 }
 const animalParts = species => ANIMAL_PARTS.map(d => [d.id, species[d.animalPart.field]]);
 function partsOf(a) {                                   // hide and bones (the `hide`, `bones` traits) go with the meat
@@ -98,6 +98,7 @@ function throwStone(a, tool = inHand()) {
   const d = Math.hypot(...wrapDelta(a.x - player.x, a.y - player.y)), [dx, dy] = wrapDelta(a.x - player.x, a.y - player.y);
   world.flyingAxe = { x: player.x, y: player.y, tx: player.x + dx, ty: player.y + dy, icon: "🪨" };
   spend(tool, 1);
+  landThrownStone(idxAt(player.x + dx, player.y + dy), tool);   // it lands near where the animal was
   const prob = Math.min(0.9, 0.6 * (still(a) && !a.inShelter ? 1.3 : 1) * (a.inShelter ? 0.6 : 1) * (d > 3 * SQ3 ? 0.7 : 1));
   if (rnd() < prob) {
     Object.assign(a, { stunnedUntil: gameDay() + STUN_DAYS, moving: false, fleeing: false, goal: null, action: null, inShelter: false });
@@ -129,7 +130,21 @@ function knockFruit(o, tool = inHand()) {
     if (f) { f.falls = gameDay(); world.groundFruits.push(f); }
     notify(!f ? "The fruit fell where I cannot reach it" : o.knocked.n >= k.max ? "Down it comes! That was the last one" : "Down it comes! I can pick it up");
   } else notify("Missed: no fruit fell");
+  landThrownStone(o.i, tool);
   renderInventory();
+}
+// a stone thrown (at a tree or an animal) is not lost: once its flight is drawn (drawFlyingAxe, 350 ms) it lands 2-5 cells
+// from where it was aimed, each one in a cell of its own (free walkable ground, one element per cell), to pick up again
+// (Math.random: a player action, never the world's seeded rnd)
+const THROWN_STONE_LANDS = [2, 5], THROWN_STONE_FLIGHT_MS = 380;   // grid cells from the target; after the throw is drawn
+function landThrownStone(at, type) {
+  setTimeout(() => landThrownStoneNow(at, type), THROWN_STONE_FLIGHT_MS);
+}
+function landThrownStoneNow(at, type) {
+  if (at === undefined || at < 0) return;
+  const [near, far] = THROWN_STONE_LANDS;
+  const free = cellsAround(at, far).filter(c => { const d = wrapDistance(c, at); return d >= near && d <= far && freeCell(c) && !blocked(c) && !isWater(terrain(c)); });
+  if (free.length) dropStack(free[Math.floor(Math.random() * free.length)], { type, amount: 1 });
 }
 function takeAliveNow(a) {                               // into the inventory, alive (with its hunger and its thirst)
   if (!hasRoom(a.type)) { notify(SAY.full); return; }
@@ -141,7 +156,7 @@ function killWithKnifeNow(a) {
   a.toRemove = true;
   recordDeath(a, "hunted by the character");
   store("meat", MEAT[a.type] ?? 1); wearTool("knife");
-  notify(`I got ${MEAT[a.type] ?? 1} meat${partsOf(a)}`);
+  partsOf(a);
 }
 function grabNow(a) {                                 // frogs and turtles (the `grab` trait): by hand, alive; with the knife in the hand, meat
   if (inHand() !== "knife") { takeAliveNow(a); return; }

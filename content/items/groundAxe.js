@@ -1,5 +1,6 @@
 // Axe lying on the ground after being thrown; must be picked up.
 defineItem({
+  burns: true,                                     // wood, fiber or hide: a spreading fire burns it (lying on the ground)
   id: "groundAxe",
   name: "Axe",
   groundName: "Axe",

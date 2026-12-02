@@ -21,9 +21,10 @@ const OUTCROP_RADIUS = 2;                          // grid steps: about the 4 re
 function placeOutcrops() {
   // a small hexagon of cells around an anchor. All grassland, far from water and apart from each other.
   const n = world.cells.length;
-  const grass = []; for (let i = 0; i < n; i++) if (terrainHas(world.base[i], "inland") && world.toWater[i] >= 3) grass.push(i);
+  const dry = i => terrainHas(world.base[i], "inland") && !terrainHas(world.base[i], "floods");   // not the wetland
+  const grass = []; for (let i = 0; i < n; i++) if (dry(i) && world.toWater[i] >= 3) grass.push(i);
   const target = world.testMap ? 1 : Math.max(6, Math.round(grass.length / (450 * CELL_AREA)));
-  const free = i => terrainHas(world.base[i], "inland") && world.toWater[i] >= 2 && world.outcropAt[i] < 0;
+  const free = i => dry(i) && world.toWater[i] >= 2 && world.outcropAt[i] < 0;
   for (let attempt = 0; attempt < target * 40 && world.outcrops.length < target; attempt++) {
     const a = grass[Math.floor(hash(attempt, 80) * grass.length)], k = Math.floor(hash(attempt, 81) * 6);
     const [ax, ay] = toPixel(...world.cells[a]), ph = hash(attempt, 83) * TAU;

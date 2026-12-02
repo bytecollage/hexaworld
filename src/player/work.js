@@ -12,6 +12,7 @@ function cancelWork(reason) {
 }
 function updateWork(dt) {
   const w = player.job; if (!w) return;
+  if (w.recipe && !litFor(RECIPES.find(r => r.id === w.recipe) || BUILDS[w.recipe] || {})) { cancelWork(SAY.darkStop); return; }   // a station job in the dark
   w.t = (performance.now() - w.start) / 1000;     // real time (does not depend on frames)
   if (w.t >= w.dur) {
     player.job = null; w.onDone();

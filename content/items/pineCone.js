@@ -1,5 +1,8 @@
 // Pine cone: left by dead or chopped pines; rots after 5 days and may sprout. Drawn lying on the ground.
 defineItem({
+  pointers: [   // clues in the character's voice (src/player/knowledge.js)
+    { on: "get", leadsTo: "resin", lines: ["They smell of resin… the fire could melt it", "Sticky… by a fire this would melt into something useful"] },
+  ],
   id: "pineCone",
   materials: ["resinSource"],
   name: "Pine cones",
@@ -8,7 +11,7 @@ defineItem({
   layer: "low",
   movedByHouse: true,
   harvest: { gives: "pineCone", time: 0.5, amount: () => 1, remove: true },
-  accepts: { combine: { torch: { take: 2, gives: "resin", amount: 1, time: 2 } } },   // Ctrl+click with the torch in the hand: melted into resin
+  accepts: { combine: { torch: { take: 2, gives: "resin", amount: 1, time: 2, doc: "melts 2 of them into resin" } } },   // Ctrl+click with the torch in the hand: melted into resin
   sprouts: { plant: "pine", ground: "grass", chance: 1 },
   draw(it) {                       // a pine cone lying on the ground: a tapering body covered in a diagonal lattice of woody scales
     const p = it.p, scl = cam.zoom * p[2], tall = scl * Math.max(Math.sin(cam.tilt * Math.PI / 180), 0.45);
