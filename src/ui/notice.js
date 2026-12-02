@@ -29,27 +29,44 @@ const sayText = (text, args) => {                   // a string, or a list of op
   if (Array.isArray(text)) text = text[Math.floor(Math.random() * text.length)];   // Math.random: never the world's seeded rnd
   return typeof text === "function" ? text(...args) : text;
 };
-const NOTICE_MS = 2200;
-function notify(text, ...args) {                     // the character's thought, at the top center (it replaces the one on screen)
-  const el = $("notice"); el.textContent = sayText(text, args); el.classList.add("visible");
-  clearTimeout(notify.t); notify.t = setTimeout(() => el.classList.remove("visible"), NOTICE_MS);
-}
-// hints and pointers (knowledge.js, learn()): notifications on the right of the screen, a FIFO queue. Each one stays
-// HINT_MS and is removed; at most HINT_SHOWN at once, the next ones wait their turn in order.
-const HINT_MS = 3000, HINT_SHOWN = 4, hintQueue = [];
-function notifyHint(text, ...args) {
-  text = sayText(text, args);
+// ---- notifications, on the right of the screen. Two kinds:
+//  - queued text (#hints): the character's thoughts (notify) and the clues and hints about knowledge (notifyHint, with a
+//    golden edge). A FIFO queue: each one stays TEXT_MS and is removed; at most TEXT_SHOWN at once, the next ones wait
+//    their turn in order; a text already shown or waiting is not repeated.
+//  - cards (#cards, in the space above the text): a card slides in from the right, stays CARD_MS and slides away; one at
+//    a time, the next ones wait (badges earned: badges.js). More uses later.
+const TEXT_MS = 5000, TEXT_SHOWN = 4, textQueue = [];
+function queueText(text, kind) {
   const shown = [...$("hints").children].map(el => el.textContent);
-  if (shown.includes(text) || hintQueue.includes(text)) return;   // already there or waiting
-  hintQueue.push(text);
-  showHints();
+  if (shown.includes(text) || textQueue.some(q => q.text === text)) return;   // already there or waiting
+  textQueue.push({ text, kind });
+  showTexts();
 }
-function showHints() {
+function showTexts() {
   const box = $("hints");
-  while (hintQueue.length && box.children.length < HINT_SHOWN) {
-    const el = document.createElement("div");
-    el.className = "hint-note"; el.textContent = hintQueue.shift();
+  while (textQueue.length && box.children.length < TEXT_SHOWN) {
+    const { text, kind } = textQueue.shift(), el = document.createElement("div");
+    el.className = "hint-note " + kind; el.textContent = text;
     box.appendChild(el);
-    setTimeout(() => { el.classList.add("leaving"); setTimeout(() => { el.remove(); showHints(); }, 300); }, HINT_MS);
+    setTimeout(() => { el.classList.add("leaving"); setTimeout(() => { el.remove(); showTexts(); }, 300); }, TEXT_MS);
   }
+}
+function notify(text, ...args) { queueText(sayText(text, args), "thought"); }     // the character's thoughts
+function notifyHint(text, ...args) { queueText(sayText(text, args), "hint"); }   // clues and hints about knowledge
+const CARD_MS = 3500, cardQueue = [];
+function notifyCard(card) {                          // { icon (HTML), label, title }
+  cardQueue.push(card);
+  if (cardQueue.length === 1) showCard();
+}
+function showCard() {
+  const c = cardQueue[0]; if (!c) return;
+  const el = document.createElement("div");
+  el.className = "note-card";
+  el.innerHTML = `<span class="card-icon">${c.icon || ""}</span><span><small>${c.label || ""}</small><b></b></span>`;
+  el.querySelector("b").textContent = c.title || "";
+  $("cards").appendChild(el);
+  setTimeout(() => {
+    el.classList.add("leaving");
+    setTimeout(() => { el.remove(); cardQueue.shift(); showCard(); }, 450);
+  }, CARD_MS);
 }

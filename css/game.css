@@ -129,10 +129,6 @@ footer.inventory .slotList { display: flex; gap: 8px; }
           display: grid; place-items: center; font-size: 28px; }
 .slot .qty { position: absolute; right: 5px; bottom: 2px; font-size: 12px; font-weight: 700; color: var(--txt);
                 text-shadow: 0 1px 2px #000; font-variant-numeric: tabular-nums; }
-.notice { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); padding: 7px 16px; border-radius: 14px; z-index: 8;
-         background: rgba(21,24,29,.85); border: 1px solid var(--edge); font: italic 15px Georgia, serif; color: #f2e8d2; max-width: 70%; text-align: center;
-         opacity: 0; transition: opacity .3s; pointer-events: none; }
-.notice.visible { opacity: 1; }
 .population { display: none; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(980px, 94%);
              height: min(640px, 88%); background: rgba(21,24,29,.95); border: 1px solid var(--edge); border-radius: 12px;
              padding: 10px 12px 12px; flex-direction: column; gap: 6px; z-index: 5; }
@@ -226,13 +222,6 @@ body.curtained .sleeping { z-index: 42; }
 .badge.missing { border-color: var(--edge); background: #181c21; }
 .badge.missing .badge-icon { filter: brightness(0); opacity: .45; }
 .badge-mark { position: absolute; left: 0; right: 0; top: 18px; text-align: center; font: bold 26px Georgia, serif; color: #c9cfd6; text-shadow: 0 1px 3px #000; }
-/* a badge just earned: shows for a moment under the notices */
-.badge-earned { position: absolute; left: 50%; top: 58px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 8px;
-                border: 1px solid var(--accent); border-radius: 12px; background: rgba(21,24,29,.92); z-index: 8; opacity: 0; pointer-events: none; }
-.badge-earned small { display: block; color: var(--accent); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
-.badge-earned b { font-size: 14px; color: #f2e8d2; }
-.badge-earned.visible { animation: badgeShow 2.6s ease both; }
-@keyframes badgeShow { 0% { opacity: 0; transform: translate(-50%, -8px) scale(.9); } 10%, 80% { opacity: 1; transform: translateX(-50%); } 100% { opacity: 0; transform: translateX(-50%); } }
 /* a workshop rung that shows something new after a learning */
 /* a rung that gains an option, and the new option's icon once its menu is open: one golden flash (src/ui/workshop.js) */
 .slot.group.pulse, .slot.recipe.fresh { animation: rungPulse 1s ease-in-out 1 both; z-index: 1; }
@@ -240,9 +229,20 @@ body.curtained .sleeping { z-index: 42; }
 @keyframes rungPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(227,179,65,0); transform: none; }
                        40% { box-shadow: 0 0 0 4px rgba(255,214,102,.95), 0 0 22px 6px rgba(255,200,80,.8); transform: scale(1.12); background: #4a3d1c; } }
 @keyframes iconFlash { 0%, 100% { filter: none; } 40% { opacity: 1; filter: brightness(1.8) drop-shadow(0 0 6px #ffd666); } }
-/* hints and pointers: notifications on the right, one under the other (oldest on top), 3 s each (src/ui/notice.js) */
+/* notifications on the right (src/ui/notice.js): cards on top (badges earned), queued text below (thoughts, clues, hints) */
+.cards { position: absolute; right: 14px; top: 14px; width: min(300px, 40%); height: 64px; z-index: 8; pointer-events: none; overflow: hidden; }
+.note-card { position: absolute; right: 0; top: 0; display: flex; align-items: center; gap: 10px; padding: 7px 14px 7px 9px; min-width: 220px; max-width: 100%;
+             border: 1px solid var(--accent); border-radius: 12px; background: rgba(21,24,29,.82); box-shadow: 0 4px 14px rgba(0,0,0,.4);
+             animation: cardIn .45s cubic-bezier(.2,.8,.3,1.1) both; transition: transform .45s ease-in, opacity .45s; }
+.note-card.leaving { transform: translateX(115%); opacity: 0; }
+@keyframes cardIn { 0% { transform: translateX(115%); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.card-icon { width: 40px; height: 40px; font-size: 30px; line-height: 40px; display: inline-flex; align-items: center; justify-content: center; }
+.card-icon svg { width: 40px; height: 40px; }
+.note-card small { display: block; color: var(--accent); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+.note-card b { font-size: 15px; color: #f2e8d2; }
 .hints { position: absolute; right: 14px; top: 90px; width: min(300px, 40%); display: flex; flex-direction: column; gap: 8px; z-index: 8; pointer-events: none; }
-.hint-note { padding: 8px 12px; border-radius: 10px; background: rgba(21,24,29,.62); border: 1px solid rgba(227,179,65,.35); border-left: 3px solid var(--accent);
+.hint-note { padding: 8px 12px; border-radius: 10px; background: rgba(21,24,29,.62); border: 1px solid rgba(255,255,255,.12); border-left: 3px solid #8b949e;
              font: italic 14px Georgia, serif; color: #f2e8d2; text-shadow: 0 1px 2px #000; animation: hintIn .3s ease-out both; transition: opacity .3s, transform .3s; }
+.hint-note.hint { border-color: rgba(227,179,65,.35); border-left-color: var(--accent); }
 .hint-note.leaving { opacity: 0; transform: translateX(16px); }
 @keyframes hintIn { 0% { opacity: 0; transform: translateX(24px); } 100% { opacity: 1; transform: none; } }
