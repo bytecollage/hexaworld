@@ -129,7 +129,19 @@ function knockFruit(o, tool = inHand()) {
     if (f) { f.falls = gameDay(); world.groundFruits.push(f); }
     notify(!f ? "The fruit fell where I cannot reach it" : o.knocked.n >= k.max ? "Down it comes! That was the last one" : "Down it comes! I can pick it up");
   } else notify("Missed: no fruit fell");
+  landThrownStone(o.i, tool);
   renderInventory();
+}
+// a stone thrown at a tree is not lost: it lands 2-5 cells from it, on free walkable ground, piling up with a pile of
+// stones already lying there (Math.random: a player action, never the world's seeded rnd)
+const THROWN_STONE_LANDS = [2, 5];                     // grid cells from the tree
+function landThrownStone(at, type) {
+  const [near, far] = THROWN_STONE_LANDS;
+  const ring = cellsAround(at, far).filter(c => { const d = wrapDistance(c, at); return d >= near && d <= far; });
+  const pile = ring.map(c => objs(c).find(p => p.type === "pile" && p.stack?.type === type)).find(Boolean);
+  if (pile) { pile.stack.amount++; return; }
+  const free = ring.filter(c => freeCell(c) && !blocked(c) && !isWater(terrain(c)));
+  if (free.length) dropStack(free[Math.floor(Math.random() * free.length)], { type, amount: 1 });
 }
 function takeAliveNow(a) {                               // into the inventory, alive (with its hunger and its thirst)
   if (!hasRoom(a.type)) { notify(SAY.full); return; }
