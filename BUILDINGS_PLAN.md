@@ -148,8 +148,7 @@ Open (to settle when it is implemented, in milestone 0's reorganization):
 
 ### Milestone 0 — Hands, crafts, stone tools, workbench (exists)
 
-Details and implementation tasks: [MILESTONE_0.md](MILESTONE_0.md). Implemented on `feature/milestone-0` (2026-12-01),
-waiting for the manual test and the fingerprints.
+Details and implementation tasks: [MILESTONE_0.md](MILESTONE_0.md). **Done** (2026-12-02): pull request #17 to `release`.
 
 What the game has today, to **reorganize** into clear steps under the rule of knowledge before building on it:
 

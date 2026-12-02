@@ -14,8 +14,8 @@ None open.
 
 The plan is now split into knowledge milestones (BUILDINGS_PLAN.md, *Milestones*). **Milestone 0** (the rule of
 knowledge over what exists, experiences, pointers and badges, stations by traits, light at stations, coconuts at the
-start) is designed in [MILESTONE_0.md](MILESTONE_0.md) and implemented on the branch `feature/milestone-0` (tasks
-M0.1-M0.9), waiting for the manual test, new fingerprint baselines and its pull request. It covers B1.
+start) is designed in [MILESTONE_0.md](MILESTONE_0.md) and **done** in pull request #17 (`feature/milestone-0` → `release`,
+checks green, waiting to be merged). It covers B1. Next: milestone 1 (food, garden and kitchen).
 
 | # | Task | Depends on | Size |
 |---|---|---|---|

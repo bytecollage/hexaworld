@@ -1,7 +1,8 @@
 # Milestone 0 — Hands, crafts, stone tools, workbench
 
-Status: **implemented** on the branch `feature/milestone-0` (2026-12-01), one commit per task (M0.1-M0.9); waiting for
-the manual test, then the fingerprints (new baselines: M0.9 changes world generation) and the pull request to `release`. The details and implementation tasks of milestone 0 of
+Status: **done** (2026-12-02): implemented on `feature/milestone-0` (one commit per task, M0.1-M0.9), tested by hand,
+new fingerprint baselines recorded, pull request #17 to `release` with its checks green. Added during the manual test
+(see *Added during the review* at the end). The details and implementation tasks of milestone 0 of
 [BUILDINGS_PLAN.md](BUILDINGS_PLAN.md) (read its sections *The rule of knowledge and the milestones*, *Milestones*
 and *Knowledge badges, hints and the menu* first). Nothing here is implemented yet.
 
@@ -253,7 +254,7 @@ In order; each one leaves the game working. Sizes: S (an afternoon), M (a day or
 - **Builds with a station:** `canBuild` checks `atStation` and the work tools, and wears them when the build is done
   (needed by the chest). `tools/validate.js` accepts `station` on builds.
 - `world.fires` and `world.workbenches` stay as they are; the station lookup iterates the lists of the structures
-  that declare `station` (to define in code: a `world.stations` list, or each structure's own list).
+  that declare `station` (done: a `world.stations` list, filled by `addObject`).
 - Proof: quick fingerprints and the element map unchanged (the element map shows the same stations).
 
 ### M0.4 The new tree (S)
@@ -369,3 +370,23 @@ behavior changes of M0.4-M0.7. M0.9 goes last, since it is the only one that cha
 9. ~~The badges' icon on the clock~~ — decided 2026-12-01: none; the window opens only with the B key, and it shows
    the earned badges and empty places for the missing ones (a dark silhouette of the icon with a question mark; its
    name on hover, no hint).
+
+## Added during the review (2026-12-02)
+
+Things asked for while testing milestone 0 by hand, in the same pull request:
+
+- **Notifications on the right**: queued text (thoughts and clues, 5 s each, FIFO) and cards (badges earned); nothing
+  at the top center; no "I got …" lines.
+- **More clues toward the coconut**: walking near one (each line once, 90 s apart), getting the knife, gathering stones
+  while carrying coconuts and the other way round.
+- **Workshop**: a new option flashes its rung and its icon once, the first time it shows.
+- **Thrown stones** (at fruit trees and animals) land 2-5 cells away after their flight, each in its own spot.
+- **Wildfire** reaches wooden builds and burnable things on the ground, burns the character nearby (it can die), and
+  scorched ground gets its color back in 10 days (the charcoal stays).
+- **Fix**: the wetland's low meadow had its traits inside a comment and mud was not walkable, so animals got trapped
+  there and starved (new fingerprint baselines for the normal maps).
+- **Enter** uses what is in the hand on the character itself (`self` trait): eating and drinking say a line for now
+  (hunger, thirst and medicines in milestone 1).
+- **New game icon** (a hut, a pine and a fruit bush); the element map gets a How to play tab (first), a table of
+  Ctrl+click combinations, hides disabled things (pickaxe, house) with a guard in its build, and a cleaner header.
+- **Lightning storms** stay for milestone 3.
