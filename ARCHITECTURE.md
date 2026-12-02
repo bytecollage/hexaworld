@@ -355,7 +355,10 @@ The desert biome is disabled for now, and its baseline was removed. When it come
 ## The element map
 
 `hexaworld.html` is a static page (open it by double-click) that shows the crafting tree, where each resource comes
-from, the ecosystem and what each held thing does, with a card per element and its picture as the game draws it.
+from, the ecosystem, what each held thing does and **how to play** (the goal, the mouse and the keys, the inventory and the hand,
+Ctrl+click combinations, the workshop and stations), with a card per element and its picture as the game draws it. The
+"How to play" tab is written in `tools/elements/template.html` (update it when a control changes); its list of Ctrl+click
+combinations comes from the content (`accepts.combine`).
 It is **generated**; never edit it by hand. The comment at its top explains it.
 
 | Command | What it does |

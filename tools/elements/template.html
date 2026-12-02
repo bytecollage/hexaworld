@@ -110,6 +110,8 @@ th,td{text-align:left;padding:9px 10px;border-top:1px solid var(--line);vertical
 th{font-family:Signika,sans-serif;font-weight:600;border-top:0;font-size:14px;color:var(--mute)}
 td .lk{margin:0 8px 2px 0}
 .sub{margin:28px 0 10px;font-size:22px}
+kbd{display:inline-block;min-width:1.6em;padding:1px 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;background:var(--panel);font:600 13px/1.4 Signika,sans-serif;text-align:center}
+#v-play .card p{margin:0 0 8px}#v-play ul{margin:0;padding-left:18px}#v-play li{margin:4px 0}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:20px}
 .bar{display:grid;grid-template-columns:9em minmax(0,1fr) 3.5em;gap:8px;align-items:center;font-size:14px;padding:3px 0}
 .bar div{height:12px;border-radius:3px;background:var(--k-fire)}
@@ -148,7 +150,7 @@ aside li small{color:var(--mute)}
     <div class="search"><label for="biomeFilter">Biome</label><select id="biomeFilter"><option value="">All biomes</option></select><label for="q">Find an element</label><input id="q" list="names" autocomplete="off" placeholder="bow, deer, resin…"><datalist id="names"></datalist></div>
   </div>
   <nav class="tabs" aria-label="Views">
-    <a href="#tree" data-v="tree">Crafting tree</a><a href="#sources" data-v="sources">Where things come from</a><a href="#eco" data-v="eco">Ecosystem</a><a href="#hand" data-v="hand">In your hand</a>
+    <a href="#tree" data-v="tree">Crafting tree</a><a href="#sources" data-v="sources">Where things come from</a><a href="#eco" data-v="eco">Ecosystem</a><a href="#hand" data-v="hand">In your hand</a><a href="#play" data-v="play">How to play</a>
   </nav>
 </div></header>
 <main>
@@ -167,6 +169,77 @@ aside li small{color:var(--mute)}
       <div class="chips" id="ecoChips"></div>
       <div class="scroll"><svg class="graph" id="g-eco" role="img" aria-label="Food web: plants, fallen fruit, plant eaters and prey, hunters, scavengers"></svg></div>
       <p class="note" id="lonely"></p>
+    </section>
+    <section class="view" id="v-play" hidden>
+      <p class="intro">How the game is played: the goal, the mouse and the keys, the inventory and the hand, the workshop, knowledge and the dangers. The other tabs show how the elements relate; this one, how to use them.</p>
+      <div class="two">
+        <div class="card"><h3>The goal</h3>
+          <p>Survive on a living island: gather, craft, build and learn. <b>Everything is learned from something done before</b>: things made once, or experiences (cracking a coconut, spending a night outdoors). Each new piece of knowledge opens new things in the workshop.</p>
+          <p>The character thinks aloud: <b>notifications on the right</b> show its thoughts and, with a golden edge, its <b>clues</b> about what to try next. Each piece of knowledge is a <b>badge</b> (a card slides in when you earn one; <kbd>B</kbd> shows them all, and an empty place with a question mark for each one still to earn).</p>
+        </div>
+        <div class="card"><h3>Day, night and danger</h3>
+          <p>A day lasts 6 minutes; a year has 4 seasons of 13 days. At night you see almost nothing: <b>fire keeps predators away</b> (torch, campfire, bonfire). In full darkness a jaguar may follow you; caimans lurk on lake shores and sharks in the water.</p>
+          <p>The heart on the clock is your <b>health</b> (it heals slowly). A hut or a house keeps you safe and lets you sleep from dusk. If you die you wake up the next morning somewhere safe; your things stay where you fell.</p>
+        </div>
+      </div>
+      <h2 class="sub">Mouse</h2>
+      <table class="stack"><thead><tr><th>Action</th><th>What it does</th></tr></thead><tbody>
+        <tr><td data-l="Action">Click on the map</td><td data-l="Does">Walk there, or act on what is under the pointer: gather it, use what is in your hand on it, open, enter, feed a fire…</td></tr>
+        <tr><td data-l="Action"><kbd>Ctrl</kbd> + click on the map (<kbd>⌘</kbd> on a Mac)</td><td data-l="Does"><b>Repeat</b> the job on the nearby ones of the same kind: chop every tree around, dig up, cut branches, gather</td></tr>
+        <tr><td data-l="Action">Right click on the map</td><td data-l="Does">Drop what is in your hand there as a pile (a live animal is set free)</td></tr>
+        <tr><td data-l="Action">Drag with the left button</td><td data-l="Does">Move the view (hold <kbd>Space</kbd> to drag without acting)</td></tr>
+        <tr><td data-l="Action">Drag with the right button</td><td data-l="Does">Turn and tilt the camera</td></tr>
+        <tr><td data-l="Action">Wheel</td><td data-l="Does">Zoom (it comes back to the usual distance by itself)</td></tr>
+        <tr><td data-l="Action">Compass on the clock / map icon / target icon</td><td data-l="Does">Point north / show the map / find the character and follow it</td></tr>
+      </tbody></table>
+      <h2 class="sub">Keys</h2>
+      <table class="stack"><thead><tr><th>Key</th><th>What it does</th></tr></thead><tbody>
+        <tr><td data-l="Key"><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></td><td data-l="Does">Walk that way on the screen (two together: diagonally)</td></tr>
+        <tr><td data-l="Key"><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd></td><td data-l="Does">Move the view</td></tr>
+        <tr><td data-l="Key"><kbd>Q</kbd> <kbd>E</kbd> · <kbd>R</kbd> <kbd>F</kbd></td><td data-l="Does">Turn the camera · tilt it</td></tr>
+        <tr><td data-l="Key"><kbd>+</kbd> <kbd>−</kbd></td><td data-l="Does">Zoom</td></tr>
+        <tr><td data-l="Key"><kbd>C</kbd></td><td data-l="Does">Find the character and follow it again</td></tr>
+        <tr><td data-l="Key"><kbd>1</kbd> … <kbd>0</kbd></td><td data-l="Does">Take that inventory slot into your hand (what was in the hand goes to the slot)</td></tr>
+        <tr><td data-l="Key"><kbd>Ctrl</kbd> + <kbd>1</kbd> … <kbd>0</kbd></td><td data-l="Does">The same with the basket's or backpack's slots</td></tr>
+        <tr><td data-l="Key"><kbd>M</kbd></td><td data-l="Does">Map of the valley (click it to walk there)</td></tr>
+        <tr><td data-l="Key"><kbd>B</kbd></td><td data-l="Does">Badges: what you have learned and what is left</td></tr>
+        <tr><td data-l="Key"><kbd>P</kbd></td><td data-l="Does">Population charts of every species and plant</td></tr>
+        <tr><td data-l="Key"><kbd>O</kbd></td><td data-l="Does">Options: the world, test settings, game speed and Next day</td></tr>
+        <tr><td data-l="Key"><kbd>Esc</kbd></td><td data-l="Does">Close what is open (a chest, a window), leave the house, stop choosing where to build</td></tr>
+      </tbody></table>
+      <h2 class="sub">Inventory and hand</h2>
+      <div class="two">
+        <div class="card"><h3>The hand</h3><ul>
+          <li>The first slot, at the left of the bar, is <b>what the character holds</b>. What you click on the map depends on it: an axe chops, a knife cuts, fruit is sown…</li>
+          <li>Click a slot (or press its number) to take it into the hand; click the hand to put it back.</li>
+          <li><b>Drag a slot onto the map</b>: a trap or cage is placed, a sapling planted, anything else dropped as a pile.</li>
+        </ul></div>
+        <div class="card"><h3>Slots and containers</h3><ul>
+          <li>10 slots (more with a basket or a backpack); each holds up to 20 of one thing.</li>
+          <li><b>Drag and drop</b> between the inventory, the hand and an open chest, cage or house; <b>double click</b> sends a stack to the other side.</li>
+          <li>With a chest open or inside the house, what they store counts for crafting.</li>
+        </ul></div>
+      </div>
+      <div class="card" style="margin-top:20px"><h3><kbd>Ctrl</kbd> + click on a slot: use what is in your hand on it</h3>
+        <p>Two things can work together: hold one and <b>Ctrl+click</b> (<kbd>⌘</kbd>+click on a Mac) the other in the inventory or an open container. What it gives stays where it was. With the knife in the hand, a live animal gives its meat. These are all the combinations:</p>
+        <div id="combos"></div>
+      </div>
+      <h2 class="sub">The workshop</h2>
+      <div class="two">
+        <div class="card"><h3>The ladder</h3><ul>
+          <li>A rope ladder hangs from the clock with a rung per group (fire, crafts, containers, tools, construction). Click a rung to unfold its options; click an option to make it.</li>
+          <li>Only what you know how to make, or have made, is shown; grey when materials are missing, golden when it can be made. Hover for the recipe and what it is learned from.</li>
+          <li>A rung flashes when a new option appears in it.</li>
+          <li>Clicking while the character works <b>queues</b> one more; right click an option to take one off the queue.</li>
+          <li>Builds and fires: after choosing one, click the map to say where (green if it fits); <kbd>Esc</kbd> to stop.</li>
+        </ul></div>
+        <div class="card"><h3>Stations</h3><ul>
+          <li>Some things are made only <b>next to a station</b>: resin and tanned hide next to a lit fire; the axe, shovel, spear, trap, cage and chest at a <b>workbench</b>, carrying the knife and the hammer (each job wears them).</li>
+          <li>Workbench recipes are not in the menu away from one: click a workbench and they light up.</li>
+          <li>At dusk or at night, working at a station needs <b>light</b>: a fire nearby or the torch in the hand.</li>
+          <li>Everything built wears out with time; the <b>hammer</b> takes builds apart and gives back part of their materials.</li>
+        </ul></div>
+      </div>
     </section>
     <section class="view" id="v-hand" hidden>
       <p class="intro">What each thing does when you hold it and click on the map. Targets are worked out from the traits in the content files (huntable, stunnable, plantable, outcrop…), so this table follows the content.</p>
@@ -362,6 +435,13 @@ function drawHand() {
   document.getElementById("captive").innerHTML = D.captive.map(c => `<div class="card"><h3>${hex(c.id)}${lk(c.id)}</h3><div>${c.diet.map(lk).join(", ")}</div></div>`).join("");
 }
 
+// ---- how to play: the Ctrl+click combinations come from the content (accepts.combine)
+function drawPlay() {
+  const rows = D.hand.filter(h => /Ctrl\+click/.test(h.does));
+  document.getElementById("combos").innerHTML = rows.length ? `<table class="stack"><thead><tr><th>In hand</th><th>Ctrl+click on</th><th>Gives</th></tr></thead><tbody>${rows.map(h =>
+    `<tr><td data-l="In hand">${N[h.hand] ? lk(h.hand) : tl(h.hand)}</td><td data-l="On">${h.targets.map(lk).join("")}</td><td data-l="Gives">${N[h.result] ? lk(h.result) : esc(h.result)}</td></tr>`).join("")}</tbody></table>` : "";
+}
+
 // ---- element card
 function li(items) { return items.length ? `<ul>${items.join("")}</ul>` : ""; }
 function sec(title, items) { return items.length ? `<h3>${title}</h3>${li(items)}` : ""; }
@@ -404,7 +484,7 @@ function drawCard() {
 // ---- routing and events
 function render() { drawCard(); if (view === "tree") drawTree(); if (view === "eco") drawEco(); }
 function show() {
-  const v = location.hash.slice(1); view = ["tree", "sources", "eco", "hand"].includes(v) ? v : "tree";
+  const v = location.hash.slice(1); view = ["tree", "sources", "eco", "hand", "play"].includes(v) ? v : "tree";
   for (const a of document.querySelectorAll(".tabs a")) a.toggleAttribute("aria-current", a.dataset.v === view);
   for (const s of document.querySelectorAll(".view")) s.hidden = s.id !== "v-" + view;
   render();
@@ -425,7 +505,7 @@ ro.observe(document.querySelector("main"));
   const lonely = Object.keys(N).filter(id => ["plant", "animal", "predator"].includes(N[id].kind) && !inEco.has(id));
   document.getElementById("lonely").innerHTML = lonely.length ? `Not in any relation of the ecosystem yet: ${lonely.map(lk).join(", ")}${lonely.some(id => !inHand.has(id)) ? ". Some of them only decorate the map (" + lonely.filter(id => !inHand.has(id)).map(id => esc(nm(id))).join(", ") + ")." : "."}` : "";
 }
-drawSources(); drawHand(); show();
+drawSources(); drawHand(); drawPlay(); show();
 }
 </script>
 </body>
