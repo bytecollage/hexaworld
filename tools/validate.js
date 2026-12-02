@@ -11,7 +11,7 @@ const fields = {
   item: "accepts animalPart baitPriority food fuel fuelPriority groundName grovePlacement harvest icon layer materials movedByHouse outcropPlacement place pointers recipe rot sprouts tool",
   feature: "accepts chart layer outcrop",
   structure: "accepts build hoverable pointers recipe recover shelter station tool",
-  terrain: "beach buildable color cost fertile inland land level scoop shade shallow walk water",
+  terrain: "beach buildable color cost fertile floods inland land level scoop shade shallow walk water",
   biome: "carcassPlants default noise seasons terrains water waterSources",
   knowledge: "icon todo hint reachedBy",
 };

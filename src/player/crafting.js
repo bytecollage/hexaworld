@@ -217,7 +217,7 @@ function dropBelongings(at) {
 }
 function safeSpot(awayFrom) {                          // a meadow away from where you fell, with no predator around and water not far
   const danger = i => { const [x, y] = toPixel(...world.cells[i]); return world.animals.some(a => SPECIES[a.type].hunt && !a.dead && !SPECIES[a.type].flies && Math.hypot(...wrapDelta(a.x - x, a.y - y)) < 12 * SQ3); };
-  const ok = (i, far) => terrainHas(terrain(i), "inland") && !blockedForPlayer(i) && !objs(i).length && world.toWater[i] >= 3 && world.toWater[i] <= 12 &&
+  const ok = (i, far) => terrainHas(terrain(i), "inland") && !terrainHas(terrain(i), "floods") && !blockedForPlayer(i) && !objs(i).length && world.toWater[i] >= 3 && world.toWater[i] <= 12 &&
                           (awayFrom < 0 || wrapDistance(i, awayFrom) > cellsFor(far)) && !danger(i);
   for (const far of [15, 5, 0]) for (let t = 0; t < 400; t++) { const i = Math.floor(Math.random() * world.cells.length); if (ok(i, far)) return i; }
   return player.i;

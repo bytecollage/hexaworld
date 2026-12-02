@@ -72,8 +72,8 @@ Every world has its own weather, always the same for the same world (it comes fr
 | Ocean | open sea | cannot enter |
 | Medium depth | about 3-6 reference cells past the coastal strip (irregular edge) | cannot enter |
 | Shallow water | 2 reference cells along the coast, the shelves to the islands and all lakes | wades in, slower |
-| Low meadow | the wetland (floods with the rains) | normal |
-| Mud | left by the water on the shores of lakes and the wetland after rain; dries back after a few days | slower (scoop it with the jar) |
+| Low meadow | the wetland (floods with the rains) | normal (animals walk on it too; no outcrops on it) |
+| Mud | left by the water on the shores of lakes and the wetland after rain; dries back after a few days | slower (scoop it with the jar); land animals walk on it and out of it |
 | Sand (beach) | land next to water | walks slower |
 | Grass | the rest of the land | walks fast |
 
