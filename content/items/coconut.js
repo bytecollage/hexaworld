@@ -1,7 +1,7 @@
 // Coconut: falls from palms whole; rots after 10 days (twice the fruit: usable longer) and may sprout on sand then. Cracked open with stones in the hand (later the
 // hammer; Ctrl+click on it) the character drinks its water and keeps an open coconut: food, and the material of the jar.
 // The first crack teaches how (the crackedCoconut knowledge: the hammer and the jar).
-const OPEN_COCONUT = { take: 1, gives: "openCoconut", amount: 1, time: 1.5, learns: "crackedCoconut",
+const OPEN_COCONUT = { take: 1, gives: "openCoconut", amount: 1, time: 1.5, learns: "crackedCoconut", doc: "cracks one open and drinks its water",
   say: ["This water tastes good", "Fresh water, at last", "That was refreshing", "Sweet coconut water… delicious"] };
 defineItem({
   pointers: [   // clues in the character's voice (src/player/knowledge.js)

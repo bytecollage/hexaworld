@@ -160,7 +160,7 @@ for (const d of D.flora.filter(d => d.berries && d.harvest?.gives)) E(d.id, d.ha
 
 // ---- 4. in your hand: { hand, target, does, result, file }
 const hand = [];
-const H = (h, targets, does, result, file) => hand.push({ hand: h, targets, does, result, file });
+const H = (h, targets, does, result, file, slot) => hand.push({ hand: h, targets, does, result, file, ...(slot ? { slot: true } : {}) });
 const fa = D.fauna, ids = f => fa.filter(f).map(d => d.id);
 // the help lives next to the code: ACTION_HELP in src/player/verbs.js (plain data, read here without running the game)
 const verbsFile = fs.readFileSync(path.join(ROOT, "src/player/verbs.js"), "utf8");
@@ -179,7 +179,7 @@ for (const d of D.item) for (const verb of d.tool?.verbs || []) {
 const helpless = [...new Set(D.item.flatMap(d => d.tool?.verbs || []))].filter(verb => !HELP.tools[verb]);
 if (helpless.length) console.warn("tool verbs without help in ACTION_HELP (src/player/verbs.js):", helpless.join(", "));
 for (const entry of HELP.hand) {
-  if (entry.rows) { for (const row of entry.rows(D)) H(row.hand, row.targets, entry.does, row.result, entry.file); continue; }
+  if (entry.rows) { for (const row of entry.rows(D)) H(row.hand, row.targets, row.does || entry.does, row.result, entry.file, entry.slot); continue; }
   const targets = helpTargets(entry);
   if (entry.hand === "itself") for (const id of targets) H(id, [id], entry.does, helpResult(entry), entry.file);
   else H(entry.hand, targets, entry.does, helpResult(entry), entry.file);

@@ -68,7 +68,7 @@ const nestedFields = {
   "accepts.dismantle": "time",
   "accepts.mine": "time gives amount",
   "testPlacement.replace": "ground minWater maxWater",
-  "accepts.combine.*": "take gives amount time say learns",
+  "accepts.combine.*": "take gives amount time say learns doc",
   "hunt.struggle": "bite preyBite every reach kills",
   "live.needs": "thirst hunger dies",
   seasons: "name icon bg day dusk",

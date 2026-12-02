@@ -242,8 +242,11 @@ aside li small{color:var(--mute)}
       </div>
     </section>
     <section class="view" id="v-hand" hidden>
-      <p class="intro">What each thing does when you hold it and click on the map. Targets are worked out from the traits in the content files (huntable, stunnable, plantable, outcrop…), so this table follows the content.</p>
-      <table class="stack"><thead><tr><th>In hand</th><th>Click on</th><th>What happens</th><th>Gives</th></tr></thead><tbody id="handRows"></tbody></table>
+      <p class="intro">What each thing does when you hold it and click on something on the map, and below, when you Ctrl+click a slot of the inventory with it. Targets are worked out from the traits in the content files (huntable, stunnable, plantable, outcrop…), so this table follows the content.</p>
+      <table class="stack"><thead><tr><th>In hand</th><th>Click on a map element</th><th>What happens</th><th>Gives</th></tr></thead><tbody id="handRows"></tbody></table>
+      <h2 class="sub">Ctrl+click on an inventory slot</h2>
+      <p class="intro">Hold one thing and Ctrl+click (⌘+click on a Mac) another in the inventory or an open container (chest, cage, house): what it gives stays where it was.</p>
+      <table class="stack"><thead><tr><th>In hand</th><th>Ctrl+click on an inventory slot</th><th>What happens</th><th>Gives</th></tr></thead><tbody id="slotRows"></tbody></table>
       <div class="two">
         <div><h2 class="sub">Dangerous to you</h2><div id="danger"></div></div>
         <div><h2 class="sub">Fuel for a fire</h2><p class="note" style="margin-top:0">Game hours one unit adds to a campfire or bonfire.</p><div id="fuel"></div></div>
@@ -428,7 +431,9 @@ function drawSources() {
 
 // ---- hand
 function drawHand() {
-  document.getElementById("handRows").innerHTML = D.hand.map(h => `<tr><td data-l="In hand">${N[h.hand] ? lk(h.hand) : tl(h.hand)}</td><td data-l="Click on">${h.targets.map(lk).join("")}</td><td data-l="Happens">${esc(h.does)}<br><span class="file">${esc(h.file)}</span></td><td data-l="Gives">${esc(h.result)}</td></tr>`).join("");
+  const row = (h, on) => `<tr><td data-l="In hand">${N[h.hand] ? lk(h.hand) : tl(h.hand)}</td><td data-l="${on}">${h.targets.map(lk).join("")}</td><td data-l="Happens">${esc(h.does)}<br><span class="file">${esc(h.file)}</span></td><td data-l="Gives">${N[h.result] ? lk(h.result) : esc(h.result)}</td></tr>`;
+  document.getElementById("handRows").innerHTML = D.hand.filter(h => !h.slot).map(h => row(h, "Click on")).join("");
+  document.getElementById("slotRows").innerHTML = D.hand.filter(h => h.slot).map(h => row(h, "Ctrl+click on")).join("");
   document.getElementById("danger").innerHTML = D.danger.map(d => `<div class="card" style="margin-bottom:10px"><h3>${hex(d.id)}${lk(d.id)}</h3><div class="row"><span class="tool">threat</span><span>${d.how === "stalk" ? "in full night, without light, it follows you from 9 cells away, stalks, charges and bites" : d.how === "shore" ? "at night, if you stand on the shore or in its lake next to it: 40% per attempt" : "attacks when bothered"}</span></div>${d.provoke ? `<div class="row"><span class="tool">provoked</span><span>approach it ${d.provoke.times} times within ${d.provoke.radius} cells in a day and it charges: “${esc(d.provoke.kills)}”</span></div>` : ""}<div class="row"><span class="tool">kept away</span><span>by light before it attacks: torch, campfire, bonfire. Once it has bitten, only a shelter, fighting back or death ends it</span></div><div class="row"><span class="tool">bites</span><span>30 of your 100 health; the fourth kills. Knife (35) or axe (50) hits back, 75%</span></div></div>`).join("");
   const mx = D.fuel[0].days;
   document.getElementById("fuel").innerHTML = D.fuel.map(f => `<div class="bar"><span>${lk(f.id)}</span><div style="width:${f.days / mx * 100}%"></div><span>${(f.days * 24).toFixed(1)} h</span></div>`).join("");
@@ -437,7 +442,7 @@ function drawHand() {
 
 // ---- how to play: the Ctrl+click combinations come from the content (accepts.combine)
 function drawPlay() {
-  const rows = D.hand.filter(h => /Ctrl\+click/.test(h.does));
+  const rows = D.hand.filter(h => h.slot);
   document.getElementById("combos").innerHTML = rows.length ? `<table class="stack"><thead><tr><th>In hand</th><th>Ctrl+click on</th><th>Gives</th></tr></thead><tbody>${rows.map(h =>
     `<tr><td data-l="In hand">${N[h.hand] ? lk(h.hand) : tl(h.hand)}</td><td data-l="On">${h.targets.map(lk).join("")}</td><td data-l="Gives">${N[h.result] ? lk(h.result) : esc(h.result)}</td></tr>`).join("")}</tbody></table>` : "";
 }
