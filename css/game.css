@@ -244,5 +244,8 @@ body.curtained .sleeping { z-index: 42; }
 .hint-note { padding: 8px 12px; border-radius: 10px; background: rgba(21,24,29,.62); border: 1px solid rgba(255,255,255,.12); border-left: 3px solid #8b949e;
              font: italic 14px Georgia, serif; color: #f2e8d2; text-shadow: 0 1px 2px #000; animation: hintIn .3s ease-out both; transition: opacity .3s, transform .3s; }
 .hint-note.hint { border-color: rgba(227,179,65,.35); border-left-color: var(--accent); }
+.hint-note { display: flex; align-items: flex-start; gap: 8px; }
+.note-icon { flex: none; font-size: 16px; line-height: 18px; font-style: normal; }
+.hint-note.thought .note-icon { filter: grayscale(1) brightness(1.1); opacity: .85; }   /* a grey thought bubble */
 .hint-note.leaving { opacity: 0; transform: translateX(16px); }
 @keyframes hintIn { 0% { opacity: 0; transform: translateX(24px); } 100% { opacity: 1; transform: none; } }
