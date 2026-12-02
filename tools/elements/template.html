@@ -260,7 +260,12 @@ aside li small{color:var(--mute)}
   </div>
   <aside id="card" aria-live="polite"></aside>
 </main>
-<footer class="foot">Generated on {{GENERATED}} from the game files.</footer>
+<footer class="foot">Generated on {{GENERATED}} from the game files.<span id="gameVersion"></span></footer>
+<script src="version.js"></script><!-- only in the published site (.github/workflows/pages.yml): missing elsewhere, and that is fine -->
+<script>
+if (typeof GAME_BUILD === "object" && GAME_BUILD && GAME_BUILD.hash)   // the game's published version: shown only here
+  document.getElementById("gameVersion").textContent = ` Game version ${GAME_BUILD.hash.slice(0, 7)}, ${String(GAME_BUILD.date).slice(0, 10)}.`;
+</script>
 <script src="docs/elements/elements.js"></script>
 <script src="docs/elements/pictures.js"></script>
 <script>
