@@ -1,6 +1,7 @@
 // Trap: baited with fruit or berries, catches a small mammal alive.
 const TRAP_LID_SECONDS = 0.35;                      // how long the lid takes to fall when an animal goes in
 defineStructure({
+  burns: true,                                     // a spreading fire burns it down (src/sim/wildfire.js)
   tool: { wear: 0.2 },
   recover: { branches: 4, rope: 1 },
   accepts: { bait: true, place: true, dismantle: { time: 1 } },
@@ -10,7 +11,7 @@ defineStructure({
   recipe: {
     placement: "carry",
     group: "containers",
-    station: "workbench",                           // made only next to a workbench, carrying the knife and the hammer
+    station: "bench",                           // made only next to a workbench, carrying the knife and the hammer
     requires: ["knife", "rope"],
     text: "With it in your hand, click the ground to place it. It needs fruit or berries as bait: a small mammal goes in to eat and is trapped alive. Click it to pick it up (with whatever is inside).",
     cost: { wood: 4, rope: 1 },

@@ -1,5 +1,6 @@
 // Fruit: falls from fruit trees; rots after 5 days and may sprout.
 defineItem({
+  self: { uses: 1, say: ["Tasty", "Mmm, good", "That was tasty", "Just what I needed"] },   // Enter with it in the hand: eaten (hunger comes with milestone 1)
   baitPriority: 1,
   id: "fruit",
   name: "Fruit",

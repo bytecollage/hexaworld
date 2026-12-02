@@ -12,9 +12,14 @@ None open.
 
 ## Buildings and knowledge *(plan: wait for the review of BUILDINGS_PLAN.md)*
 
+The plan is now split into knowledge milestones (BUILDINGS_PLAN.md, *Milestones*). **Milestone 0** (the rule of
+knowledge over what exists, experiences, pointers and badges, stations by traits, light at stations, coconuts at the
+start) is designed in [MILESTONE_0.md](MILESTONE_0.md) and **done** in pull request #17 (`feature/milestone-0` → `release`,
+checks green, waiting to be merged). It covers B1. Next: milestone 1 (food, garden and kitchen).
+
 | # | Task | Depends on | Size |
 |---|---|---|---|
-| B1 | **Generic stations**: the workbench's station rules (`station`, `workTools`, menu group only next to it) for any building | — | M |
+| B1 | ~~**Generic stations**~~: done in milestone 0 (M0.3, stations by traits) | — | M |
 | B2 | **Bow and arrows** at the workbench (arrows with feathers and a sharp stone or sharpened bone tip) | — | M |
 | B3 | **The character's food**: hunger, nourishment per food, eating, the Food ring real, starving | — | L |
 | B4 | **Spoilage**: food rots with time; cooking, drying and storage slow it | B3 | M |

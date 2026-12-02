@@ -6,7 +6,7 @@
 //  The engine asks for traits (tags, layer, harvest, tree, …) instead of naming content ids.
 //  See ARCHITECTURE.md for every field a definition can have.
 // =====================================================================================
-const Registry = { fauna: [], flora: [], items: [], features: [], structures: [], terrains: [], biomes: [], spawners: [] };
+const Registry = { fauna: [], flora: [], items: [], features: [], structures: [], terrains: [], biomes: [], spawners: [], knowledge: [] };
 const DEF = {};                                            // id → definition (any kind)
 
 function register(list, kind, d) {
@@ -20,6 +20,8 @@ function defineFlora(d) { return register(Registry.flora, "flora", d); }
 function defineItem(d) { return register(Registry.items, "item", d); }
 function defineFeature(d) { return register(Registry.features, "feature", d); }
 function defineStructure(d) { return register(Registry.structures, "structure", d); }
+// knowledge from an action (an experience): { id, name, icon, todo, hint, reachedBy }; recipes and builds can require it
+function defineKnowledge(d) { return register(Registry.knowledge, "knowledge", d); }
 // a spawn step: { id, phase, testMap?, run(ctx) } — steps run sorted by phase when a world is populated (see sim/spawnFauna.js)
 function defineTerrain(d) {
   if (!d.id || TERRAIN[d.id]) throw new Error("Invalid or duplicate terrain ID: " + d.id);
@@ -46,6 +48,7 @@ const FUEL = {};                    // inventory type → days of fire one unit 
 const POPULATION_SERIES = [];       // [key, label]: fauna by id, objects on the ground by "_" + id
 
 const RECIPES = [], BUILDS = {}, MATERIAL_TYPES = {};
+const KNOWLEDGE = {};               // knowledge id → definition (experiences: learned by doing something)
 const BAITS = [], AUTOMATIC_FUELS = [], ANIMAL_PARTS = [];
 
 function finalizeRegistry() {
@@ -58,10 +61,11 @@ function finalizeRegistry() {
   BAITS.push(...products.filter(d => d.baitPriority).sort((a, b) => a.baitPriority - b.baitPriority).map(d => d.id));
   AUTOMATIC_FUELS.push(...products.filter(d => d.fuelPriority).sort((a, b) => a.fuelPriority - b.fuelPriority).map(d => d.id));
   for (const d of products.filter(d => d.recipe).sort((a, b) => a.recipe.order - b.recipe.order)) {
-    RECIPES.push({ id: d.id, name: d.name, ...d.recipe });
+    RECIPES.push({ id: d.id, name: d.name, ...d.recipe, need: parseRequires(d.recipe.requires) });   // need: the requirement tree (requires.js)
   }
+  for (const d of Registry.knowledge) KNOWLEDGE[d.id] = d;
   for (const d of products.filter(d => d.build).sort((a, b) => a.build.order - b.build.order)) {
-    BUILDS[d.id] = { name: d.build.label || d.name, ...d.build };
+    BUILDS[d.id] = { name: d.build.label || d.name, ...d.build, need: parseRequires(d.build.requires) };
   }
   const tagSet = { huntable: HUNTABLE, stunnable: STUNNABLE, catchable: LIVE, bigPrey: BIG, drawnInWater: FLAT, fish: FISH, underwater: AQUATIC, bird: BIRD };
   for (const d of Registry.fauna) {

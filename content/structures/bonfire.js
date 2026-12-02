@@ -1,6 +1,6 @@
 // Bonfire: ring of stones; brightest fire, can be stoked with wood or grass.
 defineStructure({
-  station: "fire",
+  station: { traits: ["fire"], reach: 2, name: "a lit fire", lit: true },   // recipes asking for "fire" are made next to it while it burns
   recover: { stones: 5 },
   accepts: { feed: true, dismantle: { time: 2 } },
  

@@ -1,6 +1,6 @@
 // Campfire: lights the night until dawn; keeps predators away.
 defineStructure({
-  station: "fire",
+  station: { traits: ["fire"], reach: 2, name: "a lit fire", lit: true },   // recipes asking for "fire" are made next to it while it burns
   recover: {  },
   accepts: { feed: true, dismantle: { time: 1 } },
  
@@ -9,6 +9,7 @@ defineStructure({
   recipe: {
     placement: "fire",
     group: "fire",
+    requires: "torch",                              // learned from the torch ("I think I can do it better")
     text: "Choose its cell: the character lights it there. Burns all night (it does not move). Lights up a bit more around it. Keeps predators away.",
     cost: { wood: 3 },
     time: 4,

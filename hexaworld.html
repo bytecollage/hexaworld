@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   =====================================================================================================
-  hexaworld element map — GENERATED FILE, do not edit by hand (generated on 2026-12-01)
+  hexaworld element map — GENERATED FILE, do not edit by hand (generated on 2026-12-02)
   =====================================================================================================
   What it is
     A static page (open it by double-click, like the game) that shows how every element of the game depends on
@@ -36,6 +36,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>hexaworld element map</title>
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="img/icon-180.png" type="image/png" sizes="180x180">
+<link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Signika:wght@500;600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -46,24 +49,24 @@
    TYPE Signika (rustic, sturdy) + Source Sans 3
    LAYOUT wood band with title, finding, search and tabs; view left, element card right; phone: stacked, graph scrolls sideways */
 :root{color-scheme:light dark;--bg:light-dark(#fbf6ea,#17120c);--ink:light-dark(#2a1d10,#f2e8d2);--mute:light-dark(#76664f,#b3a58c);--line:light-dark(#e3d6bb,#3a2e20);--panel:light-dark(#ffffff,#211a12);--wood:light-dark(#4a2f17,#2b1c0e);--woodInk:#f5e7c4;--hi:#e3a21a;
---k-resource:light-dark(#a87b43,#c99a5e);--k-craft:light-dark(#b8862a,#d8a845);--k-tool:light-dark(#4f5d6b,#8fa0b2);--k-fire:light-dark(#d0581f,#ee7a3e);--k-container:light-dark(#7d5a2e,#b68a52);--k-workbench:light-dark(#5d6b3a,#9aac6a);--k-build:light-dark(#6b4524,#a8774a);--k-plant:light-dark(#3f7f2f,#6db55a);--k-animal:light-dark(#77902a,#a9c24f);--k-predator:light-dark(#b23a2a,#e0634f);--k-water:light-dark(#2a74a8,#5aa6dc);--k-feature:light-dark(#857d70,#a99f90);--k-special:light-dark(#76589a,#a68bcc)}
+--k-resource:light-dark(#a87b43,#c99a5e);--k-craft:light-dark(#b8862a,#d8a845);--k-tool:light-dark(#4f5d6b,#8fa0b2);--k-fire:light-dark(#d0581f,#ee7a3e);--k-container:light-dark(#7d5a2e,#b68a52);--k-workbench:light-dark(#5d6b3a,#9aac6a);--k-build:light-dark(#6b4524,#a8774a);--k-plant:light-dark(#3f7f2f,#6db55a);--k-animal:light-dark(#77902a,#a9c24f);--k-predator:light-dark(#b23a2a,#e0634f);--k-water:light-dark(#2a74a8,#5aa6dc);--k-feature:light-dark(#857d70,#a99f90);--k-special:light-dark(#76589a,#a68bcc);--k-knowledge:light-dark(#2f7d7a,#5cb8b3)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Signika,system-ui,sans-serif;line-height:1.08;letter-spacing:-.01em;margin:0}
 button,input{font:inherit;color:inherit}
-.top{background:var(--wood);color:var(--woodInk);padding:22px max(4vw,16px) 0}
-.topin{max-width:1360px;margin:0 auto}
-.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:16px 32px;align-items:end}
-h1{font-size:clamp(30px,4vw,44px);font-weight:700}
-.find{margin:8px 0 0;max-width:68ch;color:#e9d9b4}
-.find b{color:#fff}
+.top{background:var(--wood);color:var(--woodInk);padding:12px 0 0}
+/* the header uses the same box and columns as main below: title, text and tabs line up with the tab's content, the search with the details panel */
+.topin{max-width:1360px;margin:0 auto;padding:0 max(4vw,16px)}
+.head{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px 24px;align-items:center}
+h1{font-size:clamp(26px,3vw,34px);font-weight:700;display:flex;align-items:center;gap:14px}
+h1 .logo{width:52px;height:52px;border:0;background:none;border-radius:12px}h1 .logo img{width:100%;height:100%;object-fit:contain}   /* the icon is its own rounded square */
 .search{position:relative}
-.search label{display:block;font-size:14px;color:#e9d9b4;margin-bottom:4px}
+.search label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}   /* for screen readers; the placeholder says it */
 #q{width:100%;height:44px;border-radius:8px;border:1px solid #8a6a3c;background:#2b1a0b;color:#fff;padding:0 12px;font-size:16px}
 #q:focus{outline:2px solid var(--hi);outline-offset:1px}
-.tabs{display:flex;gap:4px;margin-top:18px;overflow-x:auto}
+.tabs{display:flex;gap:4px;margin-top:10px;overflow-x:auto}
 .tabs a{flex:none;display:block;padding:11px 16px 12px;border-radius:8px 8px 0 0;color:#e9d9b4;text-decoration:none;font-family:Signika,sans-serif;font-weight:600;font-size:16px}
 .tabs a:hover{background:#ffffff14;color:#fff}
 .tabs a[aria-current]{background:var(--bg);color:var(--ink)}
@@ -102,7 +105,8 @@ main{max-width:1360px;margin:0 auto;padding:20px max(4vw,16px) 48px;display:grid
 .tool.hand{background:color-mix(in srgb,var(--k-resource) 18%,transparent)}
 .tool.nature{background:color-mix(in srgb,var(--k-plant) 18%,transparent)}
 .hex{width:14px;height:16px;flex:none;display:inline-block;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--c)}
-.lk{background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;display:inline-flex;align-items:center;gap:5px;text-align:left}
+.lk{background:none;border:0;padding:0;margin:0;cursor:pointer;color:inherit;font:inherit;line-height:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;display:inline;vertical-align:baseline;text-align:left}
+.lk .hex{vertical-align:-2px;margin-right:5px}   /* the name sits on the text's baseline, like the words around it */
 .lk:hover{text-decoration-color:currentColor}
 .lk:focus-visible,.chip:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
 table{border-collapse:collapse;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;font-size:15px}
@@ -110,6 +114,8 @@ th,td{text-align:left;padding:9px 10px;border-top:1px solid var(--line);vertical
 th{font-family:Signika,sans-serif;font-weight:600;border-top:0;font-size:14px;color:var(--mute)}
 td .lk{margin:0 8px 2px 0}
 .sub{margin:28px 0 10px;font-size:22px}
+kbd{display:inline-block;min-width:1.6em;padding:1px 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;background:var(--panel);font:600 13px/1.4 Signika,sans-serif;text-align:center}
+#v-play .card p{margin:0 0 8px}#v-play ul{margin:0;padding-left:18px}#v-play li{margin:4px 0}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:20px}
 .bar{display:grid;grid-template-columns:9em minmax(0,1fr) 3.5em;gap:8px;align-items:center;font-size:14px;padding:3px 0}
 .bar div{height:12px;border-radius:3px;background:var(--k-fire)}
@@ -133,7 +139,7 @@ aside li small{color:var(--mute)}
 .foot{max-width:1360px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--mute);font-size:14px}
 .foot a{color:inherit}
 .foot code{font-size:13px}
-@media(max-width:980px){main{grid-template-columns:minmax(0,1fr)}aside{position:static;max-height:none}}
+@media(max-width:980px){main{grid-template-columns:minmax(0,1fr)}aside{position:static;max-height:none}.head{grid-template-columns:minmax(0,1fr) minmax(0,320px)}}
 @media(max-width:640px){.head{grid-template-columns:minmax(0,1fr)}.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-top:1px solid var(--line)}.stack td{border:0;padding:3px 10px;display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px}}
 @media(prefers-reduced-motion:no-preference){.graph g,.graph path{transition:opacity .25s}}
 </style>
@@ -142,20 +148,19 @@ aside li small{color:var(--mute)}
 <header class="top"><div class="topin">
   <div class="head">
     <div>
-      <h1>hexaworld element map</h1>
-      <p class="find" id="find">Every species, plant, item and building in the game, and how they depend on each other.</p>
+      <h1><span class="pic logo"><img src="img/icon.svg" alt=""></span>hexaworld element map</h1>
     </div>
-    <div class="search"><label for="biomeFilter">Biome</label><select id="biomeFilter"><option value="">All biomes</option></select><label for="q">Find an element</label><input id="q" list="names" autocomplete="off" placeholder="bow, deer, resin…"><datalist id="names"></datalist></div>
+    <div class="search"><label for="q">Find an element</label><input id="q" list="names" autocomplete="off" placeholder="Find an element: deer, resin, knife…"><datalist id="names"></datalist></div>
   </div>
   <nav class="tabs" aria-label="Views">
-    <a href="#tree" data-v="tree">Crafting tree</a><a href="#sources" data-v="sources">Where things come from</a><a href="#eco" data-v="eco">Ecosystem</a><a href="#hand" data-v="hand">In your hand</a>
+    <a href="#play" data-v="play">How to play</a><a href="#tree" data-v="tree">Crafting tree</a><a href="#sources" data-v="sources">Where things come from</a><a href="#eco" data-v="eco">Ecosystem</a><a href="#hand" data-v="hand">In your hand</a>
   </nav>
 </div></header>
 <main>
   <div>
-    <section class="view" id="v-tree">
-      <p class="intro">What you need to make each thing in the workshop. Columns are the length of the chain behind each thing, left to right. Click an element to light up everything it needs and everything it opens.</p>
-      <div class="legend"><span><svg><line x1="0" y1="5" x2="28" y2="5" stroke="currentColor" stroke-width="1.6"/></svg>material used up (with amount)</span><span><svg><line x1="0" y1="5" x2="28" y2="5" stroke="var(--k-craft)" stroke-width="1.6" stroke-dasharray="5 3"/></svg>must be made once first</span><span><svg><line x1="0" y1="5" x2="28" y2="5" stroke="var(--k-tool)" stroke-width="2" stroke-dasharray="1.5 3"/></svg>tool carried, not used up</span></div>
+    <section class="view" id="v-tree" hidden>
+      <p class="intro">What you need to make each thing in the workshop. Everything is learned from something done before: things made once, or experiences (things the character did, like cracking a coconut or spending a night outdoors). Columns are the length of the chain behind each thing, left to right. Click an element to light up everything it needs and everything it opens; its card also shows the character's clues and lines.</p>
+      <div class="legend"><span><svg><line x1="0" y1="5" x2="28" y2="5" stroke="currentColor" stroke-width="1.6"/></svg>material used up (with amount)</span><span><svg><line x1="0" y1="5" x2="28" y2="5" stroke="var(--k-craft)" stroke-width="1.6" stroke-dasharray="5 3"/></svg>must be learned first (made once, or an experience)</span><span><svg><line x1="0" y1="5" x2="28" y2="5" stroke="var(--k-craft)" stroke-width="1.6" stroke-dasharray="1 3"/></svg>one of several ways to learn it</span><span><svg><line x1="0" y1="5" x2="28" y2="5" stroke="var(--k-tool)" stroke-width="2" stroke-dasharray="1.5 3"/></svg>tool carried, not used up</span></div>
       <div class="scroll"><svg class="graph" id="g-tree" role="img" aria-label="Crafting tree: raw materials on the left, crafts, tools and buildings to the right"></svg></div>
     </section>
     <section class="view" id="v-sources" hidden>
@@ -168,9 +173,84 @@ aside li small{color:var(--mute)}
       <div class="scroll"><svg class="graph" id="g-eco" role="img" aria-label="Food web: plants, fallen fruit, plant eaters and prey, hunters, scavengers"></svg></div>
       <p class="note" id="lonely"></p>
     </section>
+    <section class="view" id="v-play">
+      <p class="intro">How the game is played: the goal, the mouse and the keys, the inventory and the hand, the workshop, knowledge and the dangers. The other tabs show how the elements relate; this one, how to use them.</p>
+      <div class="two">
+        <div class="card"><h3>The goal</h3>
+          <p>Survive on a living island: gather, craft, build and learn. <b>Everything is learned from something done before</b>: things made once, or experiences (cracking a coconut, spending a night outdoors). Each new piece of knowledge opens new things in the workshop.</p>
+          <p>The character thinks aloud: <b>notifications on the right</b> show its thoughts and, with a golden edge, its <b>clues</b> about what to try next. Each piece of knowledge is a <b>badge</b> (a card slides in when you earn one; <kbd>B</kbd> shows them all, and an empty place with a question mark for each one still to earn).</p>
+        </div>
+        <div class="card"><h3>Day, night and danger</h3>
+          <p>A day lasts 6 minutes; a year has 4 seasons of 13 days. At night you see almost nothing: <b>fire keeps predators away</b> (torch, campfire, bonfire). In full darkness a jaguar may follow you; caimans lurk on lake shores and sharks in the water.</p>
+          <p>The heart on the clock is your <b>health</b> (it heals slowly). A hut keeps you safe and lets you sleep from dusk. If you die you wake up the next morning somewhere safe; your things stay where you fell.</p>
+        </div>
+      </div>
+      <h2 class="sub">Mouse</h2>
+      <table class="stack"><thead><tr><th>Action</th><th>What it does</th></tr></thead><tbody>
+        <tr><td data-l="Action">Click on the map</td><td data-l="Does">Walk there, or act on what is under the pointer: gather it, use what is in your hand on it, open, enter, feed a fire…</td></tr>
+        <tr><td data-l="Action"><kbd>Ctrl</kbd> + click on the map (<kbd>⌘</kbd> on a Mac)</td><td data-l="Does"><b>Repeat</b> the job on the nearby ones of the same kind: chop every tree around, dig up, cut branches, gather</td></tr>
+        <tr><td data-l="Action">Right click on the map</td><td data-l="Does">Drop what is in your hand there as a pile (a live animal is set free)</td></tr>
+        <tr><td data-l="Action">Drag with the left button</td><td data-l="Does">Move the view (hold <kbd>Space</kbd> to drag without acting)</td></tr>
+        <tr><td data-l="Action">Drag with the right button</td><td data-l="Does">Turn and tilt the camera</td></tr>
+        <tr><td data-l="Action">Wheel</td><td data-l="Does">Zoom (it comes back to the usual distance by itself)</td></tr>
+        <tr><td data-l="Action">Compass on the clock / map icon / target icon</td><td data-l="Does">Point north / show the map / find the character and follow it</td></tr>
+      </tbody></table>
+      <h2 class="sub">Keys</h2>
+      <table class="stack"><thead><tr><th>Key</th><th>What it does</th></tr></thead><tbody>
+        <tr><td data-l="Key"><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></td><td data-l="Does">Walk that way on the screen (two together: diagonally)</td></tr>
+        <tr><td data-l="Key"><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd></td><td data-l="Does">Move the view</td></tr>
+        <tr><td data-l="Key"><kbd>Q</kbd> <kbd>E</kbd> · <kbd>R</kbd> <kbd>F</kbd></td><td data-l="Does">Turn the camera · tilt it</td></tr>
+        <tr><td data-l="Key"><kbd>+</kbd> <kbd>−</kbd></td><td data-l="Does">Zoom</td></tr>
+        <tr><td data-l="Key"><kbd>C</kbd></td><td data-l="Does">Find the character and follow it again</td></tr>
+        <tr><td data-l="Key"><kbd>1</kbd> … <kbd>0</kbd></td><td data-l="Does">Take that inventory slot into your hand (what was in the hand goes to the slot)</td></tr>
+        <tr><td data-l="Key"><kbd>Ctrl</kbd> + <kbd>1</kbd> … <kbd>0</kbd></td><td data-l="Does">The same with the basket's or backpack's slots</td></tr>
+        <tr><td data-l="Key"><kbd>M</kbd></td><td data-l="Does">Map of the valley (click it to walk there)</td></tr>
+        <tr><td data-l="Key"><kbd>B</kbd></td><td data-l="Does">Badges: what you have learned and what is left</td></tr>
+        <tr><td data-l="Key"><kbd>P</kbd></td><td data-l="Does">Population charts of every species and plant</td></tr>
+        <tr><td data-l="Key"><kbd>O</kbd></td><td data-l="Does">Options: the world, test settings, game speed and Next day</td></tr>
+        <tr><td data-l="Key"><kbd>Enter</kbd></td><td data-l="Does">Use what is in your hand on the character itself: eat fruit, berries or meat, drink from the jar</td></tr>
+        <tr><td data-l="Key"><kbd>Esc</kbd></td><td data-l="Does">Close what is open (a chest, a window), leave the hut, stop choosing where to build</td></tr>
+      </tbody></table>
+      <h2 class="sub">Inventory and hand</h2>
+      <div class="two">
+        <div class="card"><h3>The hand</h3><ul>
+          <li>The first slot, at the left of the bar, is <b>what the character holds</b>. What you click on the map depends on it: an axe chops, a knife cuts, fruit is sown…</li>
+          <li>Click a slot (or press its number) to take it into the hand; click the hand to put it back.</li>
+          <li><b>Drag a slot onto the map</b>: a trap or cage is placed, a sapling planted, anything else dropped as a pile.</li>
+        </ul></div>
+        <div class="card"><h3>Slots and containers</h3><ul>
+          <li>10 slots (more with a basket or a backpack); each holds up to 20 of one thing.</li>
+          <li><b>Drag and drop</b> between the inventory, the hand and an open chest or cage; <b>double click</b> sends a stack to the other side.</li>
+          <li>With a chest open, what it stores counts for crafting.</li>
+        </ul></div>
+      </div>
+      <div class="card" style="margin-top:20px"><h3><kbd>Ctrl</kbd> + click on a slot: use what is in your hand on it</h3>
+        <p>Two things can work together: hold one and <b>Ctrl+click</b> (<kbd>⌘</kbd>+click on a Mac) the other in the inventory or an open container. What it gives stays where it was. With the knife in the hand, a live animal gives its meat. These are all the combinations:</p>
+        <div id="combos"></div>
+      </div>
+      <h2 class="sub">The workshop</h2>
+      <div class="two">
+        <div class="card"><h3>The ladder</h3><ul>
+          <li>A rope ladder hangs from the clock with a rung per group (fire, crafts, containers, tools, construction). Click a rung to unfold its options; click an option to make it.</li>
+          <li>Only what you know how to make, or have made, is shown; grey when materials are missing, golden when it can be made. Hover for the recipe and what it is learned from.</li>
+          <li>A rung flashes when a new option appears in it.</li>
+          <li>Clicking while the character works <b>queues</b> one more; right click an option to take one off the queue.</li>
+          <li>Builds and fires: after choosing one, click the map to say where (green if it fits); <kbd>Esc</kbd> to stop.</li>
+        </ul></div>
+        <div class="card"><h3>Stations</h3><ul>
+          <li>Some things are made only <b>next to a station</b>: resin and tanned hide next to a lit fire; the axe, shovel, spear, trap, cage and chest at a <b>workbench</b>, carrying the knife and the hammer (each job wears them).</li>
+          <li>Workbench recipes are not in the menu away from one: click a workbench and they light up.</li>
+          <li>At dusk or at night, working at a station needs <b>light</b>: a fire nearby or the torch in the hand.</li>
+          <li>Everything built wears out with time; the <b>hammer</b> takes builds apart and gives back part of their materials.</li>
+        </ul></div>
+      </div>
+    </section>
     <section class="view" id="v-hand" hidden>
-      <p class="intro">What each thing does when you hold it and click on the map. Targets are worked out from the traits in the content files (huntable, stunnable, plantable, outcrop…), so this table follows the content.</p>
-      <table class="stack"><thead><tr><th>In hand</th><th>Click on</th><th>What happens</th><th>Gives</th></tr></thead><tbody id="handRows"></tbody></table>
+      <p class="intro">What each thing does when you hold it and click on something on the map, and below, when you Ctrl+click a slot of the inventory with it. Targets are worked out from the traits in the content files (huntable, stunnable, plantable, outcrop…), so this table follows the content.</p>
+      <table class="stack"><thead><tr><th>In hand</th><th>Click on a map element</th><th>What happens</th><th>Gives</th></tr></thead><tbody id="handRows"></tbody></table>
+      <h2 class="sub">Ctrl+click on an inventory slot</h2>
+      <p class="intro">Hold one thing and Ctrl+click (⌘+click on a Mac) another in the inventory or an open container (chest, cage): what it gives stays where it was.</p>
+      <table class="stack"><thead><tr><th>In hand</th><th>Ctrl+click on an inventory slot</th><th>What happens</th><th>Gives</th></tr></thead><tbody id="slotRows"></tbody></table>
       <div class="two">
         <div><h2 class="sub">Dangerous to you</h2><div id="danger"></div></div>
         <div><h2 class="sub">Fuel for a fire</h2><p class="note" style="margin-top:0">Game hours one unit adds to a campfire or bonfire.</p><div id="fuel"></div></div>
@@ -180,37 +260,14 @@ aside li small{color:var(--mute)}
   </div>
   <aside id="card" aria-live="polite"></aside>
 </main>
-<footer class="foot">Generated on 2026-12-01 from the game files. To refresh it, run <code>node tools/elements/build.js</code> (and <code>tools/elements/capture.sh</code> when a drawing changed). Rules: <a href="BEHAVIOR.md">BEHAVIOR.md</a> · code: <a href="ARCHITECTURE.md">ARCHITECTURE.md</a> · next steps: <a href="CONTENT_MODEL_PLAN.md">CONTENT_MODEL_PLAN.md</a> · <a href="index.html">play the game</a></footer>
+<footer class="foot">Generated on 2026-12-02 from the game files.</footer>
 <script src="docs/elements/elements.js"></script>
 <script src="docs/elements/pictures.js"></script>
 <script>
 {
 const D = { ...ELEMENTS, img: ELEMENT_PICTURES };
-const biomeFilter = document.getElementById("biomeFilter");
-for (const b of D.biomes) biomeFilter.add(new Option(b.name, b.id));
-const chosenBiome = new URLSearchParams(location.search).get("biome") || "";
-biomeFilter.value = chosenBiome;
-biomeFilter.addEventListener("change", () => {
-  const next = new URL(location.href);
-  if (biomeFilter.value) next.searchParams.set("biome", biomeFilter.value);
-  else next.searchParams.delete("biome");
-  location.href = next.href;
-});
 const N = D.nodes;
-if (chosenBiome) {
-  for (const id of Object.keys(N)) if (N[id].biomes && !N[id].biomes.includes(chosenBiome)) delete N[id];
-  D.tree = D.tree.filter(e => N[e.f] && N[e.t]);
-  D.eco = D.eco.filter(e => N[e.f] && N[e.t]);
-  D.src = D.src.filter(e => N[e.res] && (e.from === "workshop" || N[e.from]));
-  D.hand = D.hand.filter(e => N[e.hand] || !e.hand || ["hand", "seed", "ctrl"].includes(e.hand))
-    .map(e => ({ ...e, targets: e.targets.filter(id => N[id]) })).filter(e => e.targets.length);
-  D.danger = D.danger.filter(e => N[e.id]);
-  D.fuel = D.fuel.filter(e => N[e.id]);
-  D.captive = D.captive.filter(e => N[e.id]);
-  const terrainNames = Object.values(N).filter(d => d.kind === "terrain").map(d => d.name);
-  document.getElementById("find").textContent = terrainNames.join(" · ");
-}
-const KIND = { resource: "Resource", craft: "Craft", tool: "Tool", fire: "Fire", container: "Container", workbench: "Workbench", build: "Construction", plant: "Plant", animal: "Animal", predator: "Predator", feature: "World feature", special: "World", terrain: "Terrain" };
+const KIND = { resource: "Resource", craft: "Craft", tool: "Tool", fire: "Fire", container: "Container", workbench: "Workbench", build: "Construction", plant: "Plant", animal: "Animal", predator: "Predator", feature: "World feature", special: "World", terrain: "Terrain", knowledge: "Knowledge (learned by doing)" };
 const kc = id => { const n = N[id]; if (!n) return "--k-feature"; if (n.kind === "terrain") return "--k-feature"; return n.sub === "water" && n.kind !== "predator" ? "--k-water" : "--k-" + n.kind; };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const nm = id => N[id]?.name ?? id;
@@ -218,7 +275,7 @@ const hex = id => `<i class="hex" style="--c:var(${kc(id)})"></i>`;
 const lk = id => N[id] ? `<button class="lk" data-id="${esc(id)}">${hex(id)}${esc(nm(id))}</button>` : esc(id);
 const TOOLNAME = { hand: "by hand", nature: "on its own", workshop: "workshop", seed: "seed", ctrl: "Ctrl+click", trap: "trap", stones: "stones", torch: "torch" };
 const tl = t => `<span class="tool ${t === "hand" ? "hand" : t === "nature" ? "nature" : ""}">${esc(TOOLNAME[t] || nm(t))}</span>`;
-let sel = "spear", view = "tree";
+let sel = "spear", view = "play";
 
 // ---- derived facts about the crafting tree
 const prodSet = new Set(D.tree.map(e => e.t));
@@ -253,12 +310,6 @@ const tierOf = id => { if (tier[id] !== undefined) return tier[id]; const ins = 
   return tier[id] = 1 + Math.max(...need, tools.length ? Math.min(...tools) : 0); };
 Object.keys(N).forEach(id => { if (prodSet.has(id) || D.tree.some(e => e.f === id)) tierOf(id); });
 const learnPath = id => [...closure(id, "up", ["learn"], D.tree)];
-{
-  const deepest = Object.keys(tier).sort((a, b) => tier[b] - tier[a] || learnPath(b).length - learnPath(a).length)[0];
-  const rt = rawTotals(deepest), units = Object.values(rt || {}).reduce((a, b) => a + b, 0);
-  const rel = D.tree.length + D.eco.length + D.src.length;
-  document.getElementById("find").innerHTML = `<b>${Object.keys(N).length}</b> elements joined by <b>${rel}</b> relations, all read from the content files. The longest chain ends in the <b>${esc(nm(deepest))}</b>: ${learnPath(deepest).length} things to make first ${rt ? "and " + units + " units of raw material" : "with several choices of raw material"}.`;
-}
 
 // ---- layered graph
 function layout(ids, edges, colOf, orderKey) {
@@ -295,7 +346,7 @@ function drawGraph(svg, cols, edges, colNames, related, opts = {}) {
   let labels = "", front = "";
   for (const e of edges) {
     const a = P[e.f], b = P[e.t]; if (!a || !b) continue;
-    const [col, dash] = ER[e.r] || ["currentColor", ""];
+    const [col, dash0] = ER[e.r] || ["currentColor", ""], dash = e.alt ? "1 3" : dash0;   // an "or": one of several ways
     const lit = on(e.f) && on(e.t) && (!related || opts.edgeLit?.(e) !== false);
     let d, x1 = a.x + NW, y1 = a.y + NH / 2, x2 = b.x, y2 = b.y + NH / 2;
     if (b.x > a.x) { const m = (x2 - x1) / 2; d = `M${x1} ${y1}C${x1 + m} ${y1} ${x2 - m} ${y2} ${x2 - 2} ${y2}`; }
@@ -310,7 +361,7 @@ function drawGraph(svg, cols, edges, colNames, related, opts = {}) {
   svg.innerHTML = s + front + labels;
 }
 const byName = (a, b) => nm(a).localeCompare(nm(b));
-const kindOrder = ["resource", "plant", "craft", "fire", "tool", "workbench", "container", "build", "animal", "predator", "feature", "special"];
+const kindOrder = ["resource", "knowledge", "plant", "craft", "fire", "tool", "workbench", "container", "build", "animal", "predator", "feature", "special"];
 const byKind = (a, b) => kindOrder.indexOf(N[a]?.kind) - kindOrder.indexOf(N[b]?.kind) || byName(a, b);
 
 function drawTree() {
@@ -355,11 +406,20 @@ function drawSources() {
 
 // ---- hand
 function drawHand() {
-  document.getElementById("handRows").innerHTML = D.hand.map(h => `<tr><td data-l="In hand">${N[h.hand] ? lk(h.hand) : tl(h.hand)}</td><td data-l="Click on">${h.targets.map(lk).join("")}</td><td data-l="Happens">${esc(h.does)}<br><span class="file">${esc(h.file)}</span></td><td data-l="Gives">${esc(h.result)}</td></tr>`).join("");
+  const row = (h, on) => `<tr><td data-l="In hand">${N[h.hand] ? lk(h.hand) : tl(h.hand)}</td><td data-l="${on}">${h.targets.map(lk).join("")}</td><td data-l="Happens">${esc(h.does)}<br><span class="file">${esc(h.file)}</span></td><td data-l="Gives">${N[h.result] ? lk(h.result) : esc(h.result)}</td></tr>`;
+  document.getElementById("handRows").innerHTML = D.hand.filter(h => !h.slot).map(h => row(h, "Click on")).join("");
+  document.getElementById("slotRows").innerHTML = D.hand.filter(h => h.slot).map(h => row(h, "Ctrl+click on")).join("");
   document.getElementById("danger").innerHTML = D.danger.map(d => `<div class="card" style="margin-bottom:10px"><h3>${hex(d.id)}${lk(d.id)}</h3><div class="row"><span class="tool">threat</span><span>${d.how === "stalk" ? "in full night, without light, it follows you from 9 cells away, stalks, charges and bites" : d.how === "shore" ? "at night, if you stand on the shore or in its lake next to it: 40% per attempt" : "attacks when bothered"}</span></div>${d.provoke ? `<div class="row"><span class="tool">provoked</span><span>approach it ${d.provoke.times} times within ${d.provoke.radius} cells in a day and it charges: “${esc(d.provoke.kills)}”</span></div>` : ""}<div class="row"><span class="tool">kept away</span><span>by light before it attacks: torch, campfire, bonfire. Once it has bitten, only a shelter, fighting back or death ends it</span></div><div class="row"><span class="tool">bites</span><span>30 of your 100 health; the fourth kills. Knife (35) or axe (50) hits back, 75%</span></div></div>`).join("");
   const mx = D.fuel[0].days;
   document.getElementById("fuel").innerHTML = D.fuel.map(f => `<div class="bar"><span>${lk(f.id)}</span><div style="width:${f.days / mx * 100}%"></div><span>${(f.days * 24).toFixed(1)} h</span></div>`).join("");
   document.getElementById("captive").innerHTML = D.captive.map(c => `<div class="card"><h3>${hex(c.id)}${lk(c.id)}</h3><div>${c.diet.map(lk).join(", ")}</div></div>`).join("");
+}
+
+// ---- how to play: the Ctrl+click combinations come from the content (accepts.combine)
+function drawPlay() {
+  const rows = D.hand.filter(h => h.slot);
+  document.getElementById("combos").innerHTML = rows.length ? `<table class="stack"><thead><tr><th>In hand</th><th>Ctrl+click on</th><th>Gives</th></tr></thead><tbody>${rows.map(h =>
+    `<tr><td data-l="In hand">${N[h.hand] ? lk(h.hand) : tl(h.hand)}</td><td data-l="On">${h.targets.map(lk).join("")}</td><td data-l="Gives">${N[h.result] ? lk(h.result) : esc(h.result)}</td></tr>`).join("")}</tbody></table>` : "";
 }
 
 // ---- element card
@@ -373,17 +433,21 @@ function drawCard() {
   if (ex.text) h += `<p class="note" style="margin:0 0 6px">${esc(ex.text)}</p>`;
   if (n.summary) h += `<p>${esc(n.summary)}</p>`;
   const cost = costGroups(id).map(group => `<li>${group[0].q} × ${group.map(e => lk(e.f)).join(" or ")}</li>`);
-  const learn = T.filter(e => e.t === id && e.r === "learn").map(e => `<li>${lk(e.f)}</li>`);
+  const learn = T.filter(e => e.t === id && e.r === "learn").map(e => `<li>${lk(e.f)}${e.alt ? " <small>(one of the ways)</small>" : ""}</li>`);
   const tools = T.filter(e => e.t === id && e.r === "tool").map(e => `<li>${lk(e.f)}</li>`);
-  h += sec("Costs", cost) + sec("Make first", learn) + sec("Carry one of", tools);
+  h += sec("Costs", cost) + sec("Learn first", learn) + sec(n.kind === "knowledge" ? "Possible with" : "Carry one of", tools);
+  if (n.hint?.length) h += sec("The character says when it is learned", n.hint.map(l => `<li>“${esc(l)}”</li>`));
   if (ex.fire) h += `<p class="note">Only next to a lit campfire or bonfire.</p>`;
-  if (ex.workbench) h += `<p class="note">Only at a workbench, carrying the knife and the hammer (each job wears both).</p>`;
+  if (ex.workbench) h += `<p class="note">Only at a workbench, carrying the knife and the hammer (each job wears both). At dusk or at night it needs light: a fire nearby or the torch in the hand.</p>`;
   if (ex.hidden) h += `<p class="note">Hidden from the build menu for now.</p>`;
   const rt = rawTotals(id), lp = learnPath(id);
   if (rt && Object.keys(rt).length && cost.length) h += `<h3>All raw materials, crafts included</h3><div class="totals">${Object.entries(rt).map(([k, v]) => `<span>${v} ${esc(nm(k))}</span>`).join("")}</div>`;
   if (lp.length > 1) h += `<h3>Whole learning path (${lp.length})</h3><p style="margin:0">${lp.sort((a, b) => tier[a] - tier[b]).map(lk).join(", ")}</p>`;
   const usedIn = T.filter(e => e.f === id).map(e => `<li>${lk(e.t)} <small>${e.r === "cost" ? e.q + " used up" : e.r === "learn" ? "learned from it" : "carried"}</small></li>`);
   h += sec("Opens", usedIn);
+  const when = c => c.on === "get" ? "when you get it" + (c.carrying.length ? ", carrying " + c.carrying.map(nm).join(" and ") : "") : c.on === "near" ? "when you walk near one" : c.on === "carry" ? "when you start carrying " + c.carrying.map(nm).join(" and ") : "at dusk, outdoors without light";
+  h += sec("Clues the character gives", (D.clues || []).filter(c => c.id === id).map(c => `<li><small>${esc(when(c))}${c.leadsTo.length ? ", until you learn " + c.leadsTo.map(nm).join(" or ") : ""}:</small><br>${c.lines.map(l => "“" + esc(l) + "”").join(" · ")}</li>`));
+  h += sec("Clues that lead here", (D.clues || []).filter(c => c.leadsTo.includes(id) && c.id !== id).map(c => `<li>${lk(c.id)} <small>${esc(when(c))}</small></li>`));
   h += sec("How to get it", D.src.filter(s => s.res === id).map(s => `<li>${tl(s.tool)} ${s.from === "workshop" ? "craft it" : lk(s.from) + " " + esc(s.act)} <small>${esc(s.amt)}</small></li>`));
   h += sec("What it gives you", D.src.filter(s => s.from === id).map(s => `<li>${lk(s.res)} ${tl(s.tool)} <small>${esc(s.act)}</small></li>`));
   const rel = (r, dir, label) => sec(label, D.eco.filter(e => e.r === r && (dir === "in" ? e.t === id : e.f === id)).map(e => `<li>${lk(dir === "in" ? e.f : e.t)}${e.note ? ` <small>${esc(e.note)}</small>` : ""}</li>`));
@@ -400,7 +464,7 @@ function drawCard() {
 // ---- routing and events
 function render() { drawCard(); if (view === "tree") drawTree(); if (view === "eco") drawEco(); }
 function show() {
-  const v = location.hash.slice(1); view = ["tree", "sources", "eco", "hand"].includes(v) ? v : "tree";
+  const v = location.hash.slice(1); view = ["play", "tree", "sources", "eco", "hand"].includes(v) ? v : "play";   // the first tab is the default
   for (const a of document.querySelectorAll(".tabs a")) a.toggleAttribute("aria-current", a.dataset.v === view);
   for (const s of document.querySelectorAll(".view")) s.hidden = s.id !== "v-" + view;
   render();
@@ -421,7 +485,7 @@ ro.observe(document.querySelector("main"));
   const lonely = Object.keys(N).filter(id => ["plant", "animal", "predator"].includes(N[id].kind) && !inEco.has(id));
   document.getElementById("lonely").innerHTML = lonely.length ? `Not in any relation of the ecosystem yet: ${lonely.map(lk).join(", ")}${lonely.some(id => !inHand.has(id)) ? ". Some of them only decorate the map (" + lonely.filter(id => !inHand.has(id)).map(id => esc(nm(id))).join(", ") + ")." : "."}` : "";
 }
-drawSources(); drawHand(); show();
+drawSources(); drawHand(); drawPlay(); show();
 }
 </script>
 </body>

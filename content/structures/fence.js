@@ -1,5 +1,6 @@
 // Fence post: one per cell; posts in neighboring cells are joined by rails. No animal crosses it.
 defineStructure({
+  burns: true,                                     // a spreading fire burns it down (src/sim/wildfire.js)
   accepts: { dismantle: { time: 1 } },
   recover: {branches: 1,rope: 1},
  
@@ -7,9 +8,9 @@ defineStructure({
   name: "Fence post",
   build: {
     placement: "fence",
-    requires: ["rope"],
-    tools: ["axe", "knife"],
-    text: "Click a cell to plant a post (1 wood + 1 rope; you need an axe or a knife with you). Each new post joins the nearest one with rails, filling the cells in between. No animal crosses it: yours do not get out and land predators do not get in. Keep marking cells until you press Esc or the icon again. With the hammer in your hand, click a post to take it out.",
+    requires: "rope && knife",
+    tools: ["knife"],                               // carried: it cuts and points the posts
+    text: "Click a cell to plant a post (1 wood + 1 rope; you need a knife with you). Each new post joins the nearest one with rails, filling the cells in between. No animal crosses it: yours do not get out and land predators do not get in. Keep marking cells until you press Esc or the icon again. With the hammer in your hand, click a post to take it out.",
     label: "Fence (by posts)",
     cost: { wood: 1, rope: 1 },
     time: 1,

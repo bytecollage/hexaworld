@@ -6,6 +6,7 @@ function store(type, n) {                          // into the hand (if it holds
   if (r.amount && !hand.item) { const m = Math.min(r.amount, type === "jar" ? 1 : STACK_LIMIT.inventory); hand.item = { type, amount: m }; r.amount -= m; }
   if (r.amount && player.i >= 0) { dropStack(player.inside ? doorOf(player.inside) : player.i, r); notify(`I cannot carry more: I leave ${r.amount} ${(RESOURCE_NAME[type] || type).toLowerCase()} on the ground`); }
   renderInventory();
+  obtained(type);                                    // a pointer about it, if any (knowledge.js)
 }
 function dropHand(type, i) {                          // the whole hand stack goes to the ground (a pile you can gather again)
   const r = hand.item;
@@ -38,7 +39,5 @@ function harvestAtNow(i) {                           // gathers everything harve
     if (o.wear) keepWear(h.gives, o.wear);               // e.g. the thrown axe keeps its wear
     if (h.remove) removeObject(o); else h.take(o);
   }
-  const parts = Object.entries(done).map(([t, n]) => `${n} ${(RESOURCE_NAME[t] || t).toLowerCase()}`);
-  if (parts.length) notify("I got " + parts.join(", ") + (full ? " (I cannot carry more)" : ""));
-  else if (full) notify(SAY.full);
+  if (full) notify(SAY.full);                          // what was gathered is not said (the inventory shows it; pointers speak instead)
 }

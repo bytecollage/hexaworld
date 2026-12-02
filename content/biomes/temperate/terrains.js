@@ -12,8 +12,9 @@ defineTerrain({ id: "grass", name: "Grass", color: [92, 158, 74], level: 6, land
 // mud: left on a lake's shore when the water goes back after a rain (src/sim/weather.js); the jar scoops 5 mud from it
 // and it dries back into its ground after a few days
 defineTerrain({ id: "mud", name: "Mud", color: [116, 88, 56], level: 4,   // between sand and grass: its borders are rounded off like theirs
-  land: true, cost: 1.8, walk: 2.6, scoop: { gives: "mud", amount: 5 },
+  land: true, inland: true, cost: 1.8, walk: 2.6, scoop: { gives: "mud", amount: 5 },   // inland: land animals walk on it (and out of it)
   shade: ({ fine }) => (fine - 0.5) * 16 });
 // low meadow: the wetland's ground (src/world/generator.js), bare and darker; it floods with the rains (src/sim/weather.js)
-defineTerrain({ id: "lowland", name: "Low meadow", color: [122, 140, 78], level: 5,   // below grass: rounded borders land: true, inland: true, cost: 1.2, walk: 4,
+defineTerrain({ id: "lowland", name: "Low meadow", color: [122, 140, 78], level: 5,   // below grass: rounded borders
+  land: true, inland: true, floods: true, cost: 1.2, walk: 4,   // floods: the rains cover it (no outcrops, no safe spot to wake up in)
   shade: ({ fine }) => (fine - 0.5) * 18 });

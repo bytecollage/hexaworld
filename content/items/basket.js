@@ -1,5 +1,8 @@
 // Basket: a carried inventory upgrade.
 defineItem({
+  pointers: [   // clues in the character's voice (src/player/knowledge.js)
+    { on: "get", leadsTo: "chest || backpack", lines: ["Now I know how to keep things… a box would hold more", "A basket is handy. A box by a workbench, or a bag of hide, would hold more"] },
+  ],
   id: "basket", name: "Basket",
   recipe: {
     group: "containers",

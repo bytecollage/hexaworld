@@ -28,7 +28,25 @@ function useHandOn(k, z = "inv") {
     giveTo(z, rule.gives, gives);
     if (WEAR_PER_USE[tool]) wearTool(tool);
     notify(rule.say || `I made ${gives} ${name(rule.gives)} from ${take} ${name(r.type)}`);
+    if (rule.learns) learn(rule.learns);              // an experience (cracking a coconut): its hint follows
   });
+}
+// ---- Enter: use what is in the hand on the character itself (the `self` trait: eat, drink; later medicines…)
+//   self: { uses, say }       spends `uses` of it and says a line (food: "Tasty")
+//   self: { water, say, empty } drinks `water` from it (the jar), or says `empty`
+//   self: { refuse }           says why not (a whole coconut)
+function useOnSelf() {
+  if (player.dead || player.sleeping) return;
+  const r = hand.item, s = r && DEF[r.type]?.self;
+  if (!r) { notify("I have nothing in my hand"); return; }
+  if (!s) { notify(`I cannot do anything with the ${(RESOURCE_NAME[r.type] || r.type).toLowerCase()} on myself`); return; }
+  if (s.refuse) { notify(s.refuse); return; }
+  if (s.water) {
+    if (!(r.water > 0)) { notify(s.empty || "It is empty"); return; }
+    r.water = Math.max(0, r.water - s.water);
+  } else if (s.uses) spend(r.type, s.uses);
+  notify(s.say);
+  renderInventory();
 }
 function spendFromList(list, type, n) {                // like spend(), but never from the hand (the hand holds the tool)
   for (let k = 0; k < list.length && n > 0; k++) {
@@ -49,7 +67,7 @@ function butcherLive(z, type) {
   const e = SPECIES[type], a = { type, born: ind.born ?? 0 }, n = e.grab ? e.grab.meat(a) : MEAT[type] ?? 1;   // turtles: by their size
   recordDeath(a, "hunted by the character");
   giveTo(z, "meat", n); wearTool("knife");
-  notify(`I got ${n} meat${z === "inv" ? partsOf(a) : partsInto(z, a)}`);
+  if (z === "inv") partsOf(a); else partsInto(z, a);   // hide and bones too (not said)
 }
 function partsInto(z, a) {                             // hide and bones of an animal killed in a container: into that container
   const e = SPECIES[a.type], got = [];

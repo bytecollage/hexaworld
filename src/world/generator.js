@@ -78,7 +78,7 @@ function generate() {
   const existingSources = world.freshWater.some(Boolean) ? 1 : 0;
   for (let source = existingSources; source < waterSources; source++) {                   // always a lake (land animals need one to drink, or none are placed):
     let c = -1;                                      // dug at the land cell farthest from the water
-    for (let i = 0; i < n; i++) if (terrainHas(terrain(i), "inland") && (c < 0 || world.toWater[i] > world.toWater[c])) c = i;
+    for (let i = 0; i < n; i++) if (terrainHas(terrain(i), "inland") && !terrainHas(terrain(i), "floods") && (c < 0 || world.toWater[i] > world.toWater[c])) c = i;
     if (c >= 0 && world.toWater[c] >= 3) {
       const r = Math.min(cellsFor(2), cellsFor(world.toWater[c] - 2));
       for (const i of cellsAround(c, r)) world.base[i] = ground.shallow;
@@ -91,6 +91,7 @@ function generate() {
   world.colors = world.cells.map((_, i) => colorOf(i));   // rocky ground under the outcrops
   placeAnimals();
   placeCharacter();
+  if (world.testMap && typeof learnEverything === "function") learnEverything();   // the test map knows everything
   view.follow = true;                                  // a new world starts with the camera following the character
   renderMinimapBase();
 }

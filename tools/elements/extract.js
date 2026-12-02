@@ -6,12 +6,12 @@
 const fs = require("fs"), vm = require("vm"), path = require("path");
 
 function extract(root = path.join(__dirname, "..", "..")) {
-  const defs = { fauna: [], flora: [], item: [], feature: [], structure: [], terrain: [], biome: [] };
+  const defs = { fauna: [], flora: [], item: [], feature: [], structure: [], terrain: [], biome: [], knowledge: [] };
   const stub = new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => 0 : stub, apply: () => stub, construct: () => stub });
   const ctx = {
     Set, Map, Math, Object, Array, JSON, Number, String, console,
     defineFauna: d => defs.fauna.push(d), defineFlora: d => defs.flora.push(d), defineItem: d => defs.item.push(d),
-    defineFeature: d => defs.feature.push(d), defineStructure: d => defs.structure.push(d), defineTerrain: d => defs.terrain.push(d), defineBiome: d => defs.biome.push(d), defineSpawner: () => {},
+    defineFeature: d => defs.feature.push(d), defineStructure: d => defs.structure.push(d), defineTerrain: d => defs.terrain.push(d), defineBiome: d => defs.biome.push(d), defineSpawner: () => {}, defineKnowledge: d => defs.knowledge.push(d),
   };
   const season = +fs.readFileSync(path.join(root, "src/world/time.js"), "utf8").match(/const SEASON_DAYS = (\d+)/)[1];
   Object.assign(ctx, { SEASON_DAYS: season, YEAR_DAYS: 4 * season });   // the calendar (lifespans are written in years)
