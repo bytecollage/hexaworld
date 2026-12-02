@@ -151,12 +151,12 @@ aside li small{color:var(--mute)}
     <div class="search"><label for="biomeFilter">Biome</label><select id="biomeFilter"><option value="">All biomes</option></select><label for="q">Find an element</label><input id="q" list="names" autocomplete="off" placeholder="bow, deer, resin…"><datalist id="names"></datalist></div>
   </div>
   <nav class="tabs" aria-label="Views">
-    <a href="#tree" data-v="tree">Crafting tree</a><a href="#sources" data-v="sources">Where things come from</a><a href="#eco" data-v="eco">Ecosystem</a><a href="#hand" data-v="hand">In your hand</a><a href="#play" data-v="play">How to play</a>
+    <a href="#play" data-v="play">How to play</a><a href="#tree" data-v="tree">Crafting tree</a><a href="#sources" data-v="sources">Where things come from</a><a href="#eco" data-v="eco">Ecosystem</a><a href="#hand" data-v="hand">In your hand</a>
   </nav>
 </div></header>
 <main>
   <div>
-    <section class="view" id="v-tree">
+    <section class="view" id="v-tree" hidden>
       <p class="intro">What you need to make each thing in the workshop. Everything is learned from something done before: things made once, or experiences (things the character did, like cracking a coconut or spending a night outdoors). Columns are the length of the chain behind each thing, left to right. Click an element to light up everything it needs and everything it opens; its card also shows the character's clues and lines.</p>
       <div class="legend"><span><svg><line x1="0" y1="5" x2="28" y2="5" stroke="currentColor" stroke-width="1.6"/></svg>material used up (with amount)</span><span><svg><line x1="0" y1="5" x2="28" y2="5" stroke="var(--k-craft)" stroke-width="1.6" stroke-dasharray="5 3"/></svg>must be learned first (made once, or an experience)</span><span><svg><line x1="0" y1="5" x2="28" y2="5" stroke="var(--k-craft)" stroke-width="1.6" stroke-dasharray="1 3"/></svg>one of several ways to learn it</span><span><svg><line x1="0" y1="5" x2="28" y2="5" stroke="var(--k-tool)" stroke-width="2" stroke-dasharray="1.5 3"/></svg>tool carried, not used up</span></div>
       <div class="scroll"><svg class="graph" id="g-tree" role="img" aria-label="Crafting tree: raw materials on the left, crafts, tools and buildings to the right"></svg></div>
@@ -171,7 +171,7 @@ aside li small{color:var(--mute)}
       <div class="scroll"><svg class="graph" id="g-eco" role="img" aria-label="Food web: plants, fallen fruit, plant eaters and prey, hunters, scavengers"></svg></div>
       <p class="note" id="lonely"></p>
     </section>
-    <section class="view" id="v-play" hidden>
+    <section class="view" id="v-play">
       <p class="intro">How the game is played: the goal, the mouse and the keys, the inventory and the hand, the workshop, knowledge and the dangers. The other tabs show how the elements relate; this one, how to use them.</p>
       <div class="two">
         <div class="card"><h3>The goal</h3>
@@ -295,7 +295,7 @@ const hex = id => `<i class="hex" style="--c:var(${kc(id)})"></i>`;
 const lk = id => N[id] ? `<button class="lk" data-id="${esc(id)}">${hex(id)}${esc(nm(id))}</button>` : esc(id);
 const TOOLNAME = { hand: "by hand", nature: "on its own", workshop: "workshop", seed: "seed", ctrl: "Ctrl+click", trap: "trap", stones: "stones", torch: "torch" };
 const tl = t => `<span class="tool ${t === "hand" ? "hand" : t === "nature" ? "nature" : ""}">${esc(TOOLNAME[t] || nm(t))}</span>`;
-let sel = "spear", view = "tree";
+let sel = "spear", view = "play";
 
 // ---- derived facts about the crafting tree
 const prodSet = new Set(D.tree.map(e => e.t));
@@ -490,7 +490,7 @@ function drawCard() {
 // ---- routing and events
 function render() { drawCard(); if (view === "tree") drawTree(); if (view === "eco") drawEco(); }
 function show() {
-  const v = location.hash.slice(1); view = ["tree", "sources", "eco", "hand", "play"].includes(v) ? v : "tree";
+  const v = location.hash.slice(1); view = ["play", "tree", "sources", "eco", "hand"].includes(v) ? v : "play";   // the first tab is the default
   for (const a of document.querySelectorAll(".tabs a")) a.toggleAttribute("aria-current", a.dataset.v === view);
   for (const s of document.querySelectorAll(".view")) s.hidden = s.id !== "v-" + view;
   render();
