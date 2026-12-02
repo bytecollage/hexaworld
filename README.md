@@ -16,6 +16,7 @@ There is no server, build step or install.
 - [CONTENT_MODEL_PLAN.md](CONTENT_MODEL_PLAN.md) — plan for a common content model and new ecosystems (desert, arctic).
 - [TASKS.md](TASKS.md) — the open task list: ecosystem balance, buildings, tools.
 - [BUILDINGS_PLAN.md](BUILDINGS_PLAN.md) — draft for review: the buildings and the path of knowledge (workbench, kitchen, oven, metals, workshop, house, stable, granary).
+- [SAVE_GAME_PLAN.md](SAVE_GAME_PLAN.md) — draft for review: saving the game in the browser (at dawn and when going to sleep) and loading it to go on.
 - [LAKE_PLAN.md](LAKE_PLAN.md) — why and how lakes are made of a useful size, near the middle of the continent and away from the sea, and the wetland that floods with the rain.
 
 ## License
