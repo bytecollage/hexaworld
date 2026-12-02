@@ -1,0 +1,59 @@
+# Publish: on every push to `main` (a merged pull request from `release`), publishes the game on GitHub Pages
+# (https://bytecollage.github.io/hexaworld/) with the version it was built from. See ARCHITECTURE.md, "Branches and releases".
+#  - Copies the repository's files as they are (no build step) and adds two files that exist only in the published site,
+#    never in the repository: `version.js` (`const GAME_BUILD = {…}`, loaded by index.html: the build the page was loaded
+#    with) and `version.json` (the same data, fetched by src/ui/version.js to notice that a newer build was published).
+#  - Needs the repository setting Settings → Pages → Source: GitHub Actions.
+#  - By hand (Actions → Publish → Run workflow, on main): publishes main again.
+name: Publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:                                       # one publication at a time; a newer one waits, it does not cancel
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Copy the site and write its version
+        run: |
+          mkdir _site
+          git archive HEAD | tar -x -C _site        # the committed files only
+          # a merge commit made by GitHub says "Merge pull request #N from …" and has the pull request's title as its body
+          TITLE=$(git log -1 --format=%b | head -n 1)
+          [ -n "$TITLE" ] || TITLE=$(git log -1 --format=%s)
+          HASH=$(git rev-parse HEAD) DATE=$(git log -1 --format=%cI) TITLE="$TITLE" node -e '
+            const fs = require("fs");
+            const build = { hash: process.env.HASH, date: process.env.DATE, title: process.env.TITLE };
+            fs.writeFileSync("_site/version.json", JSON.stringify(build) + "\n");
+            fs.writeFileSync("_site/version.js", "// written by .github/workflows/pages.yml: the build this page was published from\nconst GAME_BUILD = " + JSON.stringify(build) + ";\n");
+          '
+          cat _site/version.json
+          echo "Published version: \`$(cat _site/version.json)\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

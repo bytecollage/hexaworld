@@ -34,7 +34,7 @@ const sayText = (text, args) => {                   // a string, or a list of op
 //    golden edge). A FIFO queue: each one stays TEXT_MS and is removed; at most TEXT_SHOWN at once, the next ones wait
 //    their turn in order; a text already shown or waiting is not repeated.
 //  - cards (#cards, in the space above the text): a card slides in from the right, stays CARD_MS and slides away; one at
-//    a time, the next ones wait (badges earned: badges.js). More uses later.
+//    a time, the next ones wait (badges earned: badges.js; a new version published, for longer: version.js).
 const TEXT_MS = 5000, TEXT_SHOWN = 4, textQueue = [];
 function queueText(text, kind) {
   const shown = [...$("hints").children].map(el => el.textContent);
@@ -54,7 +54,7 @@ function showTexts() {
 function notify(text, ...args) { queueText(sayText(text, args), "thought"); }     // the character's thoughts
 function notifyHint(text, ...args) { queueText(sayText(text, args), "hint"); }   // clues and hints about knowledge
 const CARD_MS = 3500, cardQueue = [];
-function notifyCard(card) {                          // { icon (HTML), label, title }
+function notifyCard(card) {                          // { icon (HTML), label, title, ms (how long it stays; CARD_MS by default) }
   cardQueue.push(card);
   if (cardQueue.length === 1) showCard();
 }
@@ -68,5 +68,5 @@ function showCard() {
   setTimeout(() => {
     el.classList.add("leaving");
     setTimeout(() => { el.remove(); cardQueue.shift(); showCard(); }, 450);
-  }, CARD_MS);
+  }, c.ms || CARD_MS);
 }

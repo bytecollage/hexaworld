@@ -40,7 +40,6 @@ content/
 tools/                verification scripts (see "Verifying a refactor")
   elements/           generator of hexaworld.html (see "The element map")
 hexaworld.html        the element map: how every element depends on and interacts with the others (generated)
-CONTENT_MODEL_PLAN.md plan to make every definition declare all its relations (traits, verbs, terrains, biomes)
 ```
 
 ## Load order and boot
@@ -382,7 +381,8 @@ work branch ──PR──▶ release ──PR──▶ main ──▶ GitHub Pa
 - **Every change goes in a pull request to `release`**, from a work branch. It can be merged when its required checks pass:
   - **Seeds** (`fingerprints.yml`): the quick fingerprints match their baseline. After a change of behavior made on purpose, commit new baselines in the same pull request (see "Verifying a refactor").
   - **Element map** (`elements.yml`): the content is valid and the committed element map is the generated one.
-- **`main` only accepts pull requests from `release`**: the check **Only from release** (`release-only.yml`) fails for any other source branch. Merging to `main` publishes the game: GitHub Pages serves `main` as it is (no build step).
+- **`main` only accepts pull requests from `release`**: the check **Only from release** (`release-only.yml`) fails for any other source branch. Merging to `main` publishes the game: the workflow **Publish** (`pages.yml`, GitHub Pages' source is "GitHub Actions") copies `main` as it is (no build step) and adds `version.js` (`const GAME_BUILD = { hash, date, title }`: the commit, its date and the merged pull request's title) and `version.json` (the same data). Those two files exist only in the published site, never in the repository.
+- **Version check:** `index.html` loads `version.js` (missing from `file://` or a local copy: nothing happens), and `src/ui/version.js`, once the world is ready, fetches `version.json` (`no-store`, plus a query string past the CDN) every 5 minutes and when the tab becomes visible again; a different hash shows a card ("New version available"), once per new build. It never reloads: the player decides when. The Pages CDN keeps files about 10 minutes, so the notice may come that late. The version itself is shown only in the footer of the element map (`hexaworld.html` loads `version.js` too).
 - Both branches are protected on GitHub: no direct pushes, merges only through pull requests with those checks green.
 
 ## Conventions
@@ -390,5 +390,5 @@ work branch ──PR──▶ release ──PR──▶ main ──▶ GitHub Pa
 - One content file per species, plant, item, feature or structure. Start it with a one-line comment saying what it is.
 - Engine code asks for traits, not ids: add a field to the definition and read it.
 - Update BEHAVIOR.md with every behavior change, and regenerate the element map (`node tools/elements/build.js`) when content or its relations change.
-- Messages to the player go through `notify()` (src/ui/notice.js) and are written in the character's voice (first person). For a moment with several lines, add a list to `SAY` and call `notify(SAY.key)` (an entry may be a function of extra arguments: `notify(SAY.crafted, name)`). Notifications (src/ui/notice.js) appear on the right, of two kinds: **queued text** (`#hints`: `notify` for thoughts, `notifyHint` for clues and hints, with a golden edge), a FIFO queue where each stays `TEXT_MS` (5 s), at most `TEXT_SHOWN` (4) at once, a text already shown or waiting not repeated; and **cards** (`#cards`, above the text: `notifyCard({ icon, label, title })`), sliding in from the right one at a time for `CARD_MS` (badges earned).
+- Messages to the player go through `notify()` (src/ui/notice.js) and are written in the character's voice (first person). For a moment with several lines, add a list to `SAY` and call `notify(SAY.key)` (an entry may be a function of extra arguments: `notify(SAY.crafted, name)`). Notifications (src/ui/notice.js) appear on the right, of two kinds: **queued text** (`#hints`: `notify` for thoughts, `notifyHint` for clues and hints, with a golden edge), a FIFO queue where each stays `TEXT_MS` (5 s), at most `TEXT_SHOWN` (4) at once, a text already shown or waiting not repeated; and **cards** (`#cards`, above the text: `notifyCard({ icon, label, title })`), sliding in from the right one at a time for `CARD_MS`, or `ms` if given (badges earned; a new version published).
 - New knowledge (an experience) is a file under `content/knowledge/` with `defineKnowledge({ id, name, icon, todo, hint, reachedBy })`, listed in `content/registry.js`; the engine fires it with `learn(id)` where it happens (a combine rule's `learns`, or a moment in src/player/knowledge.js), and recipes and builds name it in their `requires`.
