@@ -8,7 +8,7 @@ const groups = ["fauna", "flora", "item", "feature", "structure", "terrain", "bi
 const fields = {
   fauna: "alert animalZone asTarget bigCarcass bones breed butcher carcassPlants chasesOff defense disperses feathers fleeing flies followsMother grab grows hide home homeLost hunt immigrates immigration leavesCarcass life live meat migrates nearPlayer needs nightRest onBorn onSeasonStart pollinates provoke restsByDay spawn speed step swimSpeed tags takesOff update wait walk zone",
   flora: "accepts berries browse chart restsInWinter driesInWinter food fuel harvest hosts icon layer leaf movedByHouse place plantable pollinated sapling spreads springSeeds strip testPlacement tree",
-  item: "accepts animalPart baitPriority burns food fuel fuelPriority groundName grovePlacement harvest icon layer materials movedByHouse outcropPlacement place pointers recipe rot sprouts tool",
+  item: "accepts animalPart baitPriority burns food fuel self fuelPriority groundName grovePlacement harvest icon layer materials movedByHouse outcropPlacement place pointers recipe rot sprouts tool",
   feature: "accepts chart layer outcrop",
   structure: "accepts build burns hoverable pointers recipe recover shelter station tool",
   terrain: "beach buildable color cost fertile floods inland land level scoop shade shallow walk water",
@@ -55,6 +55,7 @@ const nestedFields = {
   build: "placement requires tools text label cost time order group hidden station",
   station: "traits reach name workTools lit hiddenAway",
   pointers: "on lines leadsTo carrying reach once wait",
+  self: "uses say water empty refuse",
   shelter: "life decayFrom storage shape",
   terrains: "inland shore shallow medium deep lowland",
   noise: "forest meadow floral",

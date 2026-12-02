@@ -246,8 +246,10 @@ Concerns, questions and things to define:
 - **The hint towards the coconut** (decided 2026-12-01): when the character first drinks at a lake, a hint leads them
   to the coconut, whose shell can carry water (the jar): "If only I could carry some water with me…", "A coconut
   shell could hold water"… The coconuts lying under palms at the start (milestone 0) are there for it.
-- **The gesture to eat** (A4): a click on the hand stores it today. Options: Ctrl+click on a food slot with the hand
-  empty, a click on the character, or an "eat" verb of food in the hand on the character itself.
+- **The gesture to eat** (A4) — **decided** (2026-12-02): **Enter uses what is in the hand on the character itself**
+  (the item's `self` trait). Already in the game since milestone 0 with lines only ("Tasty", a drink from the jar); in
+  this milestone eating and drinking feed hunger and thirst. Later **medicines** and other things applied to the
+  character use the same key and trait (healing, curing a sickness from raw food…).
 - **Sickness from raw food:** yes or no? If yes, what it does and how long it lasts.
 - **Does cooked food heal**, or only feed?
 - **Cooking on the fire:** a recipe at the fire (one meat → one roasted meat, a few seconds), or putting food on the
@@ -562,7 +564,8 @@ group, A first.
    scooping is not making. Proposal: drop it, since mud is already in the oven's cost. — **Answered** (2026-12-01):
    dropped as a requirement; scooping mud gives the character a line that hints it can be used for something later.
 4. **"Eating: click a food in the hand"**: today a click on the hand stores what it holds in the inventory. Eating
-   needs another gesture. — **Open.**
+   needs another gesture. — **Answered** (2026-12-02): the **Enter** key uses what is in the hand on the character
+   (`self` trait); it says a line for now, and feeds hunger and thirst in milestone 1.
 
 ### B. Resources the plan takes as plentiful
 

@@ -182,6 +182,7 @@ document.addEventListener("keydown", e => {
     m: () => toggleMap(), o: () => togglePopup("options"),
     p: () => { if (togglePopup("population")) { populationCursor = null; drawPopulation(); } },
     b: () => { if (togglePopup("badges")) renderBadges(); },
+    enter: () => useOnSelf(),                               // what is in the hand, on the character itself (combine.js)
     " ": () => { spaceHeld = true; },
   };
   if (MOVE_KEYS[k] && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); heldMoves.add(k); return; }   // W A S D walk the character
