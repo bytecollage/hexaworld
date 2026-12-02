@@ -4,6 +4,7 @@
 //     combinations, fuel, recipes and builds.
 //   - "In your hand" comes from ACTION_HELP in src/player/verbs.js (next to the verbs' code).
 //   - Pictures come from pictures.json, made from the running game by capture.sh (run it when a drawing changes).
+//   - Disabled things (recipe.hidden, build.hidden) are left out of every list (see DISABLED below).
 "use strict";
 const fs = require("fs"), path = require("path");
 const ROOT = path.join(__dirname, "..", "..");
@@ -207,7 +208,22 @@ for (const d of D.knowledge) if (!img[d.id] && d.icon) img[d.id] = { emoji: d.ic
 // ---- pointers: the character's clues about what to learn next (src/player/knowledge.js)
 const clues = [...D.item, ...D.structure].flatMap(d => (d.pointers || []).map(p => ({ id: d.id, on: p.on, lines: p.lines,
   leadsTo: p.leadsTo === undefined ? [d.id] : requiresNames(parseRequires(p.leadsTo || null)), carrying: p.carrying ? requiresNames(parseRequires(p.carrying)) : [] })));
-const DATA = { biomes: D.biome.map(({ id, name }) => ({ id, name })), nodes: N, tree, extra, src, eco, hand, danger, fuel, captive, clues };
+// ---- disabled things (recipe.hidden, build.hidden: the pickaxe and the house for now) are out of the game, so they are
+//      shown nowhere: no node, no relation, no row, no picture. Every list above goes through here before it is written.
+const DISABLED = new Set([...D.recipes.filter(r => r.hidden).map(r => r.id), ...Object.entries(D.builds).filter(([, b]) => b.hidden).map(([id]) => id)]);
+const shown = id => !DISABLED.has(id);
+for (const id of DISABLED) { delete N[id]; delete extra[id]; delete img[id]; }
+const keep = (list, ...fields) => list.filter(e => fields.every(f => shown(e[f])));
+const treeShown = keep(tree, "f", "t"), srcShown = keep(src, "res", "from", "tool"), ecoShown = keep(eco, "f", "t");
+const handShown = hand.filter(h => shown(h.hand) && shown(h.result)).map(h => ({ ...h, targets: h.targets.filter(shown) })).filter(h => h.targets.length);
+const cluesShown = clues.filter(c => shown(c.id)).map(c => ({ ...c, leadsTo: c.leadsTo.filter(shown), carrying: c.carrying.filter(shown) }));
+const DATA = { biomes: D.biome.map(({ id, name }) => ({ id, name })), nodes: N, tree: treeShown, extra, src: srcShown, eco: ecoShown, hand: handShown,
+               danger: danger.filter(d => shown(d.id)), fuel: fuel.filter(f => shown(f.id)), captive: captive.filter(c => shown(c.id)), clues: cluesShown };
+{ // a disabled id left anywhere in the data (a list added later that does not go through the filter above) stops the build
+  const json = JSON.stringify(DATA);
+  const leak = [...DISABLED].filter(id => new RegExp(`"${id}"`).test(json));
+  if (leak.length) throw new Error("disabled elements still in the element map data: " + leak.join(", ") + " (filter them in build.js)");
+}
 const tpl = fs.readFileSync(path.join(__dirname, "template.html"), "utf8");
 const today = new Date().toISOString().slice(0, 10);
 const assets = path.join(ROOT, "docs", "elements");
@@ -215,4 +231,4 @@ fs.mkdirSync(assets, { recursive: true });
 fs.writeFileSync(path.join(assets, "elements.js"), `const ELEMENTS = ${JSON.stringify(DATA)};\n`);
 fs.writeFileSync(path.join(assets, "pictures.js"), `const ELEMENT_PICTURES = ${JSON.stringify(img)};\n`);
 fs.writeFileSync(path.join(ROOT, "hexaworld.html"), tpl.replaceAll("{{GENERATED}}", today));
-console.log("hexaworld.html:", Object.keys(N).length, "elements,", tree.length + src.length + eco.length, "relations,", Object.keys(img).length, "pictures");
+console.log("hexaworld.html:", Object.keys(N).length, "elements,", treeShown.length + srcShown.length + ecoShown.length, "relations,", Object.keys(img).length, "pictures", DISABLED.size ? `(${[...DISABLED].join(", ")} disabled: left out)` : "");

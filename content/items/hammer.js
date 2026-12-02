@@ -5,7 +5,7 @@ defineItem({
   recipe: {
     group: "tools",
     requires: "crackedCoconut",                     // learned by cracking a coconut open with stones
-    text: "With it in your hand: click something built (fence section, gate, house, cage, trap, bonfire, campfire) to dismantle it and recover its materials.",
+    text: "With it in your hand: click something built (fence post, gate, workbench, chest, hut, cage, trap, bonfire, campfire) to dismantle it and recover its materials.",
     cost: { stone: 2, wood: 2 },
     time: 3,
     order: 11,

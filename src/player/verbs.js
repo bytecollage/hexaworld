@@ -251,7 +251,7 @@ const ACTION_HELP = {
     { hand: "hand", targets: (d, kind) => kind === "structure" && !!d.accepts?.feed, does: "feed it", result: "throws one unit of fuel", file: "src/player/work.js" },
     { hand: "hand", targets: (d, kind) => kind === "structure" && !!(d.accepts?.enter || d.accepts?.openChest || d.accepts?.openCage), does: "enter or open", result: "safety, sleep, storage", file: "src/ui/containers.js" },
     { hand: "hand", targets: (d, kind) => kind === "structure" && !!d.accepts?.useWorkbench, does: "stand next to it", file: "src/ui/workshop.js",
-      result: data => "enables, in their own menus: " + data.recipes.filter(r => r.station === "bench").map(r => r.name.toLowerCase()).join(", ") },
+      result: data => "enables, in their own menus: " + [...data.recipes, ...Object.entries(data.builds).map(([id, b]) => ({ id, ...b }))].filter(r => r.station === "bench" && !r.hidden).map(r => r.name.replace(/ \(.*\)/, "").toLowerCase()).join(", ") },
     { does: "Ctrl+click in a slot", slot: true, file: "src/player/combine.js",      // on an inventory or container slot (useHandOn)
       rows: data => [
         ...data.item.flatMap(d => Object.entries(d.accepts?.combine || {}).map(([tool, rule]) => ({ hand: tool, targets: [d.id], result: rule.gives,
