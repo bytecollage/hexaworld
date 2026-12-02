@@ -9,6 +9,9 @@
 //  - It only reads the network: never the world or the seeded random numbers.
 const VERSION_CHECK_MS = 5 * 60 * 1000, VERSION_CARD_MS = 12000;
 const loadedBuild = typeof GAME_BUILD === "object" && GAME_BUILD && GAME_BUILD.hash ? GAME_BUILD : null;
+// production: the published site (served over http(s) with a GAME_BUILD). There the options (O) and population (P)
+// popups are off (src/ui/input.js); opened from a file (even next to a stray version.js) everything is there, for testing.
+const SERVED = /^https?:$/.test(location.protocol), PRODUCTION = !!loadedBuild && SERVED;
 let newerBuild = null;                               // the hash of the newest build already announced
 
 async function checkVersion() {
@@ -25,7 +28,7 @@ async function checkVersion() {
 }
 
 function startVersionCheck() {                       // called once the world is ready (src/main.js)
-  if (!loadedBuild || !/^https?:$/.test(location.protocol)) return;
+  if (!PRODUCTION) return;
   checkVersion();                                    // a page served from a cache may already be old
   setInterval(checkVersion, VERSION_CHECK_MS);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) checkVersion(); });
