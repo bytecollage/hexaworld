@@ -1,7 +1,8 @@
 // Cage: 5 slots for live animals, their food and jars of water (they eat and drink from them by themselves).
 defineStructure({
+  burns: true,                                     // a spreading fire burns it down (src/sim/wildfire.js)
   recover: { branches: 8, rope: 2 },
-  accepts: { openCage: true, place: true, dismantle: { time: 3 } },
+  accepts: { burn: { gives: "charcoal", amount: [1, 1] }, openCage: true, place: true, dismantle: { time: 3 } },
  
   id: "cage",
   name: "Cage",

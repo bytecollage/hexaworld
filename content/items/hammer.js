@@ -1,5 +1,6 @@
 // Hammer: dismantles what was built and recovers its materials.
 defineItem({
+  burns: true,                                     // wood, fiber or hide: a spreading fire burns it (lying on the ground)
   tool: { verbs: ["dismantle"], wear: 0.05 },
   id: "hammer", name: "Hammer",
   recipe: {

@@ -1,6 +1,7 @@
 // Chest: a rough wooden box with 10 storage slots, built in a cell; it cannot be moved (the hammer takes it apart when empty).
 defineStructure({
-  accepts: { openChest: true, dismantle: { time: 2 } },
+  burns: true,                                     // a spreading fire burns it down (src/sim/wildfire.js)
+  accepts: { burn: { gives: "charcoal", amount: [1, 1] }, openChest: true, dismantle: { time: 2 } },
   recover: {branches: 6,rope: 2},
  
   id: "chest",

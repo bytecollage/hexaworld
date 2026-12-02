@@ -1,5 +1,6 @@
 // Shovel: digs up small plants as saplings.
 defineItem({
+  burns: true,                                     // wood, fiber or hide: a spreading fire burns it (lying on the ground)
   tool: { verbs: ["dig"], wear: 0.06 },
   id: "shovel", name: "Shovel",
   recipe: {

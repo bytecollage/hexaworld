@@ -1,10 +1,11 @@
 // Workbench: a rough table over 2 cells. Next to it, with the knife and the hammer, the axe, the shovel, the spear, the
 // trap and the cage are made (recipes with station "bench"); every job there wears the knife and the hammer.
 defineStructure({
+  burns: true,                                     // a spreading fire burns it down (src/sim/wildfire.js)
   pointers: [   // clues in the character's voice (src/player/knowledge.js)
     { on: "carry", carrying: "knife && hammer", lines: ["With a good table I could make better tools", "A knife and a hammer… I need a proper place to work with them", "If I had a workbench, I could make real tools"] },
   ],
-  accepts: { useWorkbench: true, dismantle: { time: 3 } },
+  accepts: { burn: { gives: "charcoal", amount: [1, 1] }, useWorkbench: true, dismantle: { time: 3 } },
   recover: { branches: 6, rope: 1 },
   id: "workbench",
   name: "Workbench",

@@ -1,6 +1,7 @@
 // House: a rectangle of cells; safe shelter with a 20-slot storage; sleep until dawn.
 defineStructure({
-  accepts: { enter: true, dismantle: { time: 8 } },
+  burns: true,                                     // a spreading fire burns it down (src/sim/wildfire.js)
+  accepts: { burn: { gives: "charcoal", amount: [6, 6] }, enter: true, dismantle: { time: 8 } },
   recover: {branches: 30,stones: 15,rope: 6,tannedHide: 2},
  
   id: "house",

@@ -1,5 +1,6 @@
 // Jar: carries fresh water from lakes.
 defineItem({
+  burns: true,                                     // wood, fiber or hide: a spreading fire burns it (lying on the ground)
   tool: { verbs: ["fill"], fill: { amount: 5, resource: "water" }, wear: 0.03 },
   id: "jar", name: "Jar",
   recipe: {

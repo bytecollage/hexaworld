@@ -1,5 +1,6 @@
 // Tanned hide: a hide smoked next to a fire; for the backpack.
 defineItem({
+  burns: true,                                     // wood, fiber or hide: a spreading fire burns it (lying on the ground)
   id: "tannedHide", name: "Tanned hide",
   recipe: {
     group: "crafts",

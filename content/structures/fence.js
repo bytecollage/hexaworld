@@ -1,5 +1,6 @@
 // Fence post: one per cell; posts in neighboring cells are joined by rails. No animal crosses it.
 defineStructure({
+  burns: true,                                     // a spreading fire burns it down (src/sim/wildfire.js)
   accepts: { dismantle: { time: 1 } },
   recover: {branches: 1,rope: 1},
  

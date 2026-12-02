@@ -1,6 +1,7 @@
 // Trap: baited with fruit or berries, catches a small mammal alive.
 const TRAP_LID_SECONDS = 0.35;                      // how long the lid takes to fall when an animal goes in
 defineStructure({
+  burns: true,                                     // a spreading fire burns it down (src/sim/wildfire.js)
   tool: { wear: 0.2 },
   recover: { branches: 4, rope: 1 },
   accepts: { bait: true, place: true, dismantle: { time: 1 } },

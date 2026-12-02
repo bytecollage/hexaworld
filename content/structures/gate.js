@@ -1,5 +1,6 @@
 // Gate: a fence post the character can pass through (animals cannot).
 defineStructure({
+  burns: true,                                     // a spreading fire burns it down (src/sim/wildfire.js)
   accepts: { dismantle: { time: 1.5 } },
   recover: {branches: 2,rope: 1},
  
