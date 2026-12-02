@@ -12,6 +12,8 @@ const WILDFIRE = {
   escape: 0.6,                                      // share of the animals caught by the flames that get away
   scare: 6,                                         // reference cells: animals this close run away from a new flame
   fromCampfire: 0.03,                               // chance per slow tick (0.5 s) that a lit fire sets a plant touching it on fire
+  scorch: 0.55,                                     // a burnt cell's ground darkens to this share of its color…
+  recover: 10,                                      // …and gets its color back little by little over these days (the charcoal stays)
 };
 // where a burning thing spreads the fire: trees within a reference cell, other plants to the touching cells, items nowhere
 const spreadCells = o => TREES.has(o.type) ? cellsAround(o.i, cellsFor(1)) : DEF[o.type]?.kind === "flora" ? world.neighbors[o.i].filter(j => j !== undefined) : [];
@@ -55,9 +57,21 @@ function burnOut(o) {                                // burnt: charcoal for tree
   const i = o.i, drop = DEF[o.type]?.accepts?.burn;
   removeObject(o);
   if (drop) addAround(i, "pile", { stack: { type: drop.gives, amount: drop.amount[+isAdult(o)] } }, 1);
-  const c = world.colors[i]; if (c) world.colors[i] = c.map(v => Math.round(v * 0.55));   // scorched
+  if (world.colors[i]) (world.scorched ||= new Map()).set(i, gameDay());   // scorched ground (updateScorched)
+  updateScorched();
+}
+// scorched ground: dark when it burns, its own color again after WILDFIRE.recover days (colorOf: the ground it has now)
+function updateScorched() {
+  if (!world.scorched?.size) return;
+  const now = gameDay();
+  for (const [i, at] of world.scorched) {
+    const t = Math.min(1, (now - at) / WILDFIRE.recover), k = WILDFIRE.scorch + (1 - WILDFIRE.scorch) * t;
+    world.colors[i] = colorOf(i).map(v => Math.round(v * k));
+    if (t >= 1) world.scorched.delete(i);
+  }
 }
 function updateWildfire() {                          // with the slow systems (every 0.5 s) and while skipping time
+  updateScorched();
   for (const f of world.fires || []) {                // campfires and bonfires: a plant touching them may catch fire
     if (!burning(f)) continue;
     const near = world.neighbors[f.i].map(j => j === undefined ? null : flammableAt(j)).filter(o => o && DEF[o.type].kind === "flora");
