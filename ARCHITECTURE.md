@@ -40,7 +40,6 @@ content/
 tools/                verification scripts (see "Verifying a refactor")
   elements/           generator of hexaworld.html (see "The element map")
 hexaworld.html        the element map: how every element depends on and interacts with the others (generated)
-CONTENT_MODEL_PLAN.md plan to make every definition declare all its relations (traits, verbs, terrains, biomes)
 ```
 
 ## Load order and boot
