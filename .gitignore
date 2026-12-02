@@ -15,3 +15,7 @@
 .smoke-*.profile/
 .fp-*.profile/
 .capture-*.profile/
+
+# written only in the published site by .github/workflows/pages.yml
+/version.js
+/version.json
