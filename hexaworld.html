@@ -53,18 +53,17 @@ html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Signika,system-ui,sans-serif;line-height:1.08;letter-spacing:-.01em;margin:0}
 button,input{font:inherit;color:inherit}
-.top{background:var(--wood);color:var(--woodInk);padding:22px 0 0}
+.top{background:var(--wood);color:var(--woodInk);padding:12px 0 0}
 /* the header uses the same box and columns as main below: title, text and tabs line up with the tab's content, the search with the details panel */
 .topin{max-width:1360px;margin:0 auto;padding:0 max(4vw,16px)}
-.head{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px 24px;align-items:end}
-h1{font-size:clamp(30px,4vw,44px);font-weight:700}
-.find{margin:8px 0 0;max-width:68ch;color:#e9d9b4}
-.find b{color:#fff}
+.head{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px 24px;align-items:center}
+h1{font-size:clamp(26px,3vw,34px);font-weight:700;display:flex;align-items:center;gap:14px}
+h1 .logo{width:56px;height:56px;--c:#d8a845}h1 .logo img{width:84%;height:84%;object-fit:contain}
 .search{position:relative}
-.search label{display:block;font-size:14px;color:#e9d9b4;margin-bottom:4px}
+.search label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}   /* for screen readers; the placeholder says it */
 #q{width:100%;height:44px;border-radius:8px;border:1px solid #8a6a3c;background:#2b1a0b;color:#fff;padding:0 12px;font-size:16px}
 #q:focus{outline:2px solid var(--hi);outline-offset:1px}
-.tabs{display:flex;gap:4px;margin-top:18px;overflow-x:auto}
+.tabs{display:flex;gap:4px;margin-top:10px;overflow-x:auto}
 .tabs a{flex:none;display:block;padding:11px 16px 12px;border-radius:8px 8px 0 0;color:#e9d9b4;text-decoration:none;font-family:Signika,sans-serif;font-weight:600;font-size:16px}
 .tabs a:hover{background:#ffffff14;color:#fff}
 .tabs a[aria-current]{background:var(--bg);color:var(--ink)}
@@ -145,10 +144,9 @@ aside li small{color:var(--mute)}
 <header class="top"><div class="topin">
   <div class="head">
     <div>
-      <h1>hexaworld element map</h1>
-      <p class="find" id="find">Every species, plant, item and building in the game, and how they depend on each other.</p>
+      <h1><span class="pic logo"><img src="img/icon.svg" alt=""></span>hexaworld element map</h1>
     </div>
-    <div class="search"><label for="biomeFilter">Biome</label><select id="biomeFilter"><option value="">All biomes</option></select><label for="q">Find an element</label><input id="q" list="names" autocomplete="off" placeholder="bow, deer, resin…"><datalist id="names"></datalist></div>
+    <div class="search"><label for="q">Find an element</label><input id="q" list="names" autocomplete="off" placeholder="Find an element: deer, resin, knife…"><datalist id="names"></datalist></div>
   </div>
   <nav class="tabs" aria-label="Views">
     <a href="#play" data-v="play">How to play</a><a href="#tree" data-v="tree">Crafting tree</a><a href="#sources" data-v="sources">Where things come from</a><a href="#eco" data-v="eco">Ecosystem</a><a href="#hand" data-v="hand">In your hand</a>
@@ -263,30 +261,7 @@ aside li small{color:var(--mute)}
 <script>
 {
 const D = { ...ELEMENTS, img: ELEMENT_PICTURES };
-const biomeFilter = document.getElementById("biomeFilter");
-for (const b of D.biomes) biomeFilter.add(new Option(b.name, b.id));
-const chosenBiome = new URLSearchParams(location.search).get("biome") || "";
-biomeFilter.value = chosenBiome;
-biomeFilter.addEventListener("change", () => {
-  const next = new URL(location.href);
-  if (biomeFilter.value) next.searchParams.set("biome", biomeFilter.value);
-  else next.searchParams.delete("biome");
-  location.href = next.href;
-});
 const N = D.nodes;
-if (chosenBiome) {
-  for (const id of Object.keys(N)) if (N[id].biomes && !N[id].biomes.includes(chosenBiome)) delete N[id];
-  D.tree = D.tree.filter(e => N[e.f] && N[e.t]);
-  D.eco = D.eco.filter(e => N[e.f] && N[e.t]);
-  D.src = D.src.filter(e => N[e.res] && (e.from === "workshop" || N[e.from]));
-  D.hand = D.hand.filter(e => N[e.hand] || !e.hand || ["hand", "seed", "ctrl"].includes(e.hand))
-    .map(e => ({ ...e, targets: e.targets.filter(id => N[id]) })).filter(e => e.targets.length);
-  D.danger = D.danger.filter(e => N[e.id]);
-  D.fuel = D.fuel.filter(e => N[e.id]);
-  D.captive = D.captive.filter(e => N[e.id]);
-  const terrainNames = Object.values(N).filter(d => d.kind === "terrain").map(d => d.name);
-  document.getElementById("find").textContent = terrainNames.join(" · ");
-}
 const KIND = { resource: "Resource", craft: "Craft", tool: "Tool", fire: "Fire", container: "Container", workbench: "Workbench", build: "Construction", plant: "Plant", animal: "Animal", predator: "Predator", feature: "World feature", special: "World", terrain: "Terrain", knowledge: "Knowledge (learned by doing)" };
 const kc = id => { const n = N[id]; if (!n) return "--k-feature"; if (n.kind === "terrain") return "--k-feature"; return n.sub === "water" && n.kind !== "predator" ? "--k-water" : "--k-" + n.kind; };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -330,12 +305,6 @@ const tierOf = id => { if (tier[id] !== undefined) return tier[id]; const ins = 
   return tier[id] = 1 + Math.max(...need, tools.length ? Math.min(...tools) : 0); };
 Object.keys(N).forEach(id => { if (prodSet.has(id) || D.tree.some(e => e.f === id)) tierOf(id); });
 const learnPath = id => [...closure(id, "up", ["learn"], D.tree)];
-{
-  const deepest = Object.keys(tier).sort((a, b) => tier[b] - tier[a] || learnPath(b).length - learnPath(a).length)[0];
-  const rt = rawTotals(deepest), units = Object.values(rt || {}).reduce((a, b) => a + b, 0);
-  const rel = D.tree.length + D.eco.length + D.src.length;
-  document.getElementById("find").innerHTML = `<b>${Object.keys(N).length}</b> elements joined by <b>${rel}</b> relations, all read from the content files. The longest chain ends in the <b>${esc(nm(deepest))}</b>: ${learnPath(deepest).length} things to make first ${rt ? "and " + units + " units of raw material" : "with several choices of raw material"}.`;
-}
 
 // ---- layered graph
 function layout(ids, edges, colOf, orderKey) {
