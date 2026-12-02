@@ -36,9 +36,8 @@ const sayText = (text, args) => {                   // a string, or a list of op
 //  - cards (#cards, in the space above the text): a card slides in from the right, stays CARD_MS and slides away; one at
 //    a time, the next ones wait (badges earned: badges.js). More uses later.
 const TEXT_MS = 5000, TEXT_SHOWN = 4, textQueue = [];
-const TEXT_ICON = { thought: "💭", hint: "💡" };     // a thought, an idea (clues and hints about knowledge)
 function queueText(text, kind) {
-  const shown = [...$("hints").children].map(el => el.dataset.text);
+  const shown = [...$("hints").children].map(el => el.textContent);
   if (shown.includes(text) || textQueue.some(q => q.text === text)) return;   // already there or waiting
   textQueue.push({ text, kind });
   showTexts();
@@ -47,9 +46,7 @@ function showTexts() {
   const box = $("hints");
   while (textQueue.length && box.children.length < TEXT_SHOWN) {
     const { text, kind } = textQueue.shift(), el = document.createElement("div");
-    el.className = "hint-note " + kind; el.dataset.text = text;
-    el.innerHTML = `<span class="note-icon">${TEXT_ICON[kind] || ""}</span><span></span>`;
-    el.lastChild.textContent = text;
+    el.className = "hint-note " + kind; el.textContent = text;
     box.appendChild(el);
     setTimeout(() => { el.classList.add("leaving"); setTimeout(() => { el.remove(); showTexts(); }, 300); }, TEXT_MS);
   }
