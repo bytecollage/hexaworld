@@ -54,7 +54,7 @@ const nestedFields = {
   recipe: "group text cost time order requires station container lasts placement hidden",
   build: "placement requires tools text label cost time order group hidden station",
   station: "traits reach name workTools lit hiddenAway",
-  pointers: "on lines leadsTo carrying reach",
+  pointers: "on lines leadsTo carrying reach once wait",
   shelter: "life decayFrom storage shape",
   terrains: "inland shore shallow medium deep lowland",
   noise: "forest meadow floral",

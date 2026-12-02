@@ -115,7 +115,7 @@ Every world has its own weather, always the same for the same world (it comes fr
 | Getting bones | "I could grind this bone to a point" | sharpened bone |
 | Starting to carry the knife and the hammer together | "With a good table I could make better tools" | workbench |
 | Making the basket | "Now I know how to keep things… a box would hold more" | chest or backpack |
-| Walking near a coconut lying on the sand (within 3 cells) | "Coconuts under that palm… I wonder what is inside" | cracking a coconut |
+| Walking near a coconut lying on the sand (within 3 cells; **each of its 3 lines only once**, at least 90 s apart) | "Coconuts under that palm… I wonder what is inside" | cracking a coconut |
 | Picking up a coconut | "Looks like this has some water inside" | cracking a coconut |
 | Getting the knife | "This cuts well… but I need something to hit with. Maybe crack something open?" | cracking a coconut |
 | Scooping mud | "Maybe I can make something with this mud" | (always: mud has no use yet) |
