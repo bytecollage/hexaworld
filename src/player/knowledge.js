@@ -1,7 +1,7 @@
 // =====================================================================================
 //  KNOWLEDGE MOMENTS: experiences the engine notices (a night outdoors) and pointers, the character's clues about what
 //  to learn next. Pointers are content: `pointers: [{ on, lines, leadsTo, carrying }]` on an item or structure:
-//    on: "get"    said when the character gets that item (gathered, cut, made…);
+//    on: "get"    said when the character gets that item (gathered, cut, made…); with `carrying`, only while carrying that too;
 //    on: "carry"  said when the character starts carrying all of `carrying` (a requirement expression);
 //    on: "dusk"   said at dusk, outdoors and without light;
 //    on: "near"   said when the character is within `reach` reference cells of one lying in the world (a coconut on the sand).
@@ -39,7 +39,7 @@ function sayPointer(p) {
 }
 function obtained(type) {                             // the character got something (store, toHand, a carried container)
   if (world.testMap) return;
-  for (const p of pointerList()) if (p.on === "get" && p.of === type) sayPointer(p);
+  for (const p of pointerList()) if (p.on === "get" && p.of === type && (!p.holding || meetsRequires(p.holding, t => amountOf(t) > 0))) sayPointer(p);   // `carrying`: only while carrying that too
 }
 // ---- slow systems tick (loop.js): carrying, dusk and the night outdoors
 let duskSaidDay = -1, nightClock = null;

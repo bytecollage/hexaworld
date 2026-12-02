@@ -121,6 +121,8 @@ Every world has its own weather, always the same for the same world (it comes fr
 | Walking near a coconut lying on the sand (within 3 cells; **each of its 3 lines only once**, at least 90 s apart) | "Coconuts under that palm… I wonder what is inside" | cracking a coconut |
 | Picking up a coconut | "Looks like this has some water inside" | cracking a coconut |
 | Getting the knife | "This cuts well… but I need something to hit with. Maybe crack something open?" | cracking a coconut |
+| Gathering stones while carrying coconuts | "Now I can open those coconut shells" | cracking a coconut |
+| Picking up a coconut while carrying stones | "I have stones: I can crack this one open now" | cracking a coconut |
 | Scooping mud | "Maybe I can make something with this mud" | (always: mud has no use yet) |
 
   When an **experience** is learned (see *Workshop*, skills) the character says its **hint** ("I need a place to hide at night"). Pointers and hints go to the queued text notifications, with a golden edge.

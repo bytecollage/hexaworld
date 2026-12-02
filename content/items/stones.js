@@ -1,6 +1,7 @@
 // Loose stones: scattered and around outcrops; gathered as stones.
 defineItem({
   pointers: [   // clues in the character's voice (src/player/knowledge.js)
+    { on: "get", carrying: "coconut", leadsTo: "crackedCoconut", lines: ["Now I can open those coconut shells", "Stones! With one of these I can crack my coconuts open", "A good stone to crack those coconuts"] },
     { on: "get", leadsTo: "sharpStone", lines: ["A sharp edge could cut things", "If I hit one stone with another…", "Chipped right, a stone gets a good edge"] },
   ],
   tool: { verbs: ["stun", "knock"], reach: 4.5 },

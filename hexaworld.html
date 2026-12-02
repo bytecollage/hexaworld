@@ -441,7 +441,7 @@ function drawCard() {
   if (lp.length > 1) h += `<h3>Whole learning path (${lp.length})</h3><p style="margin:0">${lp.sort((a, b) => tier[a] - tier[b]).map(lk).join(", ")}</p>`;
   const usedIn = T.filter(e => e.f === id).map(e => `<li>${lk(e.t)} <small>${e.r === "cost" ? e.q + " used up" : e.r === "learn" ? "learned from it" : "carried"}</small></li>`);
   h += sec("Opens", usedIn);
-  const when = c => c.on === "get" ? "when you get it" : c.on === "near" ? "when you walk near one" : c.on === "carry" ? "when you start carrying " + c.carrying.map(nm).join(" and ") : "at dusk, outdoors without light";
+  const when = c => c.on === "get" ? "when you get it" + (c.carrying.length ? ", carrying " + c.carrying.map(nm).join(" and ") : "") : c.on === "near" ? "when you walk near one" : c.on === "carry" ? "when you start carrying " + c.carrying.map(nm).join(" and ") : "at dusk, outdoors without light";
   h += sec("Clues the character gives", (D.clues || []).filter(c => c.id === id).map(c => `<li><small>${esc(when(c))}${c.leadsTo.length ? ", until you learn " + c.leadsTo.map(nm).join(" or ") : ""}:</small><br>${c.lines.map(l => "“" + esc(l) + "”").join(" · ")}</li>`));
   h += sec("Clues that lead here", (D.clues || []).filter(c => c.leadsTo.includes(id) && c.id !== id).map(c => `<li>${lk(c.id)} <small>${esc(when(c))}</small></li>`));
   h += sec("How to get it", D.src.filter(s => s.res === id).map(s => `<li>${tl(s.tool)} ${s.from === "workshop" ? "craft it" : lk(s.from) + " " + esc(s.act)} <small>${esc(s.amt)}</small></li>`));
