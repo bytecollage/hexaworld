@@ -26,7 +26,7 @@ src/
                       on the inventory (combine.js), knowledge moments: pointers and the night outdoors (knowledge.js),
                       character movement
   render/             camera, scene (ground + depth-sorted elements), drawing primitives, animal and item icons, night, clouds (zoom < 30), character drawing
-  ui/                 inventory UI (with the basket's slots), containers (house/chest rows above the inventory), workshop, badges (B), minimap, clock, population chart, notices, loading screen, keeping the computer awake (wakeLock.js), performance panel (perf.js), input
+  ui/                 pause window with the saved maps (pause.js), inventory UI (with the basket's slots), containers (house/chest rows above the inventory), workshop, badges (B), minimap, clock, population chart, notices, loading screen, keeping the computer awake (wakeLock.js), performance panel (perf.js), input
   loop.js             the frame loop
   main.js             boot
 content/
@@ -53,6 +53,7 @@ hexaworld.html        the element map: how every element depends on and interact
    generates the first world and starts `loop()`, inside `withLoading()` (src/ui/loading.js), so the loading screen is
    painted first; after the first frame it hides the screen and drops the workshop ladder. The loading hexagon animates
    only `transform` and `opacity`, which browsers run off the main thread, so it keeps turning during `generate()`.
+   If there is a saved game (src/world/save.js) it is loaded instead of generating a world ("Loading the saved game…").
    The promise `booted` resolves when all that is done: dev tools that build their own world (tools/fingerprint.js,
    tools/gallery.js) `await booted` first, or the game's first world could replace theirs. Regenerating a world goes through `withLoading(text, fn)`, which
    shows the screen and lets the browser paint it before the synchronous `generate()` runs.
@@ -319,13 +320,13 @@ The simulation is deterministic for a given seed, so a "fingerprint" of a run ca
 | Command | What it does |
 |---|---|
 | (note) | Normal maps in the fingerprints are always radius 100 (`FP_RADIUS` in tools/fp-adapter-new.js), whatever the game's default size. |
-| `FP_QUICK=1 tools/fp-all.sh index.html tools/fp-adapter-new.js /tmp/fp.json` | Quick check (about 5 min): seed 1 normal map for 42 days (into its first winter), test map for 104 days (2 years). |
-| `tools/fp-all.sh index.html tools/fp-adapter-new.js /tmp/fp.json` | Full check (about 13 min): 2 normal maps up to 120 days, 2 test maps up to 200 days. |
+| `FP_QUICK=1 tools/fp-all.sh index.html tools/fp-adapter-new.js /tmp/fp.json` | Quick check (about 5 min): seed 1 normal map for 42 days (into its first winter), test map for 104 days (2 years), and the save's round trip (seed 1 normal map stopped at day 30.4, without and with saving and loading). |
+| `tools/fp-all.sh index.html tools/fp-adapter-new.js /tmp/fp.json` | Full check (about 13 min): 2 normal maps up to 120 days, 2 test maps up to 200 days, and the save's round trip on the seed-777 test map stopped at day 100.6. |
 | `node tools/compare-fp.js /tmp/fp.json tools/baseline-quick.json` | Compares a quick run with its baseline. |
 | `node tools/compare-fp.js /tmp/fp.json tools/baseline.json` | Compares a full run with its baseline. |
 | `tools/smoke.sh index.html /tmp/shot.png` | Loads the real page, saves a screenshot and prints script errors and registry warnings. |
 
-The current baselines were recorded on 2026-12-01 from `index.html` (milestone 0: coconuts under the adult palms at the start, palms forced by land area, coconuts rotting in 10 days; the rest of milestone 0 was checked not to change them; then the wetland fix: low meadow and mud walkable for land animals, which changes the normal maps only) with normal maps of radius 100 (`FP_RADIUS`): quick run about 5 min, full run about 13 min on a Mac, with the cases in parallel (2026-12-01).
+The round-trip cases were added to the baselines on 2026-12-02 (saving the game; the other cases did not change). The current baselines were recorded on 2026-12-01 from `index.html` (milestone 0: coconuts under the adult palms at the start, palms forced by land area, coconuts rotting in 10 days; the rest of milestone 0 was checked not to change them; then the wetland fix: low meadow and mud walkable for land animals, which changes the normal maps only) with normal maps of radius 100 (`FP_RADIUS`): quick run about 5 min, full run about 13 min on a Mac, with the cases in parallel (2026-12-01).
 
 Notes on the tools:
 
@@ -346,7 +347,7 @@ The desert biome is disabled for now, and its baseline was removed. When it come
 ## Biomes and player verbs
 
 - `defineTerrain()` registers color, rendering level, movement and terrain capabilities. The biome supplies the terrain IDs used by generation, the vegetation noise channels, water-source count and seasonal light.
-- **The desert is disabled for now:** its files stay under `content/biomes/desert/`, commented out in `content/registry.js`. Shared elements may still name it in `biomes` and in placement terrains (`dune`): `tools/validate.js` accepts the ids of a biome folder left out of the registry. There is no biome choice in Options (a new world comes from reloading the page, with the default biome). To bring it back, uncomment its lines.
+- **The desert is disabled for now:** its files stay under `content/biomes/desert/`, commented out in `content/registry.js`. Shared elements may still name it in `biomes` and in placement terrains (`dune`): `tools/validate.js` accepts the ids of a biome folder left out of the registry. There is no biome choice (New game, in the pause window, uses the default biome). To bring it back, uncomment its lines.
 - `defineBiome()` registers a world preset. Definitions with `biomes` opt into those presets. Definitions without biome membership default to the temperate world for placement and spawning. Crafting remains shared.
 - `src/player/verbs.js` dispatches clicks in priority order. The held item declares `tool.verbs`; targets use `accepts` or an existing trait such as `harvest`, `grab` or `plantable`. Work and arrival checks run through the existing task system. Its `ACTION_HELP` block documents each verb for the element map.
 - Placement rules are indexed by terrain. The primary pass stops at the first matching rule, then checks the fallback rules if the cell is still free. Grove, outcrop and test-map passes follow.
@@ -371,6 +372,19 @@ It is **generated**; never edit it by hand. The comment at its top explains it.
 - **On GitHub** (`.github/workflows/elements.yml`, check **Element map**): every pull request to `release` validates the content, regenerates the map and fails if the committed `hexaworld.html`, `docs/elements/` or `pictures.json` differ from the generated ones (the generation date does not count); the run's summary lists the relations that change. So regenerate and commit the map in the same pull request as the content change. Run by hand on a working branch, it regenerates the map (optionally the pictures too) and commits it there.
 - **Disabled things are shown nowhere:** a recipe or build with `hidden` (the pickaxe and the house for now) is left out of every list of the map (nodes, relations, rows, pictures; `DISABLED` in build.js), and the build stops with an error if a disabled id is still in the data (a new list that does not go through that filter). Write content texts (`text`) without naming disabled things either.
 - The map reads interaction and ecology traits from content. Felling yields, dismantling times and returns, animal-part yields, wildfire residues and water capacity are declared on the corresponding definitions.
+
+## Saving the game
+
+`src/world/save.js` saves the game in `localStorage` and loads it when the page opens (the rules are in BEHAVIOR.md, *Saving the game*).
+
+- **What is saved:** `world` whole except `WORLD_REBUILT` (the grid, distances to water and land, lakes, colors, the noise of the ground's colors and drawing caches, rebuilt by `rebuildWorld()` with `buildGrid()`, `recomputeDistances()` and `updateScorched()`), plus the globals of `gameRoots()`: `player` (without its orders in progress, `PLAYER_DROPPED`), `inventory`, `hand`, `upgrades`, `known`, `craftQueue`, the workshop's `everShown`, stones in flight (`pendingStones`), the clock, `animSeed`, the carried container, the camera, the pointers' state, `duskSaidDay`/`nightClock` and the speed before sleeping.
+- **Adding state:** a new field of `world` is saved by itself; if it is derived (rebuilt from other state), add it to `WORLD_REBUILT` and rebuild it in `rebuildWorld()`. State kept anywhere else (a `let` or `const` of a module that changes during play) must be added to `gameRoots()` and restored in `applyGame()` (a `const` array, Set or object: as a target of `decodeGraph`, refilled in place). Never keep a function, a DOM element or a class instance in saved state: saving fails loudly.
+- **Format:** `encodeGraph` (src/core/serialize.js) writes JSON that keeps shared references (`$id`/`$r`), Sets, Maps, typed arrays and non-finite numbers, and writes registered definitions as names (`$def`); `packText` compresses it synchronously (LZ77, two ASCII characters per UTF-16 unit for literals), so a save on closing the tab finishes. The stored text is a header `{ version, savedAt, length, check }`, a newline and the packed snapshot. A radius-100 map at day 30 is about 0.1 M characters (JSON about 1.1 M).
+- **Maps and keys:** up to `MAX_MAPS` (5) saved maps. `hexaworld.maps` is the index `{ current, maps: [{ id, seed, N, day, season, savedAt, thumb }] }` (`thumb`: a 120×110 JPEG of the minimap's ground, `mapThumb()`); each map is under `hexaworld.map.<id>` with `.prev` (the one before, written first on each save); `hexaworld.map.old` holds a save that could not be loaded, kept aside; `hexaworld.meta` holds the tab that saved last (the two-tabs check). A game with no `current` becomes a new map at its first save (there is always room: New game is refused with 5).
+- **Versions:** `SAVE_VERSION` goes up when the format changes (not with every game change); `MIGRATIONS[n](data)` turns a version-n save into n+1. Content removed since the save is dropped on loading (`dropUnregistered`).
+- **Moments:** `watchDawnSave()` (loop.js, every frame: the day went up and no simulation is running), `sleep()` (building.js), `visibilitychange`/`pagehide`, opening the pause window, and before `playMap()`/`startNewWorld()`. `canSave()`: never on the test map, while dead, during `simulate()` or before the world is ready.
+- **Pause window** (src/ui/pause.js): Esc with nothing else open (input.js) → `openPause()`; `gamePaused` stops `loop()` (it only asks for the next frame) and every key but Esc. It lists `savedMaps()` and calls `startNewWorld()` (`resetGame()`: the character and its belongings as at the start, from `PLAYER_START`; `generate()` with a new seed; saved at once as a new map), `playMap(id)` (`loadMap`) and `deleteMap(id)` (never the current one). Buttons that cannot be undone ask for a second click (`confirmClick`), no browser dialogs.
+- **Round trip** (tools): a fingerprint case with `splitAt` stops its run there; with `reload` too it saves the game, generates another world over everything and loads the save (`FP.reload()`, tools/fp-adapter-new.js). Its snapshots must be the same as the case without `reload`: both are in the baselines, so the **Seeds** check fails if anything that affects the simulation is not saved or not restored.
 
 ## Branches and releases
 

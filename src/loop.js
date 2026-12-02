@@ -3,11 +3,13 @@ let tPrev = performance.now();
 function loop(t) {
   const t0 = performance.now();
   const dt = Math.min(0.05, (t - tPrev) / 1000); tPrev = t;
+  if (gamePaused) { requestAnimationFrame(loop); return; }   // the pause window (src/ui/pause.js): nothing moves
   advanceClock(dt);
   drawClock();
   drawCharacterState();
   updateRegrowth();
   watchSleep();
+  watchDawnSave();                                  // src/world/save.js: saves when a new day starts
   if (!simulating) {
     if ((loop.panel = (loop.panel || 0) + dt) > 0.5) {
       loop.panel = 0; perf.slowRuns++;

@@ -1,5 +1,7 @@
 // Deterministic fingerprint of the simulation, used to prove that a refactor did not change behavior.
 // Needs a global `FP` adapter (see fp-adapter-new.js) that exposes the game's internals under neutral names.
+// A case with `splitAt` stops the run there; with `reload` it also saves the game, makes another world and loads the save
+// (the round trip of src/world/save.js): its snapshots must be the same as the case without `reload`.
 // Writes the result as JSON into <pre id="fp-out"> and sets document.title = "FP_DONE".
 const DEFAULT_FP_CASES = [
   { seed: 1, test: false, days: [0, 40, 120] },
@@ -36,8 +38,12 @@ async function runFingerprints(FP, cases) {
     FP.newWorld(c.seed, c.test, c.biome);
     let done = 0;
     for (const d of c.days) {
+      if (d > done && c.splitAt > done && c.splitAt < d) {   // splitAt: stops there (and with reload, saves and loads the game)
+        await FP.simulate(c.splitAt - done); done = c.splitAt;
+        if (c.reload) FP.reload();
+      }
       if (d > done) { await FP.simulate(d - done); done = d; }
-      out.push({ seed: c.seed, test: c.test, ...(c.biome ? { biome: c.biome } : {}), day: d, ...snapshot() });
+      out.push({ seed: c.seed, test: c.test, ...(c.biome ? { biome: c.biome } : {}), ...(c.splitAt ? { splitAt: c.splitAt } : {}), day: d, ...snapshot() });
     }
   }
   return out;

@@ -7,8 +7,10 @@ DIR=$(cd "$(dirname "$0")" && pwd)
 export FP_JSFLAGS="${FP_JSFLAGS---jitless}"   # V8 JIT tiers make long runs depend on code layout; the interpreter is exact
 PAGE="$1"; ADAPTER="$2"; OUT="$3"; PARTS=""
 shift 3
-CASES="'{seed:1,test:false,days:[0,40,120]}' '{seed:42,test:false,days:[0,60]}' '{seed:1,test:true,days:[0,100,200]}' '{seed:777,test:true,days:[0,200]}'"
-[ -n "$FP_QUICK" ] && CASES="'{seed:1,test:false,days:[0,42]}' '{seed:1,test:true,days:[0,104]}'"   # quick check while iterating (into the first winter; two years of the test map)
+# the last two cases of each set are the save's round trip (src/world/save.js): stopped in the middle of a day, the second
+# also saves, makes another world and loads the save; their snapshots must be the same (both are in the baseline)
+CASES="'{seed:1,test:false,days:[0,40,120]}' '{seed:42,test:false,days:[0,60]}' '{seed:1,test:true,days:[0,100,200]}' '{seed:777,test:true,days:[0,200]}' '{seed:777,test:true,days:[0,200],splitAt:100.6}' '{seed:777,test:true,days:[0,200],splitAt:100.6,reload:true}'"
+[ -n "$FP_QUICK" ] && CASES="'{seed:1,test:false,days:[0,42]}' '{seed:1,test:true,days:[0,104]}' '{seed:1,test:false,days:[0,42],splitAt:30.4}' '{seed:1,test:false,days:[0,42],splitAt:30.4,reload:true}'"   # quick check while iterating (into the first winter; two years of the test map; the round trip)
 [ "$FP_BIOME" = desert ] && CASES="'{seed:1,test:false,biome:\"desert\",days:[0,2]}'"
 eval "set -- $CASES"
 JOBS="${FP_JOBS:-$#}"; PIDS=""; FAILED=0; RUNNING=0
