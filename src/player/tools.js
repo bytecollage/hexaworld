@@ -98,6 +98,7 @@ function throwStone(a, tool = inHand()) {
   const d = Math.hypot(...wrapDelta(a.x - player.x, a.y - player.y)), [dx, dy] = wrapDelta(a.x - player.x, a.y - player.y);
   world.flyingAxe = { x: player.x, y: player.y, tx: player.x + dx, ty: player.y + dy, icon: "🪨" };
   spend(tool, 1);
+  landThrownStone(idxAt(player.x + dx, player.y + dy), tool);   // it lands near where the animal was
   const prob = Math.min(0.9, 0.6 * (still(a) && !a.inShelter ? 1.3 : 1) * (a.inShelter ? 0.6 : 1) * (d > 3 * SQ3 ? 0.7 : 1));
   if (rnd() < prob) {
     Object.assign(a, { stunnedUntil: gameDay() + STUN_DAYS, moving: false, fleeing: false, goal: null, action: null, inShelter: false });
@@ -132,15 +133,17 @@ function knockFruit(o, tool = inHand()) {
   landThrownStone(o.i, tool);
   renderInventory();
 }
-// a stone thrown at a tree is not lost: it lands 2-5 cells from it, on free walkable ground, piling up with a pile of
-// stones already lying there (Math.random: a player action, never the world's seeded rnd)
-const THROWN_STONE_LANDS = [2, 5];                     // grid cells from the tree
+// a stone thrown (at a tree or an animal) is not lost: once its flight is drawn (drawFlyingAxe, 350 ms) it lands 2-5 cells
+// from where it was aimed, each one in a cell of its own (free walkable ground, one element per cell), to pick up again
+// (Math.random: a player action, never the world's seeded rnd)
+const THROWN_STONE_LANDS = [2, 5], THROWN_STONE_FLIGHT_MS = 380;   // grid cells from the target; after the throw is drawn
 function landThrownStone(at, type) {
+  setTimeout(() => landThrownStoneNow(at, type), THROWN_STONE_FLIGHT_MS);
+}
+function landThrownStoneNow(at, type) {
+  if (at === undefined || at < 0) return;
   const [near, far] = THROWN_STONE_LANDS;
-  const ring = cellsAround(at, far).filter(c => { const d = wrapDistance(c, at); return d >= near && d <= far; });
-  const pile = ring.map(c => objs(c).find(p => p.type === "pile" && p.stack?.type === type)).find(Boolean);
-  if (pile) { pile.stack.amount++; return; }
-  const free = ring.filter(c => freeCell(c) && !blocked(c) && !isWater(terrain(c)));
+  const free = cellsAround(at, far).filter(c => { const d = wrapDistance(c, at); return d >= near && d <= far && freeCell(c) && !blocked(c) && !isWater(terrain(c)); });
   if (free.length) dropStack(free[Math.floor(Math.random() * free.length)], { type, amount: 1 });
 }
 function takeAliveNow(a) {                               // into the inventory, alive (with its hunger and its thirst)
