@@ -158,6 +158,7 @@ function locatePlayer() {
   view.follow = true;
 }
 $("locateButton").onclick = locatePlayer;
+if (PRODUCTION) $("inventory").title = $("inventory").title.replace(" · O: options · P: population", "");   // those popups are off there
 // the population (P) and options (O) popups: one at a time; returns whether it is now open
 function togglePopup(id) {
   const open = !$(id).classList.contains("visible");
@@ -179,8 +180,10 @@ document.addEventListener("keydown", e => {
     "+": () => { cam.zoom = Math.min(ZOOM_MAX, cam.zoom * 1.15); zoomInput(); }, "=": () => { cam.zoom = Math.min(ZOOM_MAX, cam.zoom * 1.15); zoomInput(); },
     "-": () => { cam.zoom = Math.max(ZOOM_CLOUDS, cam.zoom / 1.15); zoomInput(); },
     c: () => locatePlayer(),
-    m: () => toggleMap(), o: () => togglePopup("options"),
-    p: () => { if (togglePopup("population")) { populationCursor = null; drawPopulation(); } },
+    m: () => toggleMap(),
+    o: () => { if (!PRODUCTION) togglePopup("options"); },                // off in the published site (src/ui/version.js)
+    p: () => { if (!PRODUCTION && togglePopup("population")) { populationCursor = null; drawPopulation(); } },
+    f1: () => window.open("hexaworld.html", "_blank", "noopener"),      // the element map (how to play), in a new tab
     b: () => { if (togglePopup("badges")) renderBadges(); },
     enter: () => useOnSelf(),                               // what is in the hand, on the character itself (combine.js)
     " ": () => { spaceHeld = true; },
