@@ -5,7 +5,7 @@ defineItem({
   name: "Axe",
   groundName: "Axe",
   layer: "low",
-  harvest: { gives: "axe", time: 0.5, amount: () => 1, remove: true },
+  harvest: { gives: "axe", time: 0, amount: () => 1, remove: true },
   draw(it) {                 // the axe lying on the ground (it must be picked up)
     const p = it.p, scl = cam.zoom * p[2], tall = scl * Math.max(Math.sin(cam.tilt * Math.PI / 180), 0.45);
     ctx.beginPath(); groundEllipse(it.x, it.y, 0.16, 0.06); ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.fill();

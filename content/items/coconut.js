@@ -18,7 +18,7 @@ defineItem({
   noFire: ["It would only burn: better crack it open", "Not on the fire: I should crack it open"],   // clicking a fire with it in the hand
   layer: "low",
   movedByHouse: true,
-  harvest: { gives: "coconut", time: 0.5, amount: () => 1, remove: true },
+  harvest: { gives: "coconut", time: 0, amount: () => 1, remove: true },
   sprouts: { plant: "palm", ground: "sand", chance: 0.8 },
   accepts: { combine: { stones: OPEN_COCONUT, hammer: OPEN_COCONUT } },
   draw(it) {                       // coconut fallen at the foot of the palm

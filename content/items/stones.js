@@ -20,7 +20,7 @@ defineItem({
   groundName: "Loose stones",
   layer: "low",
   movedByHouse: true,
-  harvest: { gives: "stones", time: 0.5, amount: o => 2 + Math.floor(hash(o.sem, 68) * 2), remove: true },
+  harvest: { gives: "stones", time: 0, amount: o => 2 + Math.floor(hash(o.sem, 68) * 2), remove: true },
   draw(it) {                    // 2-3 small stones
     const n = 2 + Math.floor(hash(it.i, 68) * 2);
     for (let k = 0; k < n; k++) {

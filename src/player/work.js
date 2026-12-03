@@ -94,8 +94,11 @@ function nextInQueue() {                       // the next one queued; what can 
 }
 function harvestAt(i) {
   const faster = o => enables(inHand(), "harvestBoost") ? DEF[o.type].harvest.knife?.faster ?? 1 : 1;   // the knife cuts tall grass quicker
-  const dur = objs(i).filter(HARVESTABLE).reduce((t, o) => t + (GATHER_DURATION[o.type] || 1) * faster(o), 0);
-  if (dur > 0) work("gather", dur, () => harvestAtNow(i));
+  const found = objs(i).filter(HARVESTABLE); if (!found.length) return;
+  const dur = found.reduce((t, o) => t + (GATHER_DURATION[o.type] ?? 1) * faster(o), 0);
+  if (dur > 0) { work("gather", dur, () => harvestAtNow(i)); return; }
+  harvestAtNow(i);                                   // things lying on the ground (time 0): picked up at once, no waiting
+  if (player.repeat?.job === "gather" && !player.job && !player.task) continueRepeat();   // Ctrl+click goes on to the next one
 }
 function chop(i) { const o = treeAt(i); if (o && !hasRoom(DEF[o.type].accepts.chop.material)) { notify("I have no room for the wood"); return; } if (o) work("chop", DEF[o.type].accepts.chop.time[+isAdult(o)], () => { if (!o.removed && o.fellAt === undefined) chopNow(i); }, { tree: o }); }
 function cutMeat(a) { if (!hasRoom("meat")) { notify(SAY.full); return; } work("meat", MEAT[a.type] >= 3 ? 5 : 3, () => { if (!a.toRemove) cutMeatNow(a); }); }

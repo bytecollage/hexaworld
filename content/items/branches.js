@@ -16,7 +16,7 @@ defineItem({
   fuel: 0.12,                                       // days of fire it adds when thrown on a fire
   layer: "low",
   movedByHouse: true,
-  harvest: { gives: "branches", time: 0.5, amount: o => 2 + Math.floor(hash(o.sem, 710) * 2), remove: true },   // as many as can be seen
+  harvest: { gives: "branches", time: 0, amount: o => 2 + Math.floor(hash(o.sem, 710) * 2), remove: true },   // as many as can be seen
   draw(it) {                      // 2-3 dry branches lying on the ground, with some twig
     const n = 2 + Math.floor(hash(it.i, 710) * 2);
     for (let k = 0; k < n; k++) {

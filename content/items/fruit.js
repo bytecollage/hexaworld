@@ -11,7 +11,7 @@ defineItem({
   cooks: "roastedFruit",                            // clicking a lit fire with it in the hand roasts one (src/player/crafting.js)
   layer: "low",
   movedByHouse: true,
-  harvest: { gives: "fruit", time: 0.5, amount: () => 1, remove: true },
+  harvest: { gives: "fruit", time: 0, amount: () => 1, remove: true },
   food: { whole: true, preference: 1 },             // eaten whole
   sprouts: { plant: "fruitTree", ground: "grass", chance: 1 },   // when it rots it may sprout (× the base 20%)
   draw(it) {                      // fruit fallen on the ground (food for deer)

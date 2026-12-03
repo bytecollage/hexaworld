@@ -14,7 +14,7 @@ defineItem({
   fuel: 0.06,                                       // days of fire it adds when thrown on a fire (resinous)
   layer: "low",
   movedByHouse: true,
-  harvest: { gives: "pineCone", time: 0.5, amount: () => 1, remove: true },
+  harvest: { gives: "pineCone", time: 0, amount: () => 1, remove: true },
   accepts: { combine: { torch: { take: 2, gives: "resin", amount: 1, time: 2, doc: "melts 2 of them into resin" },   // Ctrl+click with the torch in the hand: melted into resin
                        stones: PINE_NUTS, hammer: PINE_NUTS } },   // with stones or the hammer: its nuts
   sprouts: { plant: "pine", ground: "grass", chance: 1 },

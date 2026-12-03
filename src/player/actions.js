@@ -60,7 +60,7 @@ function finishTask() {                            // on arrival: chop, cut meat
   if (t.type === "buildHouseTask" && t.h.cells.some(c => world.neighbors[player.i]?.includes(c))) work("build", BUILDS[t.what || "house"].time, () => buildShelter(t.what || "house", t.i), { recipe: t.what || "house" });
   if (t.type === "posts" && t.cells.some(atPlace)) work("build", BUILDS[t.what].time * t.cells.length, () => plantPosts(t.cells, t.what), { recipe: t.what, at: t.cells[t.cells.length - 1] });
   if (t.type === "placeFire" && atPlace(t.i)) work("build", DEF[t.what].recipe.time, () => lightFireAt(t.what, t.i), { recipe: t.what, at: t.i });
-  if (t.type === "enter" && adjacent(t.o)) work("gather", 0.4, () => enterHouse(t.o));
+  if (t.type === "enter" && adjacent(t.o)) enterHouse(t.o);   // entering takes no time
   if (t.type === "dismantle" && (t.o.cells ? adjacent(t.o) : (atPlace(t.o.i) || player.i === t.o.i))) work("chop", DEF[t.o.type].accepts.dismantle.time, () => dismantle(t.o));
   if (t.type === "release" && (atPlace(t.i) || player.i === t.i)) work("gather", 0.5, () => releaseAnimal(t.what, t.i));
 }
