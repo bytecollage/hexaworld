@@ -7,7 +7,7 @@ const data = extract();
 const groups = ["fauna", "flora", "item", "feature", "structure", "terrain", "biome", "knowledge"];
 const fields = {
   fauna: "alert animalZone asTarget bigCarcass bones breed butcher carcassPlants chasesOff defense disperses feathers fleeing flies followsMother grab grows hide home homeLost hunt immigrates immigration leavesCarcass life live meat migrates nearPlayer needs nightRest onBorn onSeasonStart pollinates provoke restsByDay spawn speed step swimSpeed tags takesOff update wait walk zone",
-  flora: "accepts berries browse chart restsInWinter driesInWinter food fuel noFire self harvest hosts icon layer leaf movedByHouse place plantable pollinated sapling spreads springSeeds strip testPlacement tree",
+  flora: "accepts berries browse chart restsInWinter driesInWinter food fromRot fuel noFire self harvest hosts icon layer leaf movedByHouse place plantable pollinated sapling spreads springSeeds strip testPlacement tree",
   item: "accepts animalPart baitPriority burns cooks food fuel noFire plant self spoils fuelPriority groundName grovePlacement harvest icon layer materials movedByHouse outcropPlacement place pointers recipe rot sprouts tool",
   feature: "accepts chart layer outcrop",
   structure: "accepts build burns hoverable pointers recipe recover shelter station tool",

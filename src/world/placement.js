@@ -103,7 +103,7 @@ function placeElements() {
   // trees: half young (they do not grow until the 2nd spring) and half adult and mature
   const nowDay = gameDay();
   world.trees = []; world.springAssigned = 0; world.regrowths = []; world.bushes = []; world.groundFruits = []; world.sprouts = 0;
-  world.sowings = []; world.pollination = []; world.winterDeaths = undefined; world.fires = []; world.fellings = []; world.wildfire = [];
+  world.sowings = []; world.foodPiles = []; world.pollination = []; world.winterDeaths = undefined; world.fires = []; world.fellings = []; world.wildfire = [];
   world.traps = []; world.cages = []; world.chests = []; world.workbenches = []; world.stations = []; world.scorched = new Map(); resetWeather(); world.fenceAt = new Map(); world.houses = []; world.houseAt = new Map(); if (typeof closeCage === "function") closeCage();
   for (let i = 0; i < n; i++) for (const o of objs(i)) {
     if (TREES.has(o.type)) {

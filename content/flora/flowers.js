@@ -13,6 +13,7 @@ defineFlora({
   chart: "Flower tufts",
   layer: "low",
   plantable: true,
+  fromRot: 0.5,                                     // rotten food left on fertile ground: half the time a tuft grows there (src/player/spoilage.js)
   movedByHouse: true,
   sapling: { icon: "🌸", name: "Flower sapling", fuel: 0.01 },
   harvest: { gives: "flowers", time: 0.5, ready: o => o.food > 0, amount: () => 1, take: o => { o.food = 0; regrowLater(o, gameDay() + REGROW_DAYS); } },   // cut; they regrow (in winter, in spring)
