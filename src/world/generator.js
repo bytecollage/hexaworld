@@ -1,14 +1,18 @@
-function generate() {
-  const N = world.N, ground = biome().terrains;
+// the grid of a world of radius N: its cells, their index and neighbors (also used when loading a save: src/world/save.js)
+function buildGrid(N) {
   world.mirrors = computeMirrors(N);
   world.cells = []; world.index.clear();
   for (let q = -N; q <= N; q++) for (let r = -N; r <= N; r++) if (dist(q, r) <= N) {
     world.index.set(q * 100000 + r, world.cells.length);
     world.cells.push([q, r]);
   }
-  const n = world.cells.length;
   world.neighbors = world.cells.map(([q, r]) => DIRS.map(([dq, dr]) => idx(q + dq, r + dr)));
   world.nbFlat = null;
+}
+function generate() {
+  const N = world.N, ground = biome().terrains;
+  buildGrid(N);
+  const n = world.cells.length;
 
   // --- shape: a big continent (about half to two thirds of the map), the sea as a ring around it (it never reaches the
   //     map's edge, so the sea stays one body of water around the wrapping world) and two islands out in that ring, each
@@ -86,7 +90,7 @@ function generate() {
     } else break;
   }
 
-  $("worldInfo").textContent = `Seed ${world.seed}, Radius ${N}, ${n.toLocaleString("en")} cells`;
+  showWorldInfo();
   placeElements();
   world.colors = world.cells.map((_, i) => colorOf(i));   // rocky ground under the outcrops
   placeAnimals();
@@ -95,6 +99,8 @@ function generate() {
   view.follow = true;                                  // a new world starts with the camera following the character
   renderMinimapBase();
 }
+
+function showWorldInfo() { $("worldInfo").textContent = `Seed ${world.seed}, Radius ${world.N}, ${world.cells.length.toLocaleString("en")} cells`; }
 
 // ---- fresh water on a normal map: the lake is well inland, of a useful size and near the middle of the continent, and
 //      a low meadow (wetland) floods with the rains (src/sim/weather.js). Sizes in reference cells.

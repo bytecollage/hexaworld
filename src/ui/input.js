@@ -167,6 +167,7 @@ function togglePopup(id) {
 }
 document.addEventListener("keydown", e => {
   if (e.target.tagName === "INPUT" && e.target.type !== "checkbox") return;
+  if (gamePaused && e.key !== "Escape") return;          // paused (src/ui/pause.js): only Esc
   if (/^Digit\d$/.test(e.code)) {                         // 1-9 and 0: inventory slots; with Ctrl, the basket's or backpack's
     const n = +e.code.slice(5);
     e.preventDefault();
@@ -174,7 +175,12 @@ document.addEventListener("keydown", e => {
     else if (!player.dead) swapSlot((n + 9) % 10);
     return;
   }
-  if (e.key === "Escape") { if (buildMode) chooseBuild(buildMode); closeCage(); closeContainers(); $("options").classList.remove("visible"); $("badges").classList.remove("visible"); return; }
+  if (e.key === "Escape") {                                // closes what is open; with nothing open, the pause window (src/ui/pause.js)
+    if (gamePaused) { closePause(); return; }
+    const popups = ["options", "badges", "population"].filter(p => $(p).classList.contains("visible"));
+    if (!buildMode && !openCageRef && !openChestRef && !(player.inside && !player.sleeping) && !popups.length) { openPause(); return; }
+    if (buildMode) chooseBuild(buildMode); closeCage(); closeContainers(); for (const p of popups) $(p).classList.remove("visible"); return;
+  }
   const k = e.key.toLowerCase();
   const keyActions = {
     "+": () => { cam.zoom = Math.min(ZOOM_MAX, cam.zoom * 1.15); zoomInput(); }, "=": () => { cam.zoom = Math.min(ZOOM_MAX, cam.zoom * 1.15); zoomInput(); },

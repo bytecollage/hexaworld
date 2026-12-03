@@ -147,6 +147,26 @@ footer.inventory .slotList { display: flex; gap: 8px; }
 .options .group { padding-top: 12px; border-top: 1px solid var(--edge); }
 .options .group > .heading { width: 70px; }
 
+/* the pause window (Esc, src/ui/pause.js): over everything, the game stopped behind it */
+.pause { display: none; position: fixed; inset: 0; z-index: 40; background: rgba(8,10,13,.55); align-items: center; justify-content: center; }
+.pause.visible { display: flex; }
+.pause-box { width: min(620px, 94%); max-height: 90vh; overflow: auto; display: flex; flex-direction: column; gap: 12px;
+             background: rgba(21,24,29,.97); border: 1px solid var(--edge); border-radius: 12px; padding: 12px 16px 16px; }
+.pause-box .head { display: flex; align-items: baseline; font-size: 16px; }
+.pause-box .hint { margin-left: auto; color: var(--sub); font-size: 12px; }
+.pause-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.pause-box .heading { padding-top: 12px; border-top: 1px solid var(--edge); }
+.map-list { display: flex; flex-direction: column; gap: 8px; }
+.map-entry { display: flex; align-items: center; gap: 12px; padding: 6px 8px; border: 1px solid var(--edge); border-radius: 10px; }
+.map-entry.current { border-color: var(--accent); }
+.map-entry img, .map-entry .no-thumb { width: 72px; height: 66px; border-radius: 6px; object-fit: cover; background: #0d0f12; flex: none; }
+.map-text { display: flex; flex-direction: column; gap: 2px; margin-right: auto; }
+.map-text small { color: var(--sub); }
+.map-entry .playing { color: var(--accent); font-size: 13px; }
+.btn.danger { border-color: #8a3a35; }
+.btn.asking { border-color: var(--accent); color: var(--accent); }
+.btn:disabled { opacity: .45; cursor: default; }
+
 /* frames-per-second counter (Options → FPS) */
 .fps { position: fixed; top: 10px; right: 12px; z-index: 30; padding: 4px 8px; border-radius: 6px; background: rgba(0,0,0,.6);
   color: #e6e8eb; font: 600 12px ui-monospace, Menlo, monospace; pointer-events: none; white-space: pre; }
