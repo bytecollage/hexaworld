@@ -215,6 +215,7 @@ function wakeUp() {
   player.sleeping = false; clock.speed = speedBeforeSleep;
   $("sleeping").classList.remove("visible"); curtain(false);
   player.inside = null; renderContainers();
+  sleptWell();                                           // the mind goes up and the days without sleeping start again (src/player/body.js)
   if (!adjacent(player.house)) { const v = doorOf(player.house); if (v !== undefined) { const [x, y] = toPixel(...world.cells[v]); player.x = x; player.y = y; player.i = v; } }
   notify(SAY.wakeUp);
 }

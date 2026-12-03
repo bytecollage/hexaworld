@@ -1,7 +1,7 @@
 // Coconut: falls from palms whole; rots after 10 days (twice the fruit: usable longer) and may sprout on sand then. Cracked open with stones in the hand (later the
 // hammer; Ctrl+click on it) the character drinks its water and keeps an open coconut: food, and the material of the jar.
 // The first crack teaches how (the crackedCoconut knowledge: the hammer and the jar).
-const OPEN_COCONUT = { take: 1, gives: "openCoconut", amount: 1, time: 1.5, learns: "crackedCoconut", doc: "cracks one open and drinks its water",
+const OPEN_COCONUT = { take: 1, gives: "openCoconut", amount: 1, time: 1.5, learns: "crackedCoconut", quench: 20, doc: "cracks one open and drinks its water",
   say: ["This water tastes good", "Fresh water, at last", "That was refreshing", "Sweet coconut water… delicious"] };
 defineItem({
   self: { refuse: ["I need to crack it open first", "I cannot eat it whole: a stone would crack it"] },   // Enter: not like this
@@ -14,10 +14,11 @@ defineItem({
   rot: 10,                                          // days on the ground before it rots (and may sprout); fruit: 5
   name: "Coconuts",
   groundName: "Coconuts",
-  fuel: 0.08,                                       // days of fire it adds when thrown on a fire (the dry husk burns well)
+  plant: true,                                      // of plant origin: a wildfire burns it lying on the ground (it is not fuel any more)
+  noFire: ["It would only burn: better crack it open", "Not on the fire: I should crack it open"],   // clicking a fire with it in the hand
   layer: "low",
   movedByHouse: true,
-  harvest: { gives: "coconut", time: 0.5, amount: () => 1, remove: true },
+  harvest: { gives: "coconut", time: 0, amount: () => 1, remove: true },
   sprouts: { plant: "palm", ground: "sand", chance: 0.8 },
   accepts: { combine: { stones: OPEN_COCONUT, hammer: OPEN_COCONUT } },
   draw(it) {                       // coconut fallen at the foot of the palm

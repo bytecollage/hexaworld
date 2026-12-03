@@ -87,7 +87,7 @@ document.addEventListener("pointerdown", e => {          // a click anywhere out
 for (const id of ["inventory", "containers"]) {
   $(id).addEventListener("pointerdown", e => {
     if (!(e.ctrlKey || e.metaKey)) return;
-    const r = e.target.closest(".slot[data-k]"); if (!r) return;
+    const r = e.target.closest(".slot[data-k]"); if (!r || r.dataset.zone === "belt") return;   // nothing is used on a belt tool
     e.preventDefault(); e.stopPropagation(); ignoreClick = true;
     useHandOn(+r.dataset.k, r.dataset.zone || "inv");
   }, true);
@@ -95,7 +95,9 @@ for (const id of ["inventory", "containers"]) {
 }
 $("inventory").addEventListener("click", e => {          // slot → to the hand (swap); hand → to the inventory
   const r = e.target.closest(".slot"); if (!r) return;
-  if (r.dataset.hand) storeHand(); else if (r.dataset.k !== undefined) swapSlot(+r.dataset.k);
+  if (r.dataset.hand) storeHand();
+  else if (r.dataset.zone === "belt") useBelt(+r.dataset.k);   // a belt slot: the same as its key Z X C (src/player/belt.js)
+  else if (r.dataset.k !== undefined) swapSlot(+r.dataset.k);
 });
 $("workshop").addEventListener("click", e => {
   const g = e.target.closest("[data-group]");
@@ -185,7 +187,8 @@ document.addEventListener("keydown", e => {
   const keyActions = {
     "+": () => { cam.zoom = Math.min(ZOOM_MAX, cam.zoom * 1.15); zoomInput(); }, "=": () => { cam.zoom = Math.min(ZOOM_MAX, cam.zoom * 1.15); zoomInput(); },
     "-": () => { cam.zoom = Math.max(ZOOM_CLOUDS, cam.zoom / 1.15); zoomInput(); },
-    c: () => locatePlayer(),
+    tab: () => locatePlayer(),
+    z: () => useBelt(0), x: () => useBelt(1), c: () => useBelt(2),   // the belt's tools (src/player/belt.js)
     m: () => toggleMap(),
     o: () => { if (!PRODUCTION) togglePopup("options"); },                // off in the published site (src/ui/version.js)
     p: () => { if (!PRODUCTION && togglePopup("population")) { populationCursor = null; drawPopulation(); } },
@@ -196,11 +199,11 @@ document.addEventListener("keydown", e => {
   };
   if (MOVE_KEYS[k] && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); heldMoves.add(k); return; }   // W A S D walk the character
   if ((TURN_KEYS[k] || TILT_KEYS[k] || PAN_KEYS[k]) && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); heldCameraKeys.add(k); return; }   // Q E turn, R F tilt, the arrows move the camera (updateCameraKeys)
-  if (keyActions[k]) { e.preventDefault(); keyActions[k](); }
+  if (keyActions[k] && !(BELT_KEYS.includes(k) && (e.ctrlKey || e.metaKey))) { e.preventDefault(); keyActions[k](); }   // Ctrl+C / Ctrl+X stay the browser's
 });
 document.addEventListener("keyup", e => { if (e.key === " ") spaceHeld = false; heldMoves.delete(e.key.toLowerCase()); heldCameraKeys.delete(e.key.toLowerCase()); });
 window.addEventListener("blur", () => { heldMoves.clear(); heldCameraKeys.clear(); });   // a key released in another window must not keep it walking
-window.addEventListener("resize", resizeCanvas);
+window.addEventListener("resize", () => { resizeCanvas(); fitInventoryBar(); });
 $("populationChart").addEventListener("pointermove", e => {     // shared cursor: same day in every series
   const cv = e.currentTarget, b = cv.getBoundingClientRect(), cw = b.width / 5, n = world.history.t.length;
   const x = (e.clientX - b.left) % cw - 10, w = cw - 20;

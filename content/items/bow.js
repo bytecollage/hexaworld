@@ -1,18 +1,15 @@
-// NOT IN THE GAME FOR NOW: this file is left out of content/registry.js; the spear (spear.js) took its place.
-// TODO when the bow comes back, made another way:
-//   - the arrows will need FEATHERS (the `feathers` item, cut with the knife from birds hunted on the ground) for their
-//     fletching: add `feathers` to the cost, and probably make the arrows a separate, used-up item;
-//   - it should hunt birds on the ground like the spear (the "shoot" verb already does it);
-//   - register it again in content/registry.js and update BEHAVIOR.md (workshop, wear) and the element map.
-// Bow and arrows: shoots land animals up to 9 cells away.
+// Bow and arrows: learned from hunting with the spear (the `hunting` experience), made at the workbench. A single object
+// (the arrows are not used up): shoots land animals and birds on the ground from farther than the spear.
+// Later, with metals (milestone #22), the tools and weapons get better versions.
 defineItem({
-  tool: { verbs: ["shoot"], wear: 0.025, reach: 9 },
+  tool: { belt: true, verbs: ["shoot"], wear: 0.025, reach: 9, hit: 0.75, length: 0.3, shot: "arrow" },
   id: "bow", name: "Bow and arrows",
   recipe: {
     group: "tools",
-    requires: ["axe", "tannedHide", "sharpBone", "resin"],
-    text: "Bow with its arrows (a single object). With it in your hand: click a land animal less than 9 cells away to shoot it (the axe only reaches 4.5). It also works against the jaguar.",
-    cost: { wood: 3, rope: 2, tannedHide: 1, sharpBone: 1, resin: 1 },
+    station: "bench",                               // made next to a workbench, carrying the knife and the hammer
+    requires: "hunting",
+    text: "Bow with its arrows (a single object, the arrows are not used up). With it in your hand: click a land animal or a bird on the ground less than 9 cells away to shoot it (the spear reaches 7): up to 75% hit chance, less from afar or if hidden. It does not fish.",
+    cost: { sharpBone: 2, wood: 3, tannedHide: 1, rope: 2 },
     time: 6,
     order: 14,
   },

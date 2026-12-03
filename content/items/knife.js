@@ -4,7 +4,7 @@ defineItem({
   pointers: [   // clues in the character's voice (src/player/knowledge.js)
     { on: "get", leadsTo: "crackedCoconut", lines: ["This cuts well… but I need something to hit with. Maybe crack something open?", "A knife cuts, it does not crack. A stone would crack a coconut", "Good for cutting. For cracking things open I would need a stone… or a hammer"] },
   ],
-  tool: { verbs: ["cut", "strip", "finishOff", "strike", "harvestBoost"], wear: 0.03, strike: 35 },
+  tool: { belt: true, verbs: ["cut", "strip", "finishOff", "strike", "harvestBoost"], wear: 0.03, strike: 35 },
   id: "knife", name: "Knife",
   recipe: {
     group: "tools",

@@ -15,7 +15,11 @@ function dropOnWorld(from, sx, sy) {
   if (player.dead || player.sleeping) return;
   const pk = pickAt(sx, sy); if (!pk) return;
   const cell = pk.cell ?? idx(...toHex(pk.x, pk.y));
-  if (from.z !== "hand") moveBetween(from, { z: "hand", k: 0 });   // it goes to the hand (what was there takes its slot)
+  if (from.z !== "hand") {                         // it goes to the hand (what was there takes its slot)
+    const r = readSlot(from.z, from.k);
+    moveBetween(from, { z: "hand", k: 0 });
+    if (hand.item !== r) return;                   // it could not (the belt refuses what the hand held): nothing is dropped
+  }
   if (player.inside && !player.sleeping) leaveHouse();
   closeContainersExcept(cell);
   player.task = null; player.repeat = null;
@@ -44,7 +48,7 @@ function finishTask() {                            // on arrival: chop, cut meat
   if (t.type === "placeWorkbench" && t.cells.some(atPlace)) work("build", BUILDS[t.what].time, () => placeWorkbench(t.i, t.what), { recipe: t.what, at: t.i });
   if (t.type === "useWorkbench" && !t.o.removed && adjacent(t.o)) openWorkbench();
   if (t.type === "placeChest" && atPlace(t.i)) work("build", BUILDS[t.what].time, () => placeChest(t.i, t.what), { recipe: t.what, at: t.i });
-  if (t.type === "openCage" && atPlace(t.o.i)) work("gather", 0.4, () => openCage(t.o));
+  if (t.type === "openCage" && atPlace(t.o.i)) openCage(t.o);   // opening it takes no time, like a chest
   if (t.type === "bait" && atPlace(t.o.i)) work("gather", 0.5, () => { if (bait(t.o)) notify("The trap is baited"); });
   if (t.type === "pickUpTrap" && atPlace(t.o.i)) work("gather", 1, () => pickUpTrap(t.o));
   if (t.type === "place" && atPlace(t.i)) work("build", t.what === "cage" ? 2.5 : 1.5, () => place(t.what, t.i), { recipe: t.what, at: t.i });
@@ -60,7 +64,7 @@ function finishTask() {                            // on arrival: chop, cut meat
   if (t.type === "buildHouseTask" && t.h.cells.some(c => world.neighbors[player.i]?.includes(c))) work("build", BUILDS[t.what || "house"].time, () => buildShelter(t.what || "house", t.i), { recipe: t.what || "house" });
   if (t.type === "posts" && t.cells.some(atPlace)) work("build", BUILDS[t.what].time * t.cells.length, () => plantPosts(t.cells, t.what), { recipe: t.what, at: t.cells[t.cells.length - 1] });
   if (t.type === "placeFire" && atPlace(t.i)) work("build", DEF[t.what].recipe.time, () => lightFireAt(t.what, t.i), { recipe: t.what, at: t.i });
-  if (t.type === "enter" && adjacent(t.o)) work("gather", 0.4, () => enterHouse(t.o));
+  if (t.type === "enter" && adjacent(t.o)) enterHouse(t.o);   // entering takes no time
   if (t.type === "dismantle" && (t.o.cells ? adjacent(t.o) : (atPlace(t.o.i) || player.i === t.o.i))) work("chop", DEF[t.o.type].accepts.dismantle.time, () => dismantle(t.o));
   if (t.type === "release" && (atPlace(t.i) || player.i === t.i)) work("gather", 0.5, () => releaseAnimal(t.what, t.i));
 }

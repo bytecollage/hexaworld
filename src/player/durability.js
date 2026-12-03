@@ -10,7 +10,7 @@ const basketWear = () => basket ? Math.min(1, (gameDay() - basketMadeAt) / baske
 const showsWear = t => t in WEAR_PER_USE || t in LIFE_DAYS;
 const wearBar = r => r && showsWear(r.type) ? `<span class="life" style="width:${Math.round(44 * (1 - Math.min(1, r.wear || 0)))}px"></span>` : "";
 
-function stackOf(type) { return inHand() === type ? hand.item : inventory.find(r => r && r.type === type) || null; }
+function stackOf(type) { return inHand() === type ? hand.item : inventory.find(r => r && r.type === type) || beltSlots().find(r => r && r.type === type) || null; }
 function wearTool(type, uses = 1) {                   // the unit in use wears; when it breaks, one is lost
   const r = stackOf(type), wear = WEAR_PER_USE[type];
   if (!r || !wear) return;
@@ -18,7 +18,7 @@ function wearTool(type, uses = 1) {                   // the unit in use wears; 
   if (r.wear >= 1) {
     r.amount--; r.wear = 0;
     notify(`My ${(RESOURCE_NAME[type] || type).toLowerCase()} broke!`);
-    if (r.amount <= 0) { if (r === hand.item) hand.item = null; else inventory[inventory.indexOf(r)] = null; }
+    if (r.amount <= 0) { if (r === hand.item) hand.item = null; else if (inventory.includes(r)) inventory[inventory.indexOf(r)] = null; else hand.belt[hand.belt.indexOf(r)] = null; }
   }
   renderInventory();
 }

@@ -1,15 +1,17 @@
 // Fruit: falls from fruit trees; rots after 5 days and may sprout.
 defineItem({
-  self: { uses: 1, say: ["Tasty", "Mmm, good", "That was tasty", "Just what I needed"] },   // Enter with it in the hand: eaten (hunger comes with milestone 1)
+  spoils: 5,                                       // days until it is rotten (winter days count a quarter; src/player/spoilage.js)
+  self: { uses: 1, food: 10, say: ["Tasty", "Mmm, good", "That was tasty", "Just what I needed"] },   // Enter with it in the hand: eaten, 10 food (src/player/body.js)
   baitPriority: 1,
   id: "fruit",
   name: "Fruit",
   icon: "🍎",
   groundName: "Fallen fruit",
-  fuel: 0.02,                                       // days of fire it adds when thrown on a fire (juicy: burns badly)
+  plant: true,                                      // of plant origin: a wildfire burns it lying on the ground (it is not fuel any more)
+  cooks: "roastedFruit",                            // clicking a lit fire with it in the hand roasts one (src/player/crafting.js)
   layer: "low",
   movedByHouse: true,
-  harvest: { gives: "fruit", time: 0.5, amount: () => 1, remove: true },
+  harvest: { gives: "fruit", time: 0, amount: () => 1, remove: true },
   food: { whole: true, preference: 1 },             // eaten whole
   sprouts: { plant: "fruitTree", ground: "grass", chance: 1 },   // when it rots it may sprout (× the base 20%)
   draw(it) {                      // fruit fallen on the ground (food for deer)
