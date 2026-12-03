@@ -1,7 +1,7 @@
 // Pickaxe: breaks stones off outcrops.
 defineItem({
   burns: true,                                     // wood, fiber or hide: a spreading fire burns it (lying on the ground)
-  tool: { verbs: ["mine"], wear: 0.06 },
+  tool: { belt: true, verbs: ["mine"], wear: 0.06 },
   id: "pickaxe", name: "Pickaxe",
   recipe: {
     group: "tools",

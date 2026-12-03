@@ -46,7 +46,7 @@ const CONTENT = [
   "items/spear.js",
   "items/jar.js", "items/canteen.js", "items/roastedMeat.js", "items/roastedFruit.js", "items/pineNuts.js",
   "items/basket.js",
-  "items/backpack.js",
+  "items/backpack.js", "items/toolBelt.js", "items/leatherBelt.js",
   // ---- world features
   "world/nest.js", "world/burrow.js", "world/rockMound.js", "world/monolith.js",
   // ---- structures

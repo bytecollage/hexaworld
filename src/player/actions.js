@@ -15,7 +15,11 @@ function dropOnWorld(from, sx, sy) {
   if (player.dead || player.sleeping) return;
   const pk = pickAt(sx, sy); if (!pk) return;
   const cell = pk.cell ?? idx(...toHex(pk.x, pk.y));
-  if (from.z !== "hand") moveBetween(from, { z: "hand", k: 0 });   // it goes to the hand (what was there takes its slot)
+  if (from.z !== "hand") {                         // it goes to the hand (what was there takes its slot)
+    const r = readSlot(from.z, from.k);
+    moveBetween(from, { z: "hand", k: 0 });
+    if (hand.item !== r) return;                   // it could not (the belt refuses what the hand held): nothing is dropped
+  }
   if (player.inside && !player.sleeping) leaveHouse();
   closeContainersExcept(cell);
   player.task = null; player.repeat = null;

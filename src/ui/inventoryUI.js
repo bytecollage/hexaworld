@@ -5,7 +5,7 @@ function writeSlot(z, k, v) {
   if (z === "hand") { hand.item = v; if (v?.type === "torch" && hand.torchLeft <= 0) hand.torchLeft = TORCH_DURATION; }
   else zoneList(z)[k] = v;
 }
-const capZ = z => z === "hand" ? STACK_LIMIT.inventory : capOf(zoneList(z));
+const capZ = z => z === "hand" ? STACK_LIMIT.inventory : z === "belt" ? 1 : capOf(zoneList(z));   // the belt: one tool a slot
 // live animals only in the inventory, the hand and a cage: a chest or the house storage is no place for them
 const LIVE_ZONES = ["inv", "hand", "cage"];
 function refusesLive(z, r) {
@@ -13,11 +13,17 @@ function refusesLive(z, r) {
   notify(["A live animal cannot go in here: it needs a cage", "Not in here: live animals go in a cage"]);
   return true;
 }
+function refusesBelt(z, r) {                         // only belt tools hang from the belt (src/player/belt.js)
+  if (z !== "belt" || !r || fitsBelt(r)) return false;
+  notify(SAY_BELT.notTool);
+  return true;
+}
 function moveBetween(a, b) {                           // drops a onto b: the same type piles up to b's limit; otherwise they swap (if both fit)
   if (a.z === b.z && a.k === b.k) return;
   const A = readSlot(a.z, a.k), B = readSlot(b.z, b.k);
   if (!A) return;
   if (refusesLive(b.z, A) || refusesLive(a.z, B)) return;   // nor in a swap
+  if (refusesBelt(b.z, A) || refusesBelt(a.z, B)) return;
   const capA = capZ(a.z), capB = capZ(b.z);
   if (B && B.type === A.type && !single(A) && !single(B)) {
     const m = Math.min(A.amount, capB - B.amount);
@@ -38,7 +44,7 @@ function storeStack(r) {                          // a whole stack into the inve
 function quickMove(z, k) {                          // double click: to the other side (a container -> inventory; inventory -> the open container)
   const A = readSlot(z, k); if (!A) return;
   const to = z === "inv" || z === "hand" ? openZones()[0] ?? null : "inv";
-  if (!to || refusesLive(to, A)) return;
+  if (!to || refusesLive(to, A) || refusesBelt(to, A)) return;
   const moving = { ...A, living: A.living && [...A.living] }, left = addStack(zoneList(to), moving, capZ(to));
   const placed = A.amount - (left ? left.amount : 0);
   if (!placed) { notify(to === "inv" ? "My hands are full: no room left" : "It is full"); return; }
@@ -84,6 +90,27 @@ document.addEventListener("dblclick", e => {
   const el = e.target.closest?.(DRAG_SLOTS); if (!el || !anyContainerOpen()) return;
   const d = slotData(el); quickMove(d.z, d.k);
 });
+// the row of slots is centered in the bar, between the hand and its belt (left) and the basket's icon (right): it moves
+// aside just enough not to be covered, and when it cannot fit the whole bar is drawn smaller (zoom). The container rows
+// above it follow (--inv-shift, --bar-zoom), so their slots stay right above the first 10.
+let barZoom = 1;
+function fitInventoryBar() {
+  const bar = $("inventory"), root = document.documentElement.style;
+  bar.style.paddingLeft = bar.style.paddingRight = ""; root.setProperty("--bar-zoom", 1);
+  const list = bar.querySelector(".slotList"), left = bar.querySelector(".beltSlots") || bar.querySelector(".slot.hand");
+  const button = $("basketButton"), B = bar.clientWidth, W = list.offsetWidth;
+  if (!B || !W) return;                            // not laid out yet
+  const L = left.offsetLeft + left.offsetWidth + 14, R = button && !button.hidden ? B - button.offsetLeft + 14 : 18;
+  const zoom = Math.min(1, B / (L + W + R)), Bz = B / zoom;   // too wide: smaller (the ends keep their room)
+  if (zoom < 1) root.setProperty("--bar-zoom", zoom);
+  const s = Math.max(0, L - (Bz - W) / 2) - Math.max(0, (Bz + W) / 2 - (Bz - R));   // then aside, off the hand, belt and icon
+  if (s > 0) bar.style.paddingLeft = `${18 + 2 * s}px`; else if (s < 0) bar.style.paddingRight = `${18 - 2 * s}px`;
+  const z = +getComputedStyle(document.documentElement).getPropertyValue("--bar-zoom") || 1;
+  if (z !== barZoom) { barZoom = z; resizeCanvas(); }   // a smaller bar leaves more room to the map
+  const first = list.children[0], tenth = list.children[SLOTS - 1];
+  const a = first.getBoundingClientRect(), b = tenth.getBoundingClientRect();
+  root.setProperty("--inv-shift", `${((a.left + b.right) / 2 - innerWidth / 2) / z}px`);
+}
 function renderInventory() {                         // the first slot (against the edge) is what is carried in the hand
   if (dragging) return;                            // do not re-render while dragging
   const icon = t => animalIconHTML(t) || ICONS[t] || RECIPE_ICON[t] || "?";   // live animals: their map drawing
@@ -97,11 +124,14 @@ function renderInventory() {                         // the first slot (against 
       title="${r ? `${RESOURCE_NAME[r.type] || r.type}: ${r.amount} · ` : ""}${inBasket ? `${(RESOURCE_NAME[basketType] || "basket").toLowerCase()} · Ctrl+${key}` : `key ${key}`}"><span class="keyHint">${key}</span>` +
       (r ? `${icon(r.type)}<span class="qty">${r.amount}</span>${isVessel(r.type) ? `<span class="water">💧${r.water || 0}</span>` : ""}${wearBar(r)}${freshBar(r)}${healthBar(r)}` : "") + `</div>`;
   };
+  const beltSlot = (r, k) => `<div class="slot beltSlot" data-zone="belt" data-k="${k}" data-full="${r ? 1 : 0}"
+      title="${r ? `${RESOURCE_NAME[r.type] || r.type} · ` : "Empty: a tool from the hand · "}${(RESOURCE_NAME[hand.beltType] || "belt").toLowerCase()} · key ${BELT_KEYS[k].toUpperCase()}"><span class="keyHint">${BELT_KEYS[k].toUpperCase()}</span>` +
+      (r ? `${icon(r.type)}${wearBar(r)}` : "") + `</div>`;
+  const belt = beltSlots().length ? `<div class="beltSlots">${beltSlots().map(beltSlot).join("")}</div>` : "";
   const extra = inventory.length > SLOTS ? `<div class="basketSlots">${inventory.slice(SLOTS).map((r, k) => slot(r, SLOTS + k)).join("")}</div>` : "";
-  $("inventory").innerHTML = handSlot + `<div class="slotList">` + inventory.slice(0, SLOTS).map(slot).join("") + extra + `</div>` +
+  $("inventory").innerHTML = handSlot + belt + `<div class="slotList">` + inventory.slice(0, SLOTS).map(slot).join("") + extra + `</div>` +
     `<div class="slot basketButton" id="basketButton" hidden></div>`;
-  const bs = document.querySelector("#inventory .basketSlots");   // the row is centered with the basket's slots: the containers follow
-  document.documentElement.style.setProperty("--inv-shift", bs ? `${-(bs.offsetWidth + 14) / 2}px` : "0px");
   renderBasketButton();
+  fitInventoryBar();
   renderWorkshop(); renderContainers();
 }

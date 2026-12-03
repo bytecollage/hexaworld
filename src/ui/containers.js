@@ -8,6 +8,7 @@ let openChestRef = null;
 // zone → its slot list (null if it is not open now)
 function zoneList(z) {
   if (z === "inv") return inventory;
+  if (z === "belt") return hand.belt ?? null;
   if (z === "house") return player.inside?.storage ?? null;
   if (z === "chest") return openChestRef?.storage ?? null;
   if (z === "cage") return openCageRef?.storage ?? null;

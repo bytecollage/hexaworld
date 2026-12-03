@@ -1,7 +1,7 @@
 // Axe: chops trees and can be thrown at animals.
 defineItem({
   burns: true,                                     // wood, fiber or hide: a spreading fire burns it (lying on the ground)
-  tool: { verbs: ["chop", "throw", "strike"], wear: 0.04, reach: 4.5, strike: 50, dropped: "groundAxe" },
+  tool: { belt: true, verbs: ["chop", "throw", "strike"], wear: 0.04, reach: 4.5, strike: 50, dropped: "groundAxe" },
   id: "axe", name: "Axe",
   recipe: {
     group: "tools",

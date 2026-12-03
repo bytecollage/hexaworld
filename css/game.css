@@ -194,10 +194,15 @@ footer.inventory .slotList { display: flex; gap: 8px; }
 /* the basket: its 5 slots right after the 10 of the inventory, the whole row centered (the container rows move by the same
    amount, --inv-shift, so they still line up with the 10), and its icon with the wear bar at the right end of the bar */
 .basketSlots { position: relative; margin-left: 6px; display: flex; gap: 8px; }
-.containerRow { transform: translateX(var(--inv-shift, 0px)); }
+.containerRow { transform: translateX(var(--inv-shift, 0px)); zoom: var(--bar-zoom, 1); }
+footer.inventory { zoom: var(--bar-zoom, 1); }   /* drawn smaller only when the bar's slots do not fit (fitInventoryBar) */
 .basketSlots::before { content: ""; position: absolute; left: -8px; top: 6px; bottom: 6px; width: 2px; border-radius: 1px; background: #8a6a3c; }
 #inventory .slot.basketSlot { border-color: #8a6a3c; background: linear-gradient(#2c2620, #211c17); }
 #inventory .slot.basketSlot .keyHint { color: #8a6a3c; }
+/* the tool belt: its slots right of the hand (src/player/belt.js); the row moves right when they would cover it */
+.beltSlots { position: absolute; left: 74px; top: 9px; display: flex; gap: 8px; }
+#inventory .slot.beltSlot { border-color: #7a5a34; background: linear-gradient(#2a241e, #1e1a15); }
+#inventory .slot.beltSlot .keyHint { color: #b08850; }
 #inventory .basketButton { position: absolute; right: 12px; top: 9px; border-color: #8a6a3c; cursor: default; }
 #inventory .basketButton[hidden] { display: none; }
 canvas.clickable { cursor: pointer; }   /* over a house or a chest */

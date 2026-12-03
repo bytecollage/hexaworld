@@ -1,7 +1,7 @@
 // Spear: thrown at land animals and birds on the ground up to 7 cells away, and at fish in the sea.
 defineItem({
   burns: true,                                     // wood, fiber or hide: a spreading fire burns it (lying on the ground)
-  tool: { verbs: ["shoot", "fish"], wear: 0.025, reach: 7, hit: 0.65, length: 0.55 },
+  tool: { belt: true, verbs: ["shoot", "fish"], wear: 0.025, reach: 7, hit: 0.65, length: 0.55 },
   id: "spear", name: "Spear",
   recipe: {
     group: "tools",

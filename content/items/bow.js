@@ -6,7 +6,7 @@
 //   - register it again in content/registry.js and update BEHAVIOR.md (workshop, wear) and the element map.
 // Bow and arrows: shoots land animals up to 9 cells away.
 defineItem({
-  tool: { verbs: ["shoot"], wear: 0.025, reach: 9 },
+  tool: { belt: true, verbs: ["shoot"], wear: 0.025, reach: 9 },
   id: "bow", name: "Bow and arrows",
   recipe: {
     group: "tools",
