@@ -175,7 +175,7 @@ function updateTrees() {                      // growth, bushes, rotten fruit an
     const sp = DEF[f.type].sprouts, plant = sp?.plant;     // fruit → fruit tree, pine cone → pine, coconut → palm (on sand)
     const ground = sp && terrain(f.i) === sp.ground;
     if (sp?.crop) {                                         // seeds: a crop plant, chosen now (crops.js)
-      if (ground && hash(f.sem, 400) < SPROUT_PROB * sp.chance && objs(f.i).length < MAX_PER_CELL) { const n = newCrop(f.i, "wild", hash(f.sem, 401)); if (n) { n.ox = f.ox; n.oy = f.oy; } }
+      if (sowsOn(f.i) && hash(f.sem, 400) < SPROUT_PROB * sp.chance && objs(f.i).length < MAX_PER_CELL) { const n = newCrop(f.i, "wild", hash(f.sem, 401)); if (n) { n.ox = f.ox; n.oy = f.oy; } }
       return false;
     }
     if (plant && DEF[plant] && hash(f.sem, 400) < SPROUT_PROB * sp.chance && ground && objs(f.i).length < MAX_PER_CELL && !(TREES.has(plant) && shaded(f.i))) {   // coconuts: 16%

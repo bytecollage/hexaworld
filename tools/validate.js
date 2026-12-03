@@ -6,12 +6,12 @@ const { parseRequires, meetsRequires, requiresNames } = require("../src/registry
 const data = extract();
 const groups = ["fauna", "flora", "item", "feature", "structure", "terrain", "biome", "knowledge"];
 const fields = {
-  fauna: "alert animalZone asTarget bigCarcass bones breed butcher carcassPlants chasesOff defense disperses feathers fleeing flies followsMother grab grows hide home homeLost hunt immigrates immigration leavesCarcass life live meat migrates nearPlayer needs nightRest onBorn onSeasonStart pollinates provoke restsByDay spawn speed step swimSpeed tags takesOff update wait walk zone",
+  fauna: "alert animalZone asTarget throughFences bigCarcass bones breed butcher carcassPlants chasesOff defense disperses feathers fleeing flies followsMother grab grows hide home homeLost hunt immigrates immigration leavesCarcass life live meat migrates nearPlayer needs nightRest onBorn onSeasonStart pollinates provoke restsByDay spawn speed step swimSpeed tags takesOff update wait walk zone",
   flora: "accepts berries browse chart crop pointers restsInWinter driesInWinter food fromRot fuel noFire self harvest hosts icon layer leaf movedByHouse place plantable pollinated sapling spreads springSeeds strip testPlacement tree",
   item: "accepts animalPart baitPriority burns cooks dries teaches food fuel noFire plant self spoils fuelPriority groundName grovePlacement harvest icon layer materials movedByHouse outcropPlacement place pointers recipe rot sprouts tool",
   feature: "accepts chart layer outcrop",
   structure: "accepts build burns hoverable pointers recipe recover shelter station storage tool",
-  terrain: "beach buildable color cost fertile floods inland land level scoop shade shallow walk water",
+  terrain: "beach buildable color cost fertile tilled floods inland land level scoop shade shallow walk water",
   biome: "carcassPlants default noise seasons terrains water waterSources",
   knowledge: "icon todo hint reachedBy",
 };
@@ -38,10 +38,10 @@ const nestedFields = {
   chasesOff: "ids radius",
   provoke: "radius times charge warn attacks kills reach",
   asTarget: "hit axeOnLand",
-  food: "units preference from overgrazing whole",
+  food: "units preference from overgrazing whole crop",
   harvest: "gives time ready amount take knife remove stack also",
   "harvest.also": "gives amount when",
-  crop: "gives amount grows seasons weight found",
+  crop: "gives amount grows seasons weight found bites",
   dries: "into days",
   storage: "slots cap dries say",
   strip: "gives amount adultAmount time rest",
@@ -56,7 +56,8 @@ const nestedFields = {
   outcropPlacement: "count",
   sprouts: "plant crop ground chance",
   recipe: "group text cost time order requires station container belt lasts placement hidden",
-  build: "placement requires tools text label cost time order group hidden station",
+  build: "placement requires tools text label cost time order group hidden station upgrade",
+  "build.upgrade": "requires cost label text icon",
   station: "traits reach name workTools lit hiddenAway",
   pointers: "on lines leadsTo carrying reach once wait when",
   self: "uses say water empty refuse food heal sick quench cooked",

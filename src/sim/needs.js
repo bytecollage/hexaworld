@@ -42,7 +42,7 @@ function updateWithNeeds(a, dt) {           // returns true if it already took c
     if (a.action.subtract <= 0) {
       if (a.action.type === "drink") { a.thirst = 0; a.drinks++; }
       else if (foodAt(a.action.cell, a.action.diet || needs.diet)?.type === "trap") { capture(a, foodAt(a.action.cell, a.action.diet || needs.diet)); return true; }
-      else if (eatAt(a.action.cell, a.action.diet || needs.diet)) { a.hunger = 0; a.meals++; a.lastMeal = gameDay(); }
+      else if (eatAt(a.action.cell, a.action.diet || needs.diet, a)) { a.hunger = 0; a.meals++; a.lastMeal = gameDay(); }
       a.action = null; a.wait = 1 + rnd() * 2;
     }
     return true;

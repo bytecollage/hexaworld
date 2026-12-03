@@ -3,13 +3,18 @@
 //  generic item: the plant a seed becomes is chosen when it sprouts, at random among the crops of the biome, weighted by
 //  `crop.weight`. A crop plant counts its growth in days (`o.grown`, since `o.growAt`) and grows only in its
 //  `crop.seasons`, at the pace of how it was sown (`o.how`): "wild" (born by itself), "field" (sown by the character on
-//  free grassland: slower, it gives less). Until it has grown RECOGNIZE of its days it is drawn as an unknown sprout;
+//  free grassland: slower, it gives less), "plot" (in a garden plot, src/player/garden.js: full pace, but only while the
+//  plot is watered). Until it has grown RECOGNIZE of its days it is drawn as an unknown sprout;
 //  the first time the character sees one grown enough it says what it is and earns its badge. When ripe it is harvested
 //  (crop.amount, plus seeds); a ripe one nobody harvests goes to seed after SEED_DAYS: it is gone and drops seeds
 //  around, which may sprout later (the wild crops keep themselves).
 // =====================================================================================
 const RECOGNIZE = 0.35, SEED_DAYS = 8;               // share of its growth when it is recognized; days ripe before it goes to seed
-const CROP_PACE = { wild: 1, field: 0.6 };            // growth per day by how it was sown (field: free grassland, only the rain)
+const CROP_PACE = { wild: 1, field: 0.6, plot: 1 };   // growth per day by how it was sown (field: free grassland, only the rain; plot: while watered)
+const PLOT_WET_DAYS = 1;                              // a watered garden plot stays wet this long (the rain wets them all)
+const sowsOn = i => terrainHas(terrain(i), "fertile") || terrainHas(terrain(i), "tilled");   // where seeds sprout: grassland or a garden plot
+const howOn = i => terrainHas(terrain(i), "tilled") ? "plot" : null;   // a seed sprouting in a garden plot grows as the plot's
+const plotWet = (i, now = gameDay()) => !!rainAt(now) || (world.plots?.get(i)?.wetUntil ?? -Infinity) > now;
 const SAY_SOW = { seeds: ["I sowed some seeds: I wonder what will grow", "Seeds in the ground… let's see what comes up", "Sown. Something will sprout here"] };
 const cropDef = o => DEF[o?.type]?.crop ?? null;
 const cropShare = o => Math.min(1, (o.grown || 0) / cropDef(o).grows);
@@ -24,9 +29,9 @@ function pickCrop(r) {                                // a crop of this biome, a
   for (const d of all) { x -= d.crop.weight; if (x < 0) return d.id; }
   return all[all.length - 1]?.id ?? null;
 }
-function newCrop(i, how, r) {                         // a seed sprouts in cell i: the crop is chosen now
+function newCrop(i, how, r) {                         // a seed sprouts in cell i: the crop is chosen now (in a garden plot it grows as the plot's)
   const type = pickCrop(r); if (!type) return null;
-  const o = addObject(i, type, { grown: 0, growAt: gameDay(), how });
+  const o = addObject(i, type, { grown: 0, growAt: gameDay(), how: howOn(i) ?? how });
   return o;
 }
 function cropAmount(o) {                              // what a ripe one gives: wild ones and fields less
@@ -42,7 +47,7 @@ function updateCrops() {
     const c = cropDef(o);
     if (o.grown === undefined) { o.grown = hash(o.sem, 752) * c.grows; o.how = "wild"; o.growAt = now; }   // placed when the world was made: at any stage
     const dt = Math.max(0, now - (o.growAt ?? now)); o.growAt = now;
-    if (!cropRipe(o) && c.seasons.includes(s)) o.grown += dt * (CROP_PACE[o.how] ?? 1);
+    if (!cropRipe(o) && c.seasons.includes(s) && (o.how !== "plot" || plotWet(o.i, now))) o.grown += dt * (CROP_PACE[o.how] ?? 1);
     if (!cropRipe(o)) return true;
     o.ripeAt ??= now;
     if (now - o.ripeAt < SEED_DAYS) return true;
@@ -53,6 +58,15 @@ function updateCrops() {
     }
     return false;
   });
+}
+// ---- animals eat crops (`food: { crop: true }` and the plant in their diet, src/sim/food.js): a sprout is gone at the first
+//      bite, a grown one after `crop.bites` (default 1; a pumpkin 3). A rabbit or small mammal eating one in a garden plot is
+//      the gardenRaided experience (it opens the woven fence, src/player/garden.js)
+function cropBitten(o, a) {
+  o.bites = (o.bites || 0) + 1;
+  if (cropKnown(o) && o.bites < (cropDef(o).bites || 1)) return;
+  removeObject(o);
+  if (a && SPECIES[a.type]?.throughFences && o.how === "plot" && player.i >= 0 && !world.testMap && !known.has("gardenRaided")) learn("gardenRaided");
 }
 // ---- the character recognizes the crops it comes near (slow systems): "A carrot!" and its badge
 function watchCrops() {

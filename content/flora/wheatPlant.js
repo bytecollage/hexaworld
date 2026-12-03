@@ -5,6 +5,7 @@ defineFlora({
   id: "wheatPlant",
   name: "Wheat plant",
   layer: "low",
+  food: { crop: true, preference: 1 },               // animals eat it before wild food (their diets name it; src/sim/crops.js, cropBitten)
   movedByHouse: true,
   crop: { gives: "grainHeads", amount: [2, 3], grows: 6, seasons: [0, 1], weight: 2,   // days of growth, in those seasons
           found: ["Wheat!", "This is wheat: grain heads", "Wheat growing wild"] },

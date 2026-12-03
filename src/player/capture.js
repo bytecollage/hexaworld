@@ -234,8 +234,8 @@ const seedOf = t => (t && DEF[t]?.sprouts && (DEF[t].sprouts.crop || DEF[DEF[t].
 function sow(t, i) {
   const sp = seedOf(t);
   if (!sp || amountOf(t) === 0) return;
-  if (terrain(i) !== sp.ground || world.outcropAt[i] >= 0 || objs(i).length >= MAX_PER_CELL) { notify(sp.ground !== biome().terrains.inland ? `${an(DEF[sp.plant].name.toLowerCase(), "A")} only grows on ${sp.ground}` : "I cannot sow it here (it needs free grassland)"); return; }
-  if (sp.crop) {                                       // seeds: what grows is chosen when it sprouts (src/sim/crops.js); on free grassland, slowly
+  if ((sp.crop ? !sowsOn(i) : terrain(i) !== sp.ground) || world.outcropAt[i] >= 0 || objs(i).length >= MAX_PER_CELL) { notify(sp.crop ? "Seeds need free grassland or a garden plot" : sp.ground !== biome().terrains.inland ? `${an(DEF[sp.plant].name.toLowerCase(), "A")} only grows on ${sp.ground}` : "I cannot sow it here (it needs free grassland)"); return; }
+  if (sp.crop) {                                       // seeds: what grows is chosen when it sprouts (src/sim/crops.js); on free grassland slowly, in a garden plot while watered
     if (!newCrop(i, "field", Math.random())) return;
     spend(t, 1); renderInventory();
     notify(SAY_SOW.seeds); return;

@@ -46,7 +46,7 @@ function plantPosts(cells, type) {
     if (!canPlaceAt(c)) continue;
     if (!canBuild(type)) { notify(hasMaterials(BUILDS[type]) ? cannotMake(BUILDS[type]) : `I need ${recipeText({ cost: BUILDS[type].cost })} for each post`); buildMode = null; renderWorkshop(); break; }
     payBuild(type);
-    const o = addObject(c, type, { builtAt: gameDay(), wear: 0 });
+    const o = addObject(c, type, { builtAt: gameDay(), wear: 0, ...(type === "fence" && BUILDS.fence.upgraded ? { woven: true } : {}) });   // woven once learned (garden.js)
     world.fenceAt.set(c, o); n++;
     pushOut(c);
   }

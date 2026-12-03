@@ -5,6 +5,7 @@ defineFlora({
   id: "eggplantPlant",
   name: "Eggplant plant",
   layer: "low",
+  food: { crop: true, preference: 1 },               // animals eat it before wild food (their diets name it; src/sim/crops.js, cropBitten)
   movedByHouse: true,
   crop: { gives: "eggplant", amount: [2, 2], grows: 6, seasons: [1], weight: 1.5,   // days of growth, in those seasons
           found: ["An eggplant!", "Eggplants! Look at that purple", "That is an eggplant"] },

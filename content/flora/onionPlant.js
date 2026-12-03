@@ -5,6 +5,7 @@ defineFlora({
   id: "onionPlant",
   name: "Onion plant",
   layer: "low",
+  food: { crop: true, preference: 1 },               // animals eat it before wild food (their diets name it; src/sim/crops.js, cropBitten)
   movedByHouse: true,
   crop: { gives: "onion", amount: [2, 3], grows: 6, seasons: [0, 1, 2], weight: 2,   // days of growth, in those seasons
           found: ["An onion!", "Onions! I can smell them", "Those hollow leaves… an onion"] },

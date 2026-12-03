@@ -5,8 +5,9 @@ defineFlora({
   id: "pumpkinPlant",
   name: "Pumpkin plant",
   layer: "low",
+  food: { crop: true, preference: 1 },               // animals eat it before wild food (their diets name it; src/sim/crops.js, cropBitten)
   movedByHouse: true,
-  crop: { gives: "pumpkin", amount: [1, 1], grows: 8, seasons: [1, 2], weight: 1.5,   // days of growth, in those seasons
+  crop: { gives: "pumpkin", amount: [1, 1], grows: 8, seasons: [1, 2], weight: 1.5, bites: 3,   // days of growth (a grown pumpkin takes 3 bites to eat), in those seasons
           found: ["A pumpkin!", "A pumpkin vine!", "That is a pumpkin growing there"] },
   harvest: { gives: "pumpkin", time: 1.5, ready: o => cropRipe(o), amount: o => cropAmount(o), remove: true,
              also: { gives: "seeds", amount: o => cropSeeds(o) } },   // and some seeds

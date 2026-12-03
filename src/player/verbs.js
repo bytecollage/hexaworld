@@ -14,6 +14,9 @@ const CLICK_VERBS = {
       if (o) { goAndDo(DEF[o.type]?.shelter ? (adjacent(o) ? player.i : doorOf(o)) : approachOf([cell]), { type: "dismantle", o }); return true; }
     }
   },
+  weave({ cell, t }) {
+    if (!t && canWeave(postAt(cell))) { goAndDo(approachOf([cell]), { type: "weave", o: postAt(cell) }); return true; }   // a plain post, once the woven fence is known (garden.js)
+  },
   buildShelter({ cell }) {
     if (placementOf(buildMode) === "shelter") {                                    // house or hut: over several cells
       const h = shelterFootprint(buildMode, cell);
@@ -98,7 +101,7 @@ const CLICK_VERBS = {
     if (placesOnGround(t) && !blockedForPlayer(cell)) { placeFromHand(cell); return true; }   // put on the ground / plant, in that cell
   },
   sow({ cell, t }) {
-    if (seedOf(t) && canPlaceAt(cell) && !blockedForPlayer(cell) && terrain(cell) === seedOf(t).ground) {   // fruit, pine cone, coconut: sow it there
+    if (seedOf(t) && canPlaceAt(cell) && !blockedForPlayer(cell) && (seedOf(t).crop ? sowsOn(cell) : terrain(cell) === seedOf(t).ground)) {   // fruit, pine cone, coconut, seeds: sow it there
       goAndDo(approachOf([cell]), { type: "sow", i: cell, what: t }); return true;
     }
   },
@@ -111,10 +114,15 @@ const CLICK_VERBS = {
   dig({ cell, t }) {
     if (enables(t, "dig")) {                                                      // shovel: dig up small plants
       if (objs(cell).some(diggable)) { goAndDo(cell, { type: "dig", i: cell }); return true; }
+      if (canDigPlot(cell)) { goAndDo(approachOf([cell]) ?? cell, { type: "digPlot", i: cell }); return true; }   // free grass, once seeds are known: a garden plot (garden.js)
       if (objs(cell).some(o => TREES.has(o.type) && o.fellAt === undefined)) { notify("My shovel is only good for small plants"); return true; }
     }
   },
   fill({ cell, t }) {
+    if (enables(t, "fill") && terrainHas(terrain(cell), "tilled")) {             // jar or canteen on a garden plot: water it (garden.js)
+      if (!(hand.item?.water > 0)) { notify(SAY_GARDEN.empty); return true; }
+      goAndDo(approachOf([cell]) ?? cell, { type: "waterPlot", i: cell }); return true;
+    }
     if (enables(t, "fill") && DEF[t].tool.scoops && TERRAIN[terrain(cell)]?.scoop) {   // jar on mud: scoop it (5 mud; not the canteen)
       goAndDo(approachOf([cell]) ?? cell, { type: "scoop", i: cell }); return true;
     }
@@ -234,16 +242,16 @@ const ACTION_HELP = {
     strip: { targets: (d, kind) => kind === "flora" && !!d.strip, does: "strip", result: "branches" },
     dismantle: { targets: (d, kind) => kind === "structure" && !!d.accepts?.dismantle, does: "dismantle", result: "recovers materials" },
     mine: { targets: (d, kind) => kind === "feature" && !!d.accepts?.mine, does: "mine", result: "stones" },
-    dig: { targets: (d, kind) => kind === "flora" && !!d.plantable, does: "dig", result: "a sapling" },
+    dig: { targets: (d, kind) => kind === "flora" && !!d.plantable, also: data => data.terrain.filter(t => t.fertile).map(t => t.id), does: "dig (free grassland, once seeds are known: a garden plot)", result: "a sapling; a garden plot" },
     burn: { targets: (d, kind) => kind === "flora" || (kind === "item" && d.layer === "low" && !!(d.fuel || d.plant)), does: "burn", result: "starts a wildfire" },
-    fill: { also: data => [...new Set(data.biome.map(b => b.water))], does: "fill", result: "fresh water" },
+    fill: { also: data => [...new Set(data.biome.map(b => b.water)), ...data.terrain.filter(t => t.tilled).map(t => t.id)], does: "fill (on a garden plot: water it)", result: "fresh water; a watered plot" },
     strike: { targets: (d, kind) => kind === "fauna" && !!(d.hunt?.struggle || d.hunt?.bitesPlayer), does: "strike it while it attacks you", result: "hurts it; it may let go and run" },
     finishOff: { targets: (d, kind, tag) => kind === "fauna" && tag("stunnable"), does: "finish off a stunned one", result: "meat" },
     harvestBoost: { targets: (d, kind) => !!d.harvest?.knife, does: "gather with it in the hand", result: "more, and quicker" },
   },
   hand: [
     { hand: "seed", targets: (d, kind) => kind === "item" && !!d.sprouts, does: "sow it on free ground", file: "src/player/capture.js",
-      result: data => data.item.filter(d => d.sprouts).map(d => `${d.id} → ${d.sprouts.plant}`).join(", ") },
+      result: data => data.item.filter(d => d.sprouts).map(d => `${d.id} → ${d.sprouts.plant ?? "a random crop"}`).join(", ") },
     { hand: "sapling", also: () => ["sapling"], does: "replant it", result: "the plant, growing in a day", file: "src/player/capture.js" },
     { hand: "itself", targets: (d, kind) => kind === "structure" && !!d.accepts?.bait, does: "place and bait", result: "catches compatible animals alive", file: "src/player/capture.js" },
     { hand: "hand", kinds: ["item", "flora"], targets: (d, kind) => !!d.harvest, does: "gather", result: "into the inventory", file: "src/player/gathering.js" },
