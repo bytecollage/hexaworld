@@ -26,6 +26,7 @@ function useHandOn(k, z = "inv") {
     if ((z === "inv" ? amountOf(r.type) - (inHand() === r.type ? hand.item.amount : 0) : countIn(now, r.type)) < take) return;
     spendFromList(now, r.type, take);
     giveTo(z, rule.gives, gives);
+    for (const [t, n] of Object.entries(rule.also || {})) { const m = Array.isArray(n) ? n[0] + Math.floor(Math.random() * (n[1] - n[0] + 1)) : n; if (m > 0) giveTo(z, t, m); }   // more besides (threshing: straw)
     if (WEAR_PER_USE[tool]) wearTool(tool);
     if (rule.quench) drink(rule.quench);               // the coconut's water (src/player/body.js)
     notify(rule.say || `I made ${gives} ${name(rule.gives)} from ${take} ${name(r.type)}`);
@@ -58,7 +59,7 @@ function spendFromList(list, type, n) {                // like spend(), but neve
   renderInventory();
 }
 function giveTo(z, type, n) {                          // into that container (what does not fit: the inventory), or the inventory
-  if (z === "inv") { store(type, n); return; }
+  if (z === "inv" || (z === "chest" && isRack(openChestRef) && !driesInto(type))) { store(type, n); return; }   // a rack keeps only what dries
   const rest = addStack(zoneList(z), { type, amount: n });
   if (rest) store(type, rest.amount); else renderInventory();
 }

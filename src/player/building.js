@@ -136,11 +136,11 @@ function placeChest(i, type = "chest") {
   if (!canBuild(type)) { notify(cannotMake(BUILDS[type])); return; }
   if (!canPlaceAt(i)) { notify("It will not fit there: I need a free spot"); return; }
   if (!payBuild(type)) return;
-  const o = addObject(i, type, { storage: Array(CHEST_SLOTS).fill(null), builtAt: gameDay() });
+  const o = addObject(i, type, { storage: Array(DEF[type].storage?.slots ?? CHEST_SLOTS).fill(null), builtAt: gameDay() });
   if (buildMode === type) buildMode = null;
   renderInventory();
   if (o) world.chests.push(o);                         // it wears out in 2 years (durability.js)
-  if (o) { learn(type); notify(SAY.chestDone); openChest(o); }
+  if (o) { learn(type); notify(DEF[type].storage?.say ?? SAY.chestDone); openChest(o); }
 }
 // ---- workbench: a table over 2 cells (the chosen one and a free neighbor, turned the first way that fits)
 function workbenchFootprint(a) {
@@ -182,7 +182,7 @@ function dismantle(o) {
   if (o.removed) return;
   if (o.type === "house" && o.storage.some(Boolean)) { notify("I should empty the house first"); return; }
   if (DEF[o.type]?.shelter && (player.inside === o || player.house === o)) { notify("I have to get out first"); return; }
-  if ((o.type === "chest" || o.type === "cage") && o.storage?.some(Boolean)) { notify(`I should empty the ${o.type} first`); return; }
+  if ((DEF[o.type]?.accepts?.openChest || o.type === "cage") && o.storage?.some(Boolean)) { notify(`I should empty the ${ELEMENT_NAME(o.type).toLowerCase()} first`); return; }
   const mat = { ...DEF[o.type].recover };
   if (o.type === "trap" && o.baitItem) mat[o.baitItem] = (mat[o.baitItem] || 0) + 1;
   const living = o.type === "trap" && o.prey ? [o.prey] : [];   // (a cage has to be emptied first)

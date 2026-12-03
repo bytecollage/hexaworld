@@ -7,10 +7,10 @@ const data = extract();
 const groups = ["fauna", "flora", "item", "feature", "structure", "terrain", "biome", "knowledge"];
 const fields = {
   fauna: "alert animalZone asTarget bigCarcass bones breed butcher carcassPlants chasesOff defense disperses feathers fleeing flies followsMother grab grows hide home homeLost hunt immigrates immigration leavesCarcass life live meat migrates nearPlayer needs nightRest onBorn onSeasonStart pollinates provoke restsByDay spawn speed step swimSpeed tags takesOff update wait walk zone",
-  flora: "accepts berries browse chart restsInWinter driesInWinter food fromRot fuel noFire self harvest hosts icon layer leaf movedByHouse place plantable pollinated sapling spreads springSeeds strip testPlacement tree",
-  item: "accepts animalPart baitPriority burns cooks food fuel noFire plant self spoils fuelPriority groundName grovePlacement harvest icon layer materials movedByHouse outcropPlacement place pointers recipe rot sprouts tool",
+  flora: "accepts berries browse chart pointers restsInWinter driesInWinter food fromRot fuel noFire self harvest hosts icon layer leaf movedByHouse place plantable pollinated sapling spreads springSeeds strip testPlacement tree",
+  item: "accepts animalPart baitPriority burns cooks dries teaches food fuel noFire plant self spoils fuelPriority groundName grovePlacement harvest icon layer materials movedByHouse outcropPlacement place pointers recipe rot sprouts tool",
   feature: "accepts chart layer outcrop",
-  structure: "accepts build burns hoverable pointers recipe recover shelter station tool",
+  structure: "accepts build burns hoverable pointers recipe recover shelter station storage tool",
   terrain: "beach buildable color cost fertile floods inland land level scoop shade shallow walk water",
   biome: "carcassPlants default noise seasons terrains water waterSources",
   knowledge: "icon todo hint reachedBy",
@@ -40,6 +40,8 @@ const nestedFields = {
   asTarget: "hit axeOnLand",
   food: "units preference from overgrazing whole",
   harvest: "gives time ready amount take knife remove stack",
+  dries: "into days",
+  storage: "slots cap dries say",
   strip: "gives amount adultAmount time rest",
   accepts: "burn chop combine mine feed dismantle bait place openCage openChest enter useWorkbench",
   tree: "sway life fallFruit shelter sows fruit fallCount knock crop startFruit minimum",
@@ -54,14 +56,15 @@ const nestedFields = {
   recipe: "group text cost time order requires station container belt lasts placement hidden",
   build: "placement requires tools text label cost time order group hidden station",
   station: "traits reach name workTools lit hiddenAway",
-  pointers: "on lines leadsTo carrying reach once wait",
+  pointers: "on lines leadsTo carrying reach once wait when",
   self: "uses say water empty refuse food heal sick quench cooked",
   shelter: "life decayFrom storage shape",
   terrains: "inland shore shallow medium deep lowland",
   noise: "forest meadow floral",
   carcassPlants: "large small",
   place: "order terrain match chance fallback",
-  "harvest.knife": "more faster",
+  "harvest.knife": "more faster also",
+  "harvest.knife.also": "gives amount when",
   "tool.fill": "amount resource",
   "accepts.burn": "gives amount",
   "accepts.chop": "time material wood fruit amount adultBonus",
@@ -69,7 +72,7 @@ const nestedFields = {
   "accepts.dismantle": "time",
   "accepts.mine": "time gives amount",
   "testPlacement.replace": "ground minWater maxWater",
-  "accepts.combine.*": "take gives amount time say learns doc quench",
+  "accepts.combine.*": "take gives amount time say learns doc quench also",
   "hunt.struggle": "bite preyBite every reach kills",
   "live.needs": "thirst hunger dies",
   seasons: "name icon bg day dusk",
@@ -149,7 +152,7 @@ for (const d of definitions.values()) {
   for (const id of [...list(d.hunt?.preys), ...list(d.needs?.diet), ...list(d.needs?.hungryDiet)]) {
     reference(definitions, id, d.id, "food or prey");
   }
-  for (const id of [d.harvest?.gives, d.sprouts?.plant, d.tree?.fruit, d.tree?.fallFruit, d.pollinates?.flower, d.disperses?.fruit].filter(Boolean)) {
+  for (const id of [d.harvest?.gives, d.harvest?.knife?.also?.gives, d.dries?.into, d.sprouts?.plant, d.tree?.fruit, d.tree?.fallFruit, d.pollinates?.flower, d.disperses?.fruit].filter(Boolean)) {
     reference(definitions, id, d.id, "element");
   }
   for (const p of d.place || []) {
@@ -217,7 +220,15 @@ for (const biome of data.biome) {
   for (const d of data.item) for (const [tool, rule] of Object.entries(d.accepts?.combine || {})) {
     rules.push([rule.gives, () => items.has(d.id) && items.has(tool)]);
     if (rule.learns) check(knowledge.has(rule.learns), `${d.id}: combine learns unknown knowledge ${rule.learns}`);
+    for (const extra of Object.keys(rule.also || {})) rules.push([extra, () => items.has(d.id) && items.has(tool)]);
   }
+  for (const d of data.flora.filter(d => inBiome(d, biome) && d.harvest?.knife?.also)) {   // cut with the knife: something more (grain heads)
+    rules.push([d.harvest.knife.also.gives, () => items.has(d.harvest.gives) && data.item.some(t => items.has(t.id) && t.tool?.verbs?.includes("harvestBoost"))]);
+  }
+  for (const d of data.item.filter(d => d.dries)) {   // hung on a drying rack (src/player/drying.js)
+    rules.push([d.dries.into, () => items.has(d.id) && data.structure.some(s => s.storage?.dries && learned.has(s.id))]);
+  }
+  for (const d of data.item.filter(d => d.teaches)) check(knowledge.has(d.teaches), `${d.id}: teaches unknown knowledge ${d.teaches}`);
   let changed;
   do {
     changed = false;

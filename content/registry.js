@@ -45,14 +45,15 @@ const CONTENT = [
   "items/shovel.js",
   "items/spear.js", "items/bow.js",
   "items/jar.js", "items/canteen.js", "items/roastedMeat.js", "items/roastedFruit.js", "items/pineNuts.js",
+  "items/grainHeads.js", "items/dryGrainHeads.js", "items/grain.js", "items/flour.js", "items/driedMeat.js",
   "items/basket.js",
   "items/backpack.js", "items/toolBelt.js", "items/leatherBelt.js",
   // ---- world features
   "world/nest.js", "world/burrow.js", "world/rockMound.js", "world/monolith.js",
   // ---- structures
-  "structures/campfire.js", "structures/bonfire.js", "structures/trap.js", "structures/cage.js", "structures/fence.js", "structures/gate.js", "structures/chest.js", "structures/house.js", "structures/hut.js", "structures/workbench.js",
+  "structures/campfire.js", "structures/bonfire.js", "structures/trap.js", "structures/cage.js", "structures/fence.js", "structures/gate.js", "structures/chest.js", "structures/dryingRack.js", "structures/house.js", "structures/hut.js", "structures/workbench.js",
   // ---- knowledge (experiences: learned by doing something)
-  "knowledge/crackedCoconut.js", "knowledge/nightOutside.js", "knowledge/drankWater.js", "knowledge/cooking.js", "knowledge/hunting.js",
+  "knowledge/crackedCoconut.js", "knowledge/nightOutside.js", "knowledge/drankWater.js", "knowledge/cooking.js", "knowledge/hunting.js", "knowledge/cutGrain.js", "knowledge/threshing.js",
 ];
 // Classic scripts written during parsing run in order, before main.js (this works when opening index.html from disk).
 for (const f of CONTENT) document.write(`<script src="content/${f}"><\/script>`);

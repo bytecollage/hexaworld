@@ -18,12 +18,18 @@ function refusesBelt(z, r) {                         // only belt tools hang fro
   notify(SAY_BELT.notTool);
   return true;
 }
+function refusesRack(z, r) {                         // a drying rack only takes what dries (src/player/drying.js)
+  if (z !== "chest" || !r || !isRack(openChestRef) || driesInto(r.type)) return false;
+  notify(SAY_RACK.refuse);
+  return true;
+}
 function moveBetween(a, b) {                           // drops a onto b: the same type piles up to b's limit; otherwise they swap (if both fit)
   if (a.z === b.z && a.k === b.k) return;
   const A = readSlot(a.z, a.k), B = readSlot(b.z, b.k);
   if (!A) return;
   if (refusesLive(b.z, A) || refusesLive(a.z, B)) return;   // nor in a swap
   if (refusesBelt(b.z, A) || refusesBelt(a.z, B)) return;
+  if (refusesRack(b.z, A) || refusesRack(a.z, B)) return;
   const capA = capZ(a.z), capB = capZ(b.z);
   if (B && B.type === A.type && !single(A) && !single(B)) {
     const m = Math.min(A.amount, capB - B.amount);
@@ -44,7 +50,7 @@ function storeStack(r) {                          // a whole stack into the inve
 function quickMove(z, k) {                          // double click: to the other side (a container -> inventory; inventory -> the open container)
   const A = readSlot(z, k); if (!A) return;
   const to = z === "inv" || z === "hand" ? openZones()[0] ?? null : "inv";
-  if (!to || refusesLive(to, A) || refusesBelt(to, A)) return;
+  if (!to || refusesLive(to, A) || refusesBelt(to, A) || refusesRack(to, A)) return;
   const moving = { ...A, living: A.living && [...A.living] }, left = addStack(zoneList(to), moving, capZ(to));
   const placed = A.amount - (left ? left.amount : 0);
   if (!placed) { notify(to === "inv" ? "My hands are full: no room left" : "It is full"); return; }

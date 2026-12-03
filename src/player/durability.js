@@ -3,7 +3,7 @@
 //  its inventory slot); structures in the world wear with time and use; the house lasts 5 years and then falls down.
 // =====================================================================================
 const WEAR_PER_USE = Object.create(null);
-const LIFE_DAYS = { fence: 3 * YEAR_DAYS, gate: 3 * YEAR_DAYS, cage: 2 * YEAR_DAYS, chest: 2 * YEAR_DAYS, workbench: 2 * YEAR_DAYS, bonfire: 4 * YEAR_DAYS };   // days a structure lasts standing in the world (in years: fence and gate 3, cage, chest and workbench 2, bonfire 4)
+const LIFE_DAYS = { fence: 3 * YEAR_DAYS, gate: 3 * YEAR_DAYS, cage: 2 * YEAR_DAYS, chest: 2 * YEAR_DAYS, dryingRack: 2 * YEAR_DAYS, workbench: 2 * YEAR_DAYS, bonfire: 4 * YEAR_DAYS };   // days a structure lasts standing in the world (in years: fence and gate 3, cage, chest, drying rack and workbench 2, bonfire 4)
 const HOUSE_LIFE = 5 * YEAR_DAYS, HOUSE_DECAY_FROM = 4 * YEAR_DAYS;          // the house: 5 years; signs of decay from the 4th
 const basketLife = () => (RECIPES.find(r => r.id === basketType)?.lasts ?? 0.5) * YEAR_DAYS;   // the carried container: basket half a year, backpack one
 const basketWear = () => basket ? Math.min(1, (gameDay() - basketMadeAt) / basketLife()) : 0;
@@ -71,7 +71,7 @@ function breakDown(o) {                               // a worn-out structure fa
   if (o.type === "cage") for (const r of (o.storage || []).filter(Boolean)) {   // broken: its animals escape; their food and water stay on the ground
     if (r.living) for (const v of r.living) freeIndividual(v, o.i); else dropStack(o.i, r);
   }
-  if (o.type === "chest") {                           // broken: what it held is left on the ground, in its cell and around it
+  if (DEF[o.type]?.accepts?.openChest) {              // a chest or a drying rack, broken: what it held is left on the ground, in its cell and around it
     removeObject(o);
     for (const r of (o.storage || []).filter(Boolean)) { if (r.living) for (const v of r.living) freeIndividual(v, o.i); else dropStack(o.i, r); }
   }
@@ -82,7 +82,7 @@ function breakDown(o) {                               // a worn-out structure fa
   if (o.cells) for (const c of o.cells) world.houseAt.delete(c);   // the workbench: its 2 cells
   if (o.type === "workbench") renderWorkshop();
   if (near) notify(o.type === "cage" && o.storage?.some(r => r?.living) ? "The cage fell apart: my animals escaped"
-    : o.type === "chest" && o.storage?.some(Boolean) ? "My chest fell apart! My things are lying on the ground" : `The ${DEF[o.type].name.toLowerCase()} fell apart`);
+    : DEF[o.type]?.accepts?.openChest && o.storage?.some(Boolean) ? `My ${DEF[o.type].name.toLowerCase()} fell apart! My things are lying on the ground` : `The ${DEF[o.type].name.toLowerCase()} fell apart`);
 }
 function freeIndividual(ind, i) {                     // a captive animal escapes into the wild
   const [x, y] = toPixel(...world.cells[i]);

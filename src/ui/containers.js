@@ -35,7 +35,7 @@ function containerSlot(z, r, k) {
   const icon = t => animalIconHTML(t) || ICONS[t] || RECIPE_ICON[t] || "?";   // live animals: their map drawing
   return `<div class="slot" data-zone="${z}" data-k="${k}" data-full="${r ? 1 : 0}"
       title="${r ? `${RESOURCE_NAME[r.type] || r.type}: ${r.amount} · drag it (or double click)` : "empty"}">` +
-    (r ? `${icon(r.type)}<span class="qty">${r.amount}</span>${isVessel(r.type) ? `<span class="water">💧${r.water || 0}</span>` : ""}${wearBar(r)}${freshBar(r)}${healthBar(r)}` : "") + `</div>`;
+    (r ? `${icon(r.type)}<span class="qty">${r.amount}</span>${isVessel(r.type) ? `<span class="water">💧${r.water || 0}</span>` : ""}${wearBar(r)}${freshBar(r)}${healthBar(r)}${z === "chest" && isRack(openChestRef) ? dryBar(r) : ""}` : "") + `</div>`;
 }
 function renderContainers() {                           // no close button: a click on the map (or Esc, or walking away) closes them
   if (dragging) return;
@@ -44,11 +44,11 @@ function renderContainers() {                           // no close button: a cl
   for (const z of openZones()) {
     const list = zoneList(z);
     const home = z === "house" ? player.inside : null, cage = z === "cage" ? openCageRef : null, chest = z === "chest" ? openChestRef : null;   // house or hut; cage; chest
-    const name = home ? DEF[home.type].name : cage ? "Cage: live animals, their food and jars of water" : "Chest";
+    const name = home ? DEF[home.type].name : cage ? "Cage: live animals, their food and jars of water" : isRack(chest) ? `${DEF[chest.type].name}: what is hung here dries (not while it rains)` : DEF[chest.type].name;
     const worn = cage || home || chest, life = 1 - Math.min(1, worn.wear || 0);   // cages and chests (2 years), the house (5) and the hut (1) wear out
-    const days = home ? DEF[home.type].shelter.life * life : LIFE_DAYS[z] * life;
+    const days = home ? DEF[home.type].shelter.life * life : LIFE_DAYS[(cage || chest).type] * life;
     const leave = home ? ` · click outside to leave` : ` · click elsewhere to close`;
-    const badge = `<div class="slot containerIcon" title="${name} · ${Math.max(0, Math.ceil(days))} days of use left${leave} (Esc)">${RECIPE_ICON[home ? home.type : z]}<span class="life" style="width:${Math.round(44 * life)}px"></span></div>`;
+    const badge = `<div class="slot containerIcon" title="${name} · ${Math.max(0, Math.ceil(days))} days of use left${leave} (Esc)">${RECIPE_ICON[worn.type]}<span class="life" style="width:${Math.round(44 * life)}px"></span></div>`;
     let sleep = "";
     if (home) {
       const night = currentPhase().name !== "Day";

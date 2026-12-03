@@ -204,6 +204,7 @@ function rememberPickables(sorted) {
     else if (DEF[o?.type]?.shelter) continue;                               // a house or hut is picked by its cells
     else if (it.a) { h = BIG.has(it.a.type) || SPECIES[it.a.type].hunt ? 0.7 : 0.4; w = 0.35; }
     else if (o?.type === "chest") { h = 0.36; w = 0.3; }                      // a low box: just its drawing
+    else if (isRack(o)) { h = 0.75; w = 0.38; }                               // the drying rack: its poles and what hangs from them
     else if (o?.type === "trap") { h = 0.4; w = 0.26; }                       // a small box of sticks
     else if (o?.type === "cage") { h = 0.8; w = 0.42 + 0.06 * ((o.storage?.length || 5) - 5); }   // the cage with its roof (longer with more slots)
     pickables.push({ it, x0: it.p[0] - scl * w, x1: it.p[0] + scl * w, y0: it.p[1] - tall * h, y1: it.p[1] + scl * 0.12 });

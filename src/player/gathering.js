@@ -35,6 +35,8 @@ function harvestAtNow(i) {                           // gathers everything harve
     if (!hasRoom(h.gives)) { full = true; continue; }   // does not fit: stays on the ground
     const knife = h.knife && enables(inHand(), "harvestBoost");        // e.g. tall grass cut with the knife: more of it
     sum(h.gives, Math.round(h.amount(o) * (knife ? h.knife.more : 1)));
+    const also = knife && h.knife.also;                  // something more with the knife (tall grass gone to seed: grain heads)
+    if (also && (!also.when || also.when(o))) sum(also.gives, also.amount[0] + Math.floor(Math.random() * (also.amount[1] - also.amount[0] + 1)));
     if (knife) wearTool(inHand());
     if (o.wear) keepWear(h.gives, o.wear);               // e.g. the thrown axe keeps its wear
     if (h.remove) removeObject(o); else h.take(o);
