@@ -136,11 +136,12 @@ function placeChest(i, type = "chest") {
   if (!canBuild(type)) { notify(cannotMake(BUILDS[type])); return; }
   if (!canPlaceAt(i)) { notify("It will not fit there: I need a free spot"); return; }
   if (!payBuild(type)) return;
-  const o = addObject(i, type, { storage: Array(DEF[type].storage?.slots ?? CHEST_SLOTS).fill(null), builtAt: gameDay() });
+  const opens = !!DEF[type].accepts?.openChest;         // a chest or a drying rack; otherwise just a thing standing there (the scarecrow)
+  const o = addObject(i, type, { ...(opens ? { storage: Array(DEF[type].storage?.slots ?? CHEST_SLOTS).fill(null) } : {}), builtAt: gameDay(), wear: 0 });
   if (buildMode === type) buildMode = null;
   renderInventory();
-  if (o) world.chests.push(o);                         // it wears out in 2 years (durability.js)
-  if (o) { learn(type); notify(DEF[type].storage?.say ?? SAY.chestDone); openChest(o); }
+  if (o && opens) world.chests.push(o);                 // it wears out in 2 years (durability.js)
+  if (o) { learn(type); notify(DEF[type].storage?.say ?? (opens ? SAY.chestDone : `The ${DEF[type].name.toLowerCase()} is up`)); if (opens) openChest(o); }
 }
 // ---- workbench: a table over 2 cells (the chosen one and a free neighbor, turned the first way that fits)
 function workbenchFootprint(a) {

@@ -244,6 +244,8 @@ Every species, plant, item, world feature and structure is **one file** that cal
 | `disperses.seeds` | Fauna (parrot): share of the drops that are seeds instead of `disperses.fruit`. |
 | `food.crop`, `crop.bites` | Flora (crop plants): eaten by the species whose diet names it (`eatAt` → `cropBitten`, crops.js): a sprout at once, a grown one after `bites` (default 1). |
 | `throughFences` | Fauna: slips through a plain fence (rabbits, small mammals: their zone is `smallLandZone`, species.js). |
+| `raids` | Fauna: the experience it teaches when it eats a crop in a garden plot (`cropBitten`; rabbits and small mammals `gardenRaided`, crows `crowsRaid`). |
+| `scares: { birds }` | Structures: crows do not land within that many reference cells (the scarecrow; listed in `world.scarers` by `addObject`; content/fauna/crow.js). A build with placement `"chest"` and no `accepts.openChest` is just placed (no slots). |
 | `build.upgrade: { requires, cost, label, text, icon }` | Builds: once `requires` is known, the build takes that cost, label, text and icon (`applyUpgrades`, garden.js, from `renderWorkshop`): the woven fence. |
 | `tilled` (terrain) | The garden plot's ground (`soil`): seeds sprout on it as `"plot"` crops; not `fertile`, so grass does not spread onto it. |
 | `tool.belt` / `recipe.belt` | Items: `tool.belt: true` lets it hang from the tool belt; a recipe with `belt: n` makes a belt of `n` slots (src/player/belt.js). |

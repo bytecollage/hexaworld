@@ -4,7 +4,7 @@
 const SEED_HEADS_FROM = 1.5, SEED_HEADS_TO = 3;     // in seasons from the start of the year: the middle of summer … the end of autumn
 const seedHeadsOn = o => {
   const y = (gameDay() % YEAR_DAYS) / SEASON_DAYS;
-  return o.food > 0 && y >= SEED_HEADS_FROM + 0.3 * hash(o.i, 710) && y < SEED_HEADS_TO;
+  return o.food > 0 && y >= SEED_HEADS_FROM + 0.3 * hash(o.i, 710) && y < SEED_HEADS_TO && !(gameDay() - (o.pecked ?? -Infinity) < SEASON_DAYS);   // crows peck them off
 };
 defineFlora({
   restsInWinter: true,                              // it does not grow in winter: it waits for spring

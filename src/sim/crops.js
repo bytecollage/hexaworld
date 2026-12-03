@@ -60,13 +60,14 @@ function updateCrops() {
   });
 }
 // ---- animals eat crops (`food: { crop: true }` and the plant in their diet, src/sim/food.js): a sprout is gone at the first
-//      bite, a grown one after `crop.bites` (default 1; a pumpkin 3). A rabbit or small mammal eating one in a garden plot is
-//      the gardenRaided experience (it opens the woven fence, src/player/garden.js)
+//      bite, a grown one after `crop.bites` (default 1; a pumpkin 3). A species with `raids` eating one in a garden plot
+//      teaches that experience (rabbits and small mammals: gardenRaided, the woven fence; crows: crowsRaid, the scarecrow)
 function cropBitten(o, a) {
   o.bites = (o.bites || 0) + 1;
   if (cropKnown(o) && o.bites < (cropDef(o).bites || 1)) return;
   removeObject(o);
-  if (a && SPECIES[a.type]?.throughFences && o.how === "plot" && player.i >= 0 && !world.testMap && !known.has("gardenRaided")) learn("gardenRaided");
+  const k = a && SPECIES[a.type]?.raids;
+  if (k && o.how === "plot" && player.i >= 0 && !world.testMap && !known.has(k)) learn(k);
 }
 // ---- the character recognizes the crops it comes near (slow systems): "A carrot!" and its badge
 function watchCrops() {

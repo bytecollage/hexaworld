@@ -6,7 +6,8 @@ defineFauna({
   tags: ["huntable", "stunnable", "catchable", "smallPrey"],
   hide: 1, bones: 1,                                // given when its meat is cut
   live: { icon: "🐇", name: "Live rabbit", diet: ["grass", "flowers"] },
-  zone: i => smallLandZone(i), throughFences: true,   // it slips through a plain fence (only a woven one stops it) step: 1.5, speed: 2.4, walk: 1.1, wait: [3, 9],
+  zone: i => smallLandZone(i), throughFences: true, raids: "gardenRaided",   // it slips through a plain fence (only a woven one stops it)
+  step: 1.5, speed: 2.4, walk: 1.1, wait: [3, 9],
   life: { min: 1.5 * YEAR_DAYS, max: 2.5 * YEAR_DAYS },
   alert: 3,
   needs: { thirst: 1, hunger: 1, dies: 3, diet: new Set(["tallGrass", "flowers", "carrotPlant", "beetPlant", "beanPlant"]), hidden: true, house: true, fleeing: 2.5, winterRest: 0.15 },   // they live in burrows; lethargic in winter (they last 20 days without food)
