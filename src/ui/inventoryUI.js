@@ -6,10 +6,18 @@ function writeSlot(z, k, v) {
   else zoneList(z)[k] = v;
 }
 const capZ = z => z === "hand" ? STACK_LIMIT.inventory : capOf(zoneList(z));
+// live animals only in the inventory, the hand and a cage: a chest or the house storage is no place for them
+const LIVE_ZONES = ["inv", "hand", "cage"];
+function refusesLive(z, r) {
+  if (!r?.living || LIVE_ZONES.includes(z)) return false;
+  notify(["A live animal cannot go in here: it needs a cage", "Not in here: live animals go in a cage"]);
+  return true;
+}
 function moveBetween(a, b) {                           // drops a onto b: the same type piles up to b's limit; otherwise they swap (if both fit)
   if (a.z === b.z && a.k === b.k) return;
   const A = readSlot(a.z, a.k), B = readSlot(b.z, b.k);
   if (!A) return;
+  if (refusesLive(b.z, A) || refusesLive(a.z, B)) return;   // nor in a swap
   const capA = capZ(a.z), capB = capZ(b.z);
   if (B && B.type === A.type && !single(A) && !single(B)) {
     const m = Math.min(A.amount, capB - B.amount);
@@ -30,7 +38,7 @@ function storeStack(r) {                          // a whole stack into the inve
 function quickMove(z, k) {                          // double click: to the other side (a container -> inventory; inventory -> the open container)
   const A = readSlot(z, k); if (!A) return;
   const to = z === "inv" || z === "hand" ? openZones()[0] ?? null : "inv";
-  if (!to) return;
+  if (!to || refusesLive(to, A)) return;
   const moving = { ...A, living: A.living && [...A.living] }, left = addStack(zoneList(to), moving, capZ(to));
   const placed = A.amount - (left ? left.amount : 0);
   if (!placed) { notify(to === "inv" ? "My hands are full: no room left" : "It is full"); return; }
