@@ -1,9 +1,9 @@
-function store(type, n) {                          // into the hand (if it holds the same), then the inventory; what does not fit is left on the ground
-  if (n <= 0) return;
-  const r = { type, amount: n };
-  if (hand.item?.type === type && !single(hand.item)) { const m = Math.min(STACK_LIMIT.inventory - hand.item.amount, r.amount); hand.item.amount += Math.max(0, m); r.amount -= Math.max(0, m); }
+function store(type, n, extra = null) {            // into the hand (if it holds the same), then the inventory; what does not fit is left on the ground
+  if (n <= 0) return;                              // extra: fields of the new stack (a cooked food's freshness)
+  const r = stampFresh({ type, amount: n, ...extra });
+  if (hand.item?.type === type && !single(hand.item)) { const m = Math.min(STACK_LIMIT.inventory - hand.item.amount, r.amount); if (m > 0) mergeInto(hand.item, r, m); }
   if (r.amount) addStack(inventory, r);
-  if (r.amount && !hand.item) { const m = Math.min(r.amount, type === "jar" ? 1 : STACK_LIMIT.inventory); hand.item = { type, amount: m }; r.amount -= m; }
+  if (r.amount && !hand.item) { const m = Math.min(r.amount, isVessel(type) ? 1 : STACK_LIMIT.inventory); hand.item = { ...r, amount: m }; r.amount -= m; }
   if (r.amount && player.i >= 0) { dropStack(player.inside ? doorOf(player.inside) : player.i, r); notify(`I cannot carry more: I leave ${r.amount} ${(RESOURCE_NAME[type] || type).toLowerCase()} on the ground`); }
   renderInventory();
   obtained(type);                                    // a pointer about it, if any (knowledge.js)

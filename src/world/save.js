@@ -261,6 +261,7 @@ function resetGame() {                              // the character and its bel
   for (const k of Object.keys(player)) delete player[k];
   Object.assign(player, structuredClone(PLAYER_START));
   inventory.length = SLOTS; inventory.fill(null); hand.item = null; hand.torchLeft = 0;
+  hand.belt = null; hand.beltType = null; hand.fromBelt = null;
   basket = null; basketMadeAt = 0; basketType = null;
   upgrades.clear(); known.clear(); craftQueue.length = 0; pendingStones.length = 0;
   everShown.clear(); workshopRendered = false;

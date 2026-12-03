@@ -11,24 +11,26 @@ function capOf(list) {
   if ((world.cages || []).some(c => c.storage === list)) return STACK_LIMIT.cage;
   return STACK_LIMIT.chest;
 }
-const single = r => !!r?.living || r?.type === "jar";   // stacks that never merge
+const isVessel = t => DEF[t]?.tool?.fill?.resource === "water";   // jar, canteen: each one holds its own water
+const single = r => !!r?.living || isVessel(r?.type);   // stacks that never merge
 function roomFor(list, type, cap = capOf(list)) {       // how many more of `type` fit in the list
-  const alone = type === "jar" || LIVE.has(type);
+  const alone = isVessel(type) || LIVE.has(type);
   let n = 0;
   for (const r of list) { if (!r) n += alone ? 1 : cap; else if (!alone && r.type === type && !single(r)) n += Math.max(0, cap - r.amount); }
   return n;
 }
 function addStack(list, r, cap = capOf(list)) {         // puts the stack r into the list (r keeps what did not fit); returns that rest, or null
+  stampFresh(r);                                         // food: fresh now unless it says otherwise (src/player/spoilage.js)
   if (r.living) {
     while (r.living.length) { const k = list.indexOf(null); if (k < 0) break; list[k] = { type: r.type, amount: 1, living: [r.living.shift()] }; }
     r.amount = r.living.length; return r.amount ? r : null;
   }
-  if (r.type === "jar") {
+  if (isVessel(r.type)) {
     while (r.amount > 0) { const k = list.indexOf(null); if (k < 0) break; list[k] = { ...r, amount: 1 }; r.water = 0; r.amount--; }
     return r.amount ? r : null;
   }
   for (const s of list) if (s && s.type === r.type && !single(s) && s.amount < cap && r.amount > 0) {
-    const m = Math.min(cap - s.amount, r.amount); s.amount += m; r.amount -= m; s.wear = Math.max(s.wear || 0, r.wear || 0);
+    const m = Math.min(cap - s.amount, r.amount); mergeInto(s, r, m);   // wear and freshness (src/player/spoilage.js)
   }
   while (r.amount > 0) { const k = list.indexOf(null); if (k < 0) break; const m = Math.min(cap, r.amount); list[k] = { ...r, amount: m }; r.amount -= m; }
   return r.amount > 0 ? r : null;

@@ -8,6 +8,7 @@ let openChestRef = null;
 // zone → its slot list (null if it is not open now)
 function zoneList(z) {
   if (z === "inv") return inventory;
+  if (z === "belt") return hand.belt ?? null;
   if (z === "house") return player.inside?.storage ?? null;
   if (z === "chest") return openChestRef?.storage ?? null;
   if (z === "cage") return openCageRef?.storage ?? null;
@@ -34,7 +35,7 @@ function containerSlot(z, r, k) {
   const icon = t => animalIconHTML(t) || ICONS[t] || RECIPE_ICON[t] || "?";   // live animals: their map drawing
   return `<div class="slot" data-zone="${z}" data-k="${k}" data-full="${r ? 1 : 0}"
       title="${r ? `${RESOURCE_NAME[r.type] || r.type}: ${r.amount} · drag it (or double click)` : "empty"}">` +
-    (r ? `${icon(r.type)}<span class="qty">${r.amount}</span>${r.type === "jar" ? `<span class="water">💧${r.water || 0}</span>` : ""}${wearBar(r)}${healthBar(r)}` : "") + `</div>`;
+    (r ? `${icon(r.type)}<span class="qty">${r.amount}</span>${isVessel(r.type) ? `<span class="water">💧${r.water || 0}</span>` : ""}${wearBar(r)}${freshBar(r)}${healthBar(r)}` : "") + `</div>`;
 }
 function renderContainers() {                           // no close button: a click on the map (or Esc, or walking away) closes them
   if (dragging) return;

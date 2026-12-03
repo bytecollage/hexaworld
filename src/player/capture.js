@@ -99,12 +99,13 @@ function closeCage() { if (!openCageRef) return; openCageRef = null; renderConta
 function pickUpCage(j) {                             // (no way to do it from the game for now: its button was removed until further notice)
   if (!hasRoom("cage")) { notify(SAY.full); return; }
   const kept = j.storage.filter(Boolean);              // the food and jars in its slots go back to the inventory
-  if (kept.length > inventory.filter(r => !r).length + kept.filter(r => inventory.some(x => x && x.type === r.type && r.type !== "jar")).length) { notify("I have no room for what is in the cage"); return; }
+  if (kept.length > inventory.filter(r => !r).length + kept.filter(r => inventory.some(x => x && x.type === r.type && !isVessel(r.type))).length) { notify("I have no room for what is in the cage"); return; }
   for (const r of kept) storeStack(r);
   j.storage.fill(null);
   store("cage", 1); keepWear("cage", j.wear); removeObject(j); closeCage(); notify("I picked up the cage");
 }
 // ---- hunger and thirst of captives (inventory, hand, traps and cages)
+const CAGE_NEEDS = 0.7;                               // in a cage they need 30% less: hunger and thirst run at 70% of the pace
 function updateCaptives() {
   const nowDay = gameDay(), deadOnes = [];
   const dies = ind => {
@@ -134,14 +135,16 @@ function updateCaptives() {
   }
   for (const j of world.cages) {
     if (j.removed) continue;
-    const st = j.storage || [];
+    const st = j.storage || [], dt = Math.max(0, nowDay - (j.needsAt ?? nowDay));
+    j.needsAt = nowDay;
+    for (const ind of cageLiving(j)) { ind.lastMeal += (1 - CAGE_NEEDS) * dt; ind.lastDrink += (1 - CAGE_NEEDS) * dt; }   // their clock of needs runs slower
     for (const ind of cageLiving(j)) {               // they eat and drink by themselves from the food and jars in the cage's slots
       const needs = captiveNeeds(ind.type), diet = captiveDiet(ind.type);
       if (nowDay - ind.lastMeal >= needs.hunger) {
-        const k = st.findIndex(r => r && diet.includes(r.type) && r.amount > 0);
+        const k = st.findIndex(r => r && diet.includes(r.type) && r.amount > 0 && !isRotten(r));   // they do not eat rotten food
         if (k >= 0) { if (--st[k].amount <= 0) st[k] = null; ind.lastMeal = nowDay; }
       }
-      if (nowDay - ind.lastDrink >= needs.thirst) { const jar = st.find(r => r?.type === "jar" && r.water > 0); if (jar) { jar.water--; ind.lastDrink = nowDay; } }
+      if (nowDay - ind.lastDrink >= needs.thirst) { const jar = st.find(r => isVessel(r?.type) && r.water > 0); if (jar) { jar.water--; ind.lastDrink = nowDay; } }
     }
     st.forEach((r, k) => {
       if (!r?.living) return;
@@ -170,7 +173,7 @@ function fillJar() {
   if (!rule) return;
   v.water = rule.amount * v.amount;
   wearTool(inHand());
-  notify(`I filled the jar: ${v.water} water`);
+  notify(`I filled the ${DEF[v.type].name.toLowerCase()}: ${v.water} water`);
   renderInventory();
 }
 
@@ -255,10 +258,11 @@ function shoot(a, tool = inHand()) {
     if (BIRD.has(a.type)) Object.assign(a, { alt: 0, flight: null, eating: 0 });   // a bird stays on the ground
     recordDeath(a, "hunted by the character");
     notify(`Got it! ${an(SINGULAR[a.type].toLowerCase(), "A")}. My knife will get the meat`);
+    learn("hunting");                                     // the first hit: the experience that opens the bow (content/knowledge/hunting.js)
   } else {
     if (SPECIES[a.type].needs) fleeFrom(a, SPECIES[a.type], [dx, dy], player);
     if (SPECIES[a.type].takesOff && !a.flight) { const spot = flightSpot(a, SPECIES[a.type], [-dx, -dy]); if (spot) a.flight = { x: spot[0], y: spot[1], fromX: a.x, fromY: a.y, until: gameDay() + FLIGHT_DAYS }; }   // a bird flies off
-    notify("My spear missed");
+    notify(`My ${DEF[tool].tool.shot || "throw"} missed`);
     if (SPECIES[a.type].provoke) annoy(a, SPECIES[a.type]);   // a missed throw bothers it (caiman, jaguar)
   }
   renderInventory();

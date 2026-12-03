@@ -82,7 +82,8 @@ function drawWeatherMedal() {
   box.title = (night ? `${w.night} · ${moon.name}${kind === "sunny" ? "" : " (behind the clouds)"}` : w.name);
 }
 // ---- the character's state on the right of the clock: mind, health and food (0-100), each a ring around its icon
-// Only shown for now: health is the real one (bites, healing); mind and food stay full until their rules exist.
+// (src/player/body.js). A ring flashes when its value jumps (eating, drinking, a bite: 3 points or more at once) or
+// changes color, so the player notices; the slow drift alone does not flash.
 const CHARACTER_STATE = [
   { id: "statMind", name: "Mind", value: () => player.mind ?? 100 },
   { id: "statHealth", name: "Health", value: () => playerHealth() },
@@ -93,8 +94,11 @@ function drawCharacterState() {
   for (const s of CHARACTER_STATE) {
     const v = Math.max(0, Math.min(100, Math.round(s.value())));
     if (s.shown === v) continue;
-    s.shown = v;
     const box = $(s.id), bar = box.querySelector(".bar");
+    if (s.shown !== undefined && (Math.abs(v - s.shown) >= 3 || stateColor(v) !== stateColor(s.shown))) {
+      box.classList.remove("pulse"); void box.offsetWidth; box.classList.add("pulse");   // restart the flash
+    }
+    s.shown = v;
     bar.style.strokeDasharray = `${v} 100`; bar.style.stroke = stateColor(v);
     bar.style.display = v ? "" : "none";       // a round cap would still show a dot at 0
     box.title = `${s.name}: ${v} / 100`;

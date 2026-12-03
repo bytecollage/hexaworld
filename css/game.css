@@ -37,6 +37,8 @@ main { flex: 1; min-height: 0; position: relative; overflow: hidden; touch-actio
 .stat svg { width: var(--medal); height: var(--medal); display: block; }
 .stat .track { fill: none; stroke: #2b1a0c; stroke-width: 4; }
 .stat .bar { fill: none; stroke-width: 2.6; stroke-linecap: round; transition: stroke-dasharray .3s, stroke .3s; }
+/* a ring that changes: one golden flash, like a new option in the workshop (src/ui/clock.js) */
+.stat.pulse { animation: rungPulse 1s ease-in-out 1 both; }
 #statMind { left: 100.3px; top: 17.7px; }      /* level with the season medallion, mirrored */
 /* the weather (by day) or the moon's phase (at night), on the left of the rim below the season (mirroring the health ring) */
 #weatherMedal { left: 3.05px; top: 48.1px; cursor: default; transition: background .6s; }
@@ -70,6 +72,8 @@ footer.inventory .slotList { display: flex; gap: 8px; }
 .slot .keyHint { position: absolute; left: 5px; top: 2px; font-size: 10px; color: #5c6672; font-weight: 600; }
 .slot .health { position: absolute; left: 4px; right: 4px; bottom: 3px; height: 4px; border-radius: 2px; background: #2d343d; overflow: hidden; box-shadow: 0 0 0 1px rgba(0,0,0,.45); }   /* live animals: food/water left */
 .slot .health > span { display: block; height: 100%; }
+/* a rotten food's slot is darkened (src/player/spoilage.js) */
+.slot .rotten { position: absolute; inset: 0; border-radius: inherit; background: rgba(48,34,12,.55); pointer-events: none; }
 .slot .life { position: absolute; left: 4px; bottom: 3px; height: 3px; border-radius: 2px; background: #6fcf6f; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
 .slot.hand .flame { position: absolute; left: 4px; bottom: 3px; height: 3px; border-radius: 2px; background: #f39c12; }
 .slot svg { width: 30px; height: 30px; }
@@ -190,10 +194,15 @@ footer.inventory .slotList { display: flex; gap: 8px; }
 /* the basket: its 5 slots right after the 10 of the inventory, the whole row centered (the container rows move by the same
    amount, --inv-shift, so they still line up with the 10), and its icon with the wear bar at the right end of the bar */
 .basketSlots { position: relative; margin-left: 6px; display: flex; gap: 8px; }
-.containerRow { transform: translateX(var(--inv-shift, 0px)); }
+.containerRow { transform: translateX(var(--inv-shift, 0px)); zoom: var(--bar-zoom, 1); }
+footer.inventory { zoom: var(--bar-zoom, 1); }   /* drawn smaller only when the bar's slots do not fit (fitInventoryBar) */
 .basketSlots::before { content: ""; position: absolute; left: -8px; top: 6px; bottom: 6px; width: 2px; border-radius: 1px; background: #8a6a3c; }
 #inventory .slot.basketSlot { border-color: #8a6a3c; background: linear-gradient(#2c2620, #211c17); }
 #inventory .slot.basketSlot .keyHint { color: #8a6a3c; }
+/* the tool belt: its slots right of the hand (src/player/belt.js); the row moves right when they would cover it */
+.beltSlots { position: absolute; left: 74px; top: 9px; display: flex; gap: 8px; }
+#inventory .slot.beltSlot { border-color: #7a5a34; background: linear-gradient(#2a241e, #1e1a15); }
+#inventory .slot.beltSlot .keyHint { color: #b08850; }
 #inventory .basketButton { position: absolute; right: 12px; top: 9px; border-color: #8a6a3c; cursor: default; }
 #inventory .basketButton[hidden] { display: none; }
 canvas.clickable { cursor: pointer; }   /* over a house or a chest */

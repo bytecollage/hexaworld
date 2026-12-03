@@ -27,6 +27,7 @@ function useHandOn(k, z = "inv") {
     spendFromList(now, r.type, take);
     giveTo(z, rule.gives, gives);
     if (WEAR_PER_USE[tool]) wearTool(tool);
+    if (rule.quench) drink(rule.quench);               // the coconut's water (src/player/body.js)
     notify(rule.say || `I made ${gives} ${name(rule.gives)} from ${take} ${name(r.type)}`);
     if (rule.learns) learn(rule.learns);              // an experience (cracking a coconut): its hint follows
   });
@@ -44,7 +45,8 @@ function useOnSelf() {
   if (s.water) {
     if (!(r.water > 0)) { notify(s.empty || "It is empty"); return; }
     r.water = Math.max(0, r.water - s.water);
-  } else if (s.uses) spend(r.type, s.uses);
+    if (s.quench) drink(s.quench);                     // water for the character (src/player/body.js)
+  } else if (s.uses) { if (!eat(s, r)) return; spend(r.type, s.uses); }   // food, heal, sickness, freshness (src/player/body.js)
   notify(s.say);
   renderInventory();
 }

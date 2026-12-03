@@ -8,10 +8,10 @@
 //  between bites on a held prey, reach to bite the character (reference cells) and the death notice.
 // =====================================================================================
 const MAX_HEALTH = 100;
-const HEAL_PER_DAY = { player: 40, animal: 60 };        // wounds heal by themselves, slowly
+const HEAL_PER_DAY = { animal: 60 };                    // wounds heal by themselves, slowly (the character: BODY in src/player/body.js)
 const healthOf = (o, rate) => Math.min(MAX_HEALTH, (o.health ?? MAX_HEALTH) + (gameDay() - (o.hurtAt ?? 0)) * rate);
 const hpOf = a => healthOf(a, HEAL_PER_DAY.animal);     // an animal's health now (a prey or a predator)
-const playerHealth = () => healthOf(player, HEAL_PER_DAY.player);
+const playerHealth = () => player.health ?? MAX_HEALTH;   // the character heals only when fed and watered (src/player/body.js)
 function hurt(o, damage, rate) { o.health = healthOf(o, rate) - damage; o.hurtAt = gameDay(); return o.health; }
 const seconds = s => s / DAY_DURATION;                  // game seconds → days
 
@@ -87,7 +87,7 @@ function backOff(a) {                                   // a point 2-3 cells awa
 function bitePlayer(a) {
   const e = SPECIES[a.type], s = playerBite(e), name = SINGULAR[a.type].toLowerCase();
   a.dir = Math.atan2(...wrapDelta(player.x - a.x, player.y - a.y).reverse());
-  const left = hurt(player, s.bite, HEAL_PER_DAY.player);
+  const left = hurtPlayer(s.bite); moveMind(-BODY.mind.bite);   // an attack shakes the mind too
   if (simulating) { if (left <= 0) { a.attacksPlayer = null; killPlayer(s.kills); } return; }
   hurtFlash();
   if (left <= 0) { const why = a.attacksPlayer === "provoked" && e.provoke ? e.provoke.kills : s.kills; a.attacksPlayer = null; killPlayer(why); return; }

@@ -9,7 +9,9 @@ const FP = {
   stats: () => ({ deaths: world.deaths, born: world.bornCount, arrived: world.arrived, hunts: world.hunts, misses: world.misses,
                   births: world.births, migrations: world.migrations, seeds: world.seeds, eggsEaten: world.eggsEaten,
                   immigrants: world.immigrants }),
-  newWorld(seed, test, biome = null) { world.biome = biome; world.testMap = test; world.N = test ? TEST_RADIUS : FP_RADIUS; world.seed = seed; generate(); },
+  // the character is taken out of the runs (player.i = -1, the engine's "nobody here"): the fingerprints prove the world,
+  // and nothing about the character (its needs, its death, how animals react to it) can move them
+  newWorld(seed, test, biome = null) { world.biome = biome; world.testMap = test; world.N = test ? TEST_RADIUS : FP_RADIUS; world.seed = seed; generate(); player.i = -1; player.route = []; },
   simulate: days => simulate(days),
   // the round trip (src/world/save.js): save, make a different world over everything, load the save. Math.random is set
   // aside meanwhile, so both runs draw the same numbers from it

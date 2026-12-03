@@ -9,7 +9,8 @@ const FIRE = {                                       // light and protection rad
 const TORCH_DURATION = 0.55;                           // days of flame of a torch (a night and a bit)
 const hand = { item: null, torchLeft: 0 };        // the hand slot: { type, amount } or null (outside the inventory)
 const inHand = () => hand.item?.type ?? null;
-const amountOf = t => inventory.reduce((s, r) => s + (r && r.type === t ? r.amount : 0), 0) + (inHand() === t ? hand.item.amount : 0);   // every slot of that type, plus the hand
+const amountOf = t => inventory.reduce((s, r) => s + (r && r.type === t ? r.amount : 0), 0) + (inHand() === t ? hand.item.amount : 0)
+  + beltSlots().reduce((s, r) => s + (r && r.type === t ? r.amount : 0), 0);   // every slot of that type, plus the hand and the belt (belt.js)
 // materials for crafting and building: what you carry plus what is in an open chest or the house you are in (no need to move it)
 const nearbyStores = () => [openChestRef?.storage, player.inside?.storage].filter(Boolean);
 const inStores = t => nearbyStores().reduce((s, l) => s + l.reduce((m, r) => m + (r && r.type === t && !r.living ? r.amount : 0), 0), 0);
@@ -96,7 +97,7 @@ const learnWords = r => describeRequires(toLearn(r), id => KNOWLEDGE[id]?.todo |
 const hasTool = r => !r.tools || r.tools.some(t => amountOf(t) > 0);
 const orList = l => l.map(t => an(nameOf(t))).join(" or ");
 const andList = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1];
-const canMake = r => workshopProduct(r.id) && !r.hidden && learned(r) && hasTool(r) && hasMaterials(r) && atStation(r) && !missingWorkTools(r).length && litFor(r) && carriedFits(r);
+const canMake = r => workshopProduct(r.id) && !r.hidden && learned(r) && hasTool(r) && hasMaterials(r) && atStation(r) && !missingWorkTools(r).length && litFor(r) && carriedFits(r) && beltFits(r);
 const cannotMake = r => !learned(r) ? `I do not know how yet: first I have to ${learnWords(r)}`
   : !hasTool(r) ? `I need ${orList(r.tools)} with me for that`
   : !hasMaterials(r) ? `For ${an(r.name.toLowerCase())} I need ${recipeText(r)}`
@@ -104,6 +105,7 @@ const cannotMake = r => !learned(r) ? `I do not know how yet: first I have to ${
   : missingWorkTools(r).length ? `To work at ${stationName(r.station)} I need my ${andList(missingWorkTools(r).map(nameOf))}`
   : !litFor(r) ? sayText(SAY.tooDark, [])
   : !carriedFits(r) ? `I already carry a ${nameOf(basketType)}`
+  : !beltFits(r) ? `I already wear a ${nameOf(hand.beltType)}`
   : `I cannot make that now`;
 function spend(type, n) {                            // takes n out of the inventory slots of that type, in order (and if it is not enough, from the hand); frees what becomes empty
   for (let k = 0; k < inventory.length && n > 0; k++) {
@@ -136,7 +138,7 @@ const nextDawn = () => Math.floor(gameDay()) + 1;   // the day starts at dawn
 function craftNow(id) {                              // tools, capture items and the torch (fires are placed with lightFireAt)
   const r = RECIPES.find(r => r.id === id);
   if (!canMake(r)) { notify(cannotMake(r)); return; }
-  if (!r.container && amountOf(id) === 0 && !inventory.includes(null) && hand.item) { notify(SAY.full); return; }
+  if (!r.container && !r.belt && amountOf(id) === 0 && !inventory.includes(null) && hand.item) { notify(SAY.full); return; }
   if (!payMaterials(r)) return;
   learn(id);
   for (const t of workToolsOf(r)) wearTool(t);   // working at a station wears its work tools (the workbench: the knife and the hammer)
@@ -146,6 +148,7 @@ function craftNow(id) {                              // tools, capture items and
     basket = r.container; basketMadeAt = gameDay(); basketType = id;
     upgrades.add(id); notify(id === "basket" ? SAY.basketDone : SAY.backpackDone); obtained(id); renderInventory(); renderWorkshop(); return;
   }
+  if (r.belt) { makeBelt(r); return; }               // a belt: slots for tools right of the hand (belt.js)
   if (id === "torch") { toHand("torch"); if (hand.torchLeft <= 0) hand.torchLeft = TORCH_DURATION; }
   else store(id, r.gives || 1);
   id === "torch" ? notify(SAY.torchLit) : notify(SAY.crafted, r.name.toLowerCase());
@@ -211,6 +214,7 @@ function dropBelongings(at) {
     if (r.living) { for (const v of r.living) freeIndividual(v, at); continue; }
     dropStack(at, r);
   }
+  dropBelt(at);
   inventory.length = SLOTS; inventory.fill(null); hand.item = null; hand.torchLeft = 0;
   if (basket) { upgrades.delete(basketType); basket = null; basketType = null; }
   renderInventory(); renderWorkshop();
@@ -230,7 +234,7 @@ async function wakeAfterDeath() {                      // the button on the deat
   await simulate(nextDawn() + 0.002 - gameDay(), 1, true, () => drawClock());
   const i = safeSpot(fell); player.i = i; [player.x, player.y] = toPixel(...world.cells[i]); player.route = [];
   cam.tx = player.x; cam.ty = player.y; view.follow = true;
-  player.dead = false; player.health = MAX_HEALTH; player.hurtAt = gameDay(); curtain(false);
+  player.dead = false; reviveBody(); curtain(false);   // mind 50, health 50, food 25 (src/player/body.js)
   notify("I woke up somewhere else… my things must still be where I fell");
 }
 function threatenPlayer(a, e, dt) {                       // returns true if the predator is going after the character
@@ -315,6 +319,16 @@ function fireNear(x, y, margin = 0) {               // fire that protects that p
 }
 // what goes on the fire: the plant-origin thing in the hand; otherwise wood, then grass, from the inventory
 const fuelToThrow = () => FUEL[inHand()] ? inHand() : AUTOMATIC_FUELS.find(type => amountOf(type) > 0) ?? null;
+const SAY_COOK = { done: ["It smells so good", "Nicely roasted", "Cooked over the fire"] };
+function cookOnFire(o) {                               // food with `cooks` in the hand: one unit roasted on a lit fire
+  const t = inHand(), into = DEF[t]?.cooks;
+  if (!into) return;
+  if (!burning(o)) { notify("The fire went out"); player.repeat = null; return; }
+  const f = freshness(hand.item);
+  if (f <= 0) { notify("This is rotten: not even the fire can save it"); player.repeat = null; return; }
+  spend(t, 1); store(into, 1, { fresh: 0.8 + 0.2 * f });   // cooking saves food that was going bad, but not all the way
+  if (!known.has("cooking")) learn("cooking"); else notify(SAY_COOK.done);   // the first time: the experience and its hint
+}
 function stokeNow(o) {                                  // throw one unit on a campfire or bonfire: it burns longer
   const t = fuelToThrow();
   if (!t) { notify(`I need something that burns (wood, grass…) for the ${o.type}`); return; }

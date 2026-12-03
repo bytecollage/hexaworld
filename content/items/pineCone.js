@@ -1,7 +1,11 @@
-// Pine cone: left by dead or chopped pines; rots after 5 days and may sprout. Drawn lying on the ground.
+// Pine cone: gathered from adult pines in autumn and winter, or left by dead or chopped pines; rots after 5 days on the ground and
+// may sprout. Drawn lying on the ground. Cracked with stones or the hammer it gives pine nuts: food that keeps.
+const PINE_NUTS = { take: 1, gives: "pineNuts", amount: 2, time: 1.5, doc: "cracks one for its nuts",
+  say: ["A handful of pine nuts", "Little nuts, but they keep", "Pine nuts: food for the winter"] };
 defineItem({
   pointers: [   // clues in the character's voice (src/player/knowledge.js)
     { on: "get", leadsTo: "resin", lines: ["They smell of resin… the fire could melt it", "Sticky… by a fire this would melt into something useful"] },
+    { on: "get", leadsTo: "", once: true, wait: 60, lines: ["There are little nuts between the scales… a stone would crack them out", "Pine nuts! They would keep through the winter"] },
   ],
   id: "pineCone",
   materials: ["resinSource"],
@@ -10,8 +14,9 @@ defineItem({
   fuel: 0.06,                                       // days of fire it adds when thrown on a fire (resinous)
   layer: "low",
   movedByHouse: true,
-  harvest: { gives: "pineCone", time: 0.5, amount: () => 1, remove: true },
-  accepts: { combine: { torch: { take: 2, gives: "resin", amount: 1, time: 2, doc: "melts 2 of them into resin" } } },   // Ctrl+click with the torch in the hand: melted into resin
+  harvest: { gives: "pineCone", time: 0, amount: () => 1, remove: true },
+  accepts: { combine: { torch: { take: 2, gives: "resin", amount: 1, time: 2, doc: "melts 2 of them into resin" },   // Ctrl+click with the torch in the hand: melted into resin
+                       stones: PINE_NUTS, hammer: PINE_NUTS } },   // with stones or the hammer: its nuts
   sprouts: { plant: "pine", ground: "grass", chance: 1 },
   draw(it) {                       // a pine cone lying on the ground: a tapering body covered in a diagonal lattice of woody scales
     const p = it.p, scl = cam.zoom * p[2], tall = scl * Math.max(Math.sin(cam.tilt * Math.PI / 180), 0.45);

@@ -5,13 +5,15 @@ defineFlora({
   place: [
     { order: 70, terrain: "grass", fallback: true, match: c => c.forest <= 0.63 && c.r3 < (c.floral > 0.62 ? 0.45 : 0.03) / CELL_AREA },
   ],
+  self: { uses: 1, food: 2, heal: 5, say: ["A bit bitter… but I feel better", "Not much food, but it does me good", "These flowers taste of honey"] },   // Enter: eaten, 2 food and +5 health (src/player/body.js)
   id: "flowers",
   name: "Flowers",
   icon: "🌼",                                       // also an inventory resource
-  fuel: 0.01,                                       // days of fire it adds when thrown on a fire
+  noFire: ["That would only burn on the fire", "I cannot cook that on the fire"],   // not fuel any more (a wildfire still burns them: they are a plant)
   chart: "Flower tufts",
   layer: "low",
   plantable: true,
+  fromRot: 0.5,                                     // rotten food left on fertile ground: half the time a tuft grows there (src/player/spoilage.js)
   movedByHouse: true,
   sapling: { icon: "🌸", name: "Flower sapling", fuel: 0.01 },
   harvest: { gives: "flowers", time: 0.5, ready: o => o.food > 0, amount: () => 1, take: o => { o.food = 0; regrowLater(o, gameDay() + REGROW_DAYS); } },   // cut; they regrow (in winter, in spring)

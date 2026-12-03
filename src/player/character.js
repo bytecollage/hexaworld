@@ -3,7 +3,8 @@
 // =====================================================================================
 const blockedForPlayer = i => i === undefined || world.outcropAt[i] >= 0 || !!world.houseAt?.has(i) || world.fenceAt?.get(i)?.type === "fence" ||
                               !TERRAIN[terrain(i)]?.walk;   // gates let the character through
-const player = { x: 0, y: 0, i: -1, route: [], destination: -1, step: 0, destPoint: null, gather: null, task: null, job: null, repeat: null };
+const player = { x: 0, y: 0, i: -1, route: [], destination: -1, step: 0, destPoint: null, gather: null, task: null, job: null, repeat: null,
+                 food: 100, water: 100, mind: 100, health: 100 };   // the body (src/player/body.js)
 let testTallGrass = null;                              // cell of the only tuft of the test map
 
 function placeCharacter() {      // grassland cell closest to the center of the world
