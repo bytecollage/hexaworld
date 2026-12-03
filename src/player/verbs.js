@@ -124,10 +124,10 @@ const CLICK_VERBS = {
     }
   },
   shoot({ px, py, t }) {
-    if (enables(t, "shoot")) {                                                      // spear: throw it at a land animal or a bird on the ground
+    if (enables(t, "shoot")) {                                                      // spear or bow: at a land animal or a bird on the ground
       const a = animalAt(px, py, a => (HUNTABLE.has(a.type) || onGround(a)) && !a.dead && !(SPECIES[a.type].needs?.house && a.inShelter), 1.2);
       if (a) {
-        if (Math.hypot(...wrapDelta(a.x - player.x, a.y - player.y)) <= DEF[t].tool.reach * SQ3) shoot(a, t); else notify("Too far to throw my spear");
+        if (Math.hypot(...wrapDelta(a.x - player.x, a.y - player.y)) <= DEF[t].tool.reach * SQ3) shoot(a, t); else notify(`Too far: my ${DEF[t].tool.shot || "throw"} would not reach`);
         return true;
       }
     }

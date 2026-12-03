@@ -258,10 +258,11 @@ function shoot(a, tool = inHand()) {
     if (BIRD.has(a.type)) Object.assign(a, { alt: 0, flight: null, eating: 0 });   // a bird stays on the ground
     recordDeath(a, "hunted by the character");
     notify(`Got it! ${an(SINGULAR[a.type].toLowerCase(), "A")}. My knife will get the meat`);
+    learn("hunting");                                     // the first hit: the experience that opens the bow (content/knowledge/hunting.js)
   } else {
     if (SPECIES[a.type].needs) fleeFrom(a, SPECIES[a.type], [dx, dy], player);
     if (SPECIES[a.type].takesOff && !a.flight) { const spot = flightSpot(a, SPECIES[a.type], [-dx, -dy]); if (spot) a.flight = { x: spot[0], y: spot[1], fromX: a.x, fromY: a.y, until: gameDay() + FLIGHT_DAYS }; }   // a bird flies off
-    notify("My spear missed");
+    notify(`My ${DEF[tool].tool.shot || "throw"} missed`);
     if (SPECIES[a.type].provoke) annoy(a, SPECIES[a.type]);   // a missed throw bothers it (caiman, jaguar)
   }
   renderInventory();

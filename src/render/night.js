@@ -16,7 +16,7 @@ function drawFlyingAxe() {                     // the axe spinning to the animal
   const [cx, cy] = nearCamera(h.x + (h.tx - h.x) * u, h.y + (h.ty - h.y) * u), p = project(cx, cy);
   if (!p) return;
   const scl = cam.zoom * p[2];
-  if (h.straight) {                                      // spear: flies straight, pointing at its destination
+  if (h.straight) {                                      // spear or arrow: flies straight, pointing at its destination
     const q0 = project(...nearCamera(h.x, h.y)), q1 = project(...nearCamera(h.tx, h.ty));
     if (!q0 || !q1) return;
     const ang = Math.atan2(q1[1] - q0[1], q1[0] - q0[0]), L = scl * (h.length ?? 0.35);

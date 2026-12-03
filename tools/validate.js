@@ -48,7 +48,7 @@ const nestedFields = {
   testPlacement: "keep replace",
   berries: "perSeason withoutBees",
   grovePlacement: "terrain byDistance elsewhere",
-  tool: "belt verbs reach wear strike dropped fill hit length scoops",
+  tool: "belt verbs reach wear strike dropped fill hit length scoops shot",
   outcropPlacement: "count",
   sprouts: "plant ground chance",
   recipe: "group text cost time order requires station container belt lasts placement hidden",

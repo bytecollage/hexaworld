@@ -280,7 +280,7 @@ if (typeof GAME_BUILD === "object" && GAME_BUILD && GAME_BUILD.hash)   // the ga
 {
 const D = { ...ELEMENTS, img: ELEMENT_PICTURES };
 const N = D.nodes;
-const KIND = { resource: "Resource", craft: "Craft", tool: "Tool", fire: "Fire", container: "Container", workbench: "Workbench", build: "Construction", plant: "Plant", animal: "Animal", predator: "Predator", feature: "World feature", special: "World", terrain: "Terrain", knowledge: "Knowledge (learned by doing)" };
+const KIND = { resource: "Resource", craft: "Craft", tool: "Tool & weapon", fire: "Fire", container: "Container", workbench: "Workbench", build: "Construction", plant: "Plant", animal: "Animal", predator: "Predator", feature: "World feature", special: "World", terrain: "Terrain", knowledge: "Knowledge (learned by doing)" };
 const kc = id => { const n = N[id]; if (!n) return "--k-feature"; if (n.kind === "terrain") return "--k-feature"; return n.sub === "water" && n.kind !== "predator" ? "--k-water" : "--k-" + n.kind; };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const nm = id => N[id]?.name ?? id;
