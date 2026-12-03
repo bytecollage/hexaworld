@@ -1,6 +1,6 @@
 // Dry grain heads: grain heads dried on a drying rack. Threshed with stones or the hammer in the hand (Ctrl+click on them, as
-// when cracking a coconut) each gives 2 grain and some straw (grass); the first time teaches threshing.
-const THRESH = { take: 1, gives: "grain", amount: 2, also: { grass: [0, 1] }, time: 1.5, learns: "threshing", doc: "threshes one: 2 grain and some straw",
+// when cracking a coconut) each gives 2 grain, some straw (grass) and maybe a seed; the first time teaches threshing.
+const THRESH = { take: 1, gives: "grain", amount: 2, also: { grass: [0, 1], seeds: [0, 1] }, time: 1.5, learns: "threshing", doc: "threshes one: 2 grain, some straw and maybe a seed",
   say: ["The grain comes right out", "Grain! Little, but it keeps", "Threshed: grain and straw"] };
 defineItem({
   accepts: { combine: { stones: THRESH, hammer: THRESH } },

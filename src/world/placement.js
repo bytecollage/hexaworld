@@ -103,7 +103,7 @@ function placeElements() {
   // trees: half young (they do not grow until the 2nd spring) and half adult and mature
   const nowDay = gameDay();
   world.trees = []; world.springAssigned = 0; world.regrowths = []; world.bushes = []; world.groundFruits = []; world.sprouts = 0;
-  world.sowings = []; world.foodPiles = []; world.pollination = []; world.winterDeaths = undefined; world.fires = []; world.fellings = []; world.wildfire = [];
+  world.sowings = []; world.foodPiles = []; world.crops = []; world.pollination = []; world.winterDeaths = undefined; world.fires = []; world.fellings = []; world.wildfire = [];
   world.traps = []; world.cages = []; world.chests = []; world.workbenches = []; world.stations = []; world.scorched = new Map(); resetWeather(); world.fenceAt = new Map(); world.houses = []; world.houseAt = new Map(); if (typeof closeCage === "function") closeCage();
   for (let i = 0; i < n; i++) for (const o of objs(i)) {
     if (TREES.has(o.type)) {
@@ -118,6 +118,7 @@ function placeElements() {
     const d = DEF[o.type];
     if (d.food?.units) o.food = d.food.units;           // plant food units (tall grass 5, flowers 1)
     if (d.berries) { o.fruit = 0; world.bushes.push(o); }   // its berries ripen little by little from the start of spring
+    if (d.crop) world.crops.push(o);                     // a wild crop plant, at any stage (src/sim/crops.js)
   }
   if (!world.testMap) { forcePalms(nowDay); startFruit(nowDay); }
   world.seasonKey = 0;                                 // spring of year 1

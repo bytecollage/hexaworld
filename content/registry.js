@@ -21,6 +21,7 @@ const CONTENT = [
   // ---- flora
   "flora/pine.js", "flora/fruitTree.js", "flora/palm.js", "flora/bush.js", "flora/tallGrass.js", "flora/flowers.js",
   "flora/waterLily.js", "flora/lotus.js", "flora/reeds.js",
+  "flora/carrotPlant.js", "flora/beetPlant.js", "flora/pumpkinPlant.js", "flora/beanPlant.js", "flora/onionPlant.js", "flora/eggplantPlant.js", "flora/wheatPlant.js",
   // ---- items (on the ground and in the inventory)
   "items/branches.js", "items/stones.js", "items/fruit.js", "items/coconut.js", "items/pineCone.js", "items/groundAxe.js", "items/pile.js",
   "items/berries.js",
@@ -46,6 +47,7 @@ const CONTENT = [
   "items/spear.js", "items/bow.js",
   "items/jar.js", "items/canteen.js", "items/roastedMeat.js", "items/roastedFruit.js", "items/pineNuts.js",
   "items/grainHeads.js", "items/dryGrainHeads.js", "items/grain.js", "items/flour.js", "items/driedMeat.js",
+  "items/seeds.js", "items/carrot.js", "items/beet.js", "items/pumpkin.js", "items/bean.js", "items/dryBeans.js", "items/onion.js", "items/eggplant.js",
   "items/basket.js",
   "items/backpack.js", "items/toolBelt.js", "items/leatherBelt.js",
   // ---- world features
@@ -53,7 +55,7 @@ const CONTENT = [
   // ---- structures
   "structures/campfire.js", "structures/bonfire.js", "structures/trap.js", "structures/cage.js", "structures/fence.js", "structures/gate.js", "structures/chest.js", "structures/dryingRack.js", "structures/house.js", "structures/hut.js", "structures/workbench.js",
   // ---- knowledge (experiences: learned by doing something)
-  "knowledge/crackedCoconut.js", "knowledge/nightOutside.js", "knowledge/drankWater.js", "knowledge/cooking.js", "knowledge/hunting.js", "knowledge/cutGrain.js", "knowledge/threshing.js",
+  "knowledge/crackedCoconut.js", "knowledge/nightOutside.js", "knowledge/drankWater.js", "knowledge/cooking.js", "knowledge/hunting.js", "knowledge/cutGrain.js", "knowledge/threshing.js", "knowledge/gotSeeds.js",
 ];
 // Classic scripts written during parsing run in order, before main.js (this works when opening index.html from disk).
 for (const f of CONTENT) document.write(`<script src="content/${f}"><\/script>`);

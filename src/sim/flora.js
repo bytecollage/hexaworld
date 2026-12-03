@@ -116,6 +116,7 @@ function updateTrees() {                      // growth, bushes, rotten fruit an
   assignGrowth();
   const nowDay = gameDay(), year = gameYear(), summerStart = year * YEAR_DAYS + SEASON_DAYS;
   updateBerries();
+  updateCrops();                                       // crop plants grow, and the ripe ones nobody harvests go to seed (crops.js)
   for (const o of world.trees) if (!o.removed && DEF[o.type].tree.crop) dropWinterFruit(o);
   const seasonKey = year * 4 + seasonIndex();
   if (world.seasonKey !== seasonKey) {
@@ -173,6 +174,10 @@ function updateTrees() {                      // growth, bushes, rotten fruit an
     removeObject(f);
     const sp = DEF[f.type].sprouts, plant = sp?.plant;     // fruit → fruit tree, pine cone → pine, coconut → palm (on sand)
     const ground = sp && terrain(f.i) === sp.ground;
+    if (sp?.crop) {                                         // seeds: a crop plant, chosen now (crops.js)
+      if (ground && hash(f.sem, 400) < SPROUT_PROB * sp.chance && objs(f.i).length < MAX_PER_CELL) { const n = newCrop(f.i, "wild", hash(f.sem, 401)); if (n) { n.ox = f.ox; n.oy = f.oy; } }
+      return false;
+    }
     if (plant && DEF[plant] && hash(f.sem, 400) < SPROUT_PROB * sp.chance && ground && objs(f.i).length < MAX_PER_CELL && !(TREES.has(plant) && shaded(f.i))) {   // coconuts: 16%
       const v = TREE_LIFE[plant];
       const n = addObject(f.i, plant, { adultSince: Infinity, lastDrop: -1, bornAt: nowDay, born: nowDay,

@@ -4,7 +4,7 @@ defineFauna({
   tags: ["bird"],
   takesOff: 3,                                  // flies off when the character comes closer than 3 cells
   feathers: 2,                                    // cut with the knife, with its meat, when it is hunted
-  disperses: { fruit: "fruit", chance: 0.05, distance: [5, 15], attempts: 8 },
+  disperses: { fruit: "fruit", seeds: 0.4, chance: 0.05, distance: [5, 15], attempts: 8 },   // 40% of the time seeds instead of fruit (src/sim/crops.js)
   doc: { summary: "Feeds in fruit trees and disperses their seeds." },
   name: { one: "Parrot", many: "Parrots" },
   flies: true, zone: () => true, step: 6, speed: 3, wait: [1, 2],
@@ -50,7 +50,7 @@ function disperseSeed(a, rule) {                          // a fruit that falls 
   for (let k = 0; k < rule.attempts; k++) {
     const ang = rnd() * TAU, r = (rule.distance[0] + rnd() * (rule.distance[1] - rule.distance[0])) * SQ3, i = idxAt(a.x + Math.cos(ang) * r, a.y + Math.sin(ang) * r);
     if (i === undefined || !terrainHas(terrain(i), "fertile") || world.outcropAt[i] >= 0 || objs(i).length >= MAX_PER_CELL) continue;
-    const f = addObject(i, rule.fruit, { mother: a.destination?.sem, falls: gameDay() });
+    const f = addObject(i, rule.seeds && rnd() < rule.seeds ? "seeds" : rule.fruit, { mother: a.destination?.sem, falls: gameDay() });
     if (f) { world.groundFruits.push(f); world.seeds = (world.seeds || 0) + 1; }
     return;
   }

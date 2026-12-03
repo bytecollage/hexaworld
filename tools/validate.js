@@ -7,7 +7,7 @@ const data = extract();
 const groups = ["fauna", "flora", "item", "feature", "structure", "terrain", "biome", "knowledge"];
 const fields = {
   fauna: "alert animalZone asTarget bigCarcass bones breed butcher carcassPlants chasesOff defense disperses feathers fleeing flies followsMother grab grows hide home homeLost hunt immigrates immigration leavesCarcass life live meat migrates nearPlayer needs nightRest onBorn onSeasonStart pollinates provoke restsByDay spawn speed step swimSpeed tags takesOff update wait walk zone",
-  flora: "accepts berries browse chart pointers restsInWinter driesInWinter food fromRot fuel noFire self harvest hosts icon layer leaf movedByHouse place plantable pollinated sapling spreads springSeeds strip testPlacement tree",
+  flora: "accepts berries browse chart crop pointers restsInWinter driesInWinter food fromRot fuel noFire self harvest hosts icon layer leaf movedByHouse place plantable pollinated sapling spreads springSeeds strip testPlacement tree",
   item: "accepts animalPart baitPriority burns cooks dries teaches food fuel noFire plant self spoils fuelPriority groundName grovePlacement harvest icon layer materials movedByHouse outcropPlacement place pointers recipe rot sprouts tool",
   feature: "accepts chart layer outcrop",
   structure: "accepts build burns hoverable pointers recipe recover shelter station storage tool",
@@ -30,7 +30,7 @@ const nestedFields = {
   spawn: "phase run normalOnly",
   live: "icon name diet needs",
   grab: "amount meat",
-  disperses: "fruit chance distance attempts",
+  disperses: "fruit seeds chance distance attempts",
   doc: "summary",
   pollinates: "radius flower flowerRadius",
   hunt: "preys cycle dies active mode view attack huntSpeed success restTime chaseTime radius sates hungryBig threatensPlayer struggle stealth reach findsHidden fallbackFood huntsFrom soar fishInShallowOnly onlyWeak onlyShore attackRadius perch wades groundBirds bitesPlayer",
@@ -39,7 +39,9 @@ const nestedFields = {
   provoke: "radius times charge warn attacks kills reach",
   asTarget: "hit axeOnLand",
   food: "units preference from overgrazing whole",
-  harvest: "gives time ready amount take knife remove stack",
+  harvest: "gives time ready amount take knife remove stack also",
+  "harvest.also": "gives amount when",
+  crop: "gives amount grows seasons weight found",
   dries: "into days",
   storage: "slots cap dries say",
   strip: "gives amount adultAmount time rest",
@@ -52,7 +54,7 @@ const nestedFields = {
   grovePlacement: "terrain byDistance elsewhere",
   tool: "belt verbs reach wear strike dropped fill hit length scoops shot",
   outcropPlacement: "count",
-  sprouts: "plant ground chance",
+  sprouts: "plant crop ground chance",
   recipe: "group text cost time order requires station container belt lasts placement hidden",
   build: "placement requires tools text label cost time order group hidden station",
   station: "traits reach name workTools lit hiddenAway",
@@ -152,7 +154,7 @@ for (const d of definitions.values()) {
   for (const id of [...list(d.hunt?.preys), ...list(d.needs?.diet), ...list(d.needs?.hungryDiet)]) {
     reference(definitions, id, d.id, "food or prey");
   }
-  for (const id of [d.harvest?.gives, d.harvest?.knife?.also?.gives, d.dries?.into, d.sprouts?.plant, d.tree?.fruit, d.tree?.fallFruit, d.pollinates?.flower, d.disperses?.fruit].filter(Boolean)) {
+  for (const id of [d.harvest?.gives, d.harvest?.also?.gives, d.crop?.gives, d.harvest?.knife?.also?.gives, d.dries?.into, d.sprouts?.plant, d.tree?.fruit, d.tree?.fallFruit, d.pollinates?.flower, d.disperses?.fruit].filter(Boolean)) {
     reference(definitions, id, d.id, "element");
   }
   for (const p of d.place || []) {

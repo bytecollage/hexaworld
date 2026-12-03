@@ -230,11 +230,16 @@ function newBush(type, i, extra = {}) {                        // a bush with on
   return o;
 }
 // ---- seeds: fruit, pine cones, coconuts and berries in the hand are sown where you click (their `sprouts` trait)
-const seedOf = t => (t && DEF[t]?.sprouts && DEF[DEF[t].sprouts.plant]) ? DEF[t].sprouts : null;
+const seedOf = t => (t && DEF[t]?.sprouts && (DEF[t].sprouts.crop || DEF[DEF[t].sprouts.plant])) ? DEF[t].sprouts : null;   // seeds: `crop` (src/sim/crops.js)
 function sow(t, i) {
   const sp = seedOf(t);
   if (!sp || amountOf(t) === 0) return;
   if (terrain(i) !== sp.ground || world.outcropAt[i] >= 0 || objs(i).length >= MAX_PER_CELL) { notify(sp.ground !== biome().terrains.inland ? `${an(DEF[sp.plant].name.toLowerCase(), "A")} only grows on ${sp.ground}` : "I cannot sow it here (it needs free grassland)"); return; }
+  if (sp.crop) {                                       // seeds: what grows is chosen when it sprouts (src/sim/crops.js); on free grassland, slowly
+    if (!newCrop(i, "field", Math.random())) return;
+    spend(t, 1); renderInventory();
+    notify(SAY_SOW.seeds); return;
+  }
   const o = TREES.has(sp.plant) ? sproutTree(sp.plant, i) : DEF[sp.plant].berries ? newBush(sp.plant, i, { bornAt: gameDay() }) : null;
   if (!o) return;
   spend(t, 1); renderInventory();
