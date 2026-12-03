@@ -44,7 +44,7 @@ function finishTask() {                            // on arrival: chop, cut meat
   if (t.type === "placeWorkbench" && t.cells.some(atPlace)) work("build", BUILDS[t.what].time, () => placeWorkbench(t.i, t.what), { recipe: t.what, at: t.i });
   if (t.type === "useWorkbench" && !t.o.removed && adjacent(t.o)) openWorkbench();
   if (t.type === "placeChest" && atPlace(t.i)) work("build", BUILDS[t.what].time, () => placeChest(t.i, t.what), { recipe: t.what, at: t.i });
-  if (t.type === "openCage" && atPlace(t.o.i)) work("gather", 0.4, () => openCage(t.o));
+  if (t.type === "openCage" && atPlace(t.o.i)) openCage(t.o);   // opening it takes no time, like a chest
   if (t.type === "bait" && atPlace(t.o.i)) work("gather", 0.5, () => { if (bait(t.o)) notify("The trap is baited"); });
   if (t.type === "pickUpTrap" && atPlace(t.o.i)) work("gather", 1, () => pickUpTrap(t.o));
   if (t.type === "place" && atPlace(t.i)) work("build", t.what === "cage" ? 2.5 : 1.5, () => place(t.what, t.i), { recipe: t.what, at: t.i });

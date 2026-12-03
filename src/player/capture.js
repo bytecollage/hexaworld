@@ -105,6 +105,7 @@ function pickUpCage(j) {                             // (no way to do it from th
   store("cage", 1); keepWear("cage", j.wear); removeObject(j); closeCage(); notify("I picked up the cage");
 }
 // ---- hunger and thirst of captives (inventory, hand, traps and cages)
+const CAGE_NEEDS = 0.7;                               // in a cage they need 30% less: hunger and thirst run at 70% of the pace
 function updateCaptives() {
   const nowDay = gameDay(), deadOnes = [];
   const dies = ind => {
@@ -134,7 +135,9 @@ function updateCaptives() {
   }
   for (const j of world.cages) {
     if (j.removed) continue;
-    const st = j.storage || [];
+    const st = j.storage || [], dt = Math.max(0, nowDay - (j.needsAt ?? nowDay));
+    j.needsAt = nowDay;
+    for (const ind of cageLiving(j)) { ind.lastMeal += (1 - CAGE_NEEDS) * dt; ind.lastDrink += (1 - CAGE_NEEDS) * dt; }   // their clock of needs runs slower
     for (const ind of cageLiving(j)) {               // they eat and drink by themselves from the food and jars in the cage's slots
       const needs = captiveNeeds(ind.type), diet = captiveDiet(ind.type);
       if (nowDay - ind.lastMeal >= needs.hunger) {
