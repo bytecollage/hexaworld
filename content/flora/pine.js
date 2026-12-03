@@ -1,4 +1,5 @@
-// Pine: forms groves of 2-3 per cell; shelter for deer and small mammals; drops cones only when it dies or is chopped.
+// Pine: forms groves of 2-3 per cell; shelter for deer and small mammals. In autumn and winter an adult gives a couple of cones
+// gathered by hand (again 5 days later); it also drops them when it dies or is chopped.
 defineFlora({
   place: [
     { order: 10, terrain: "grass", match: c => c.forest > 0.63, chance: c => c.r < 2.45 / CELL_AREA },
@@ -8,6 +9,9 @@ defineFlora({
   id: "pine",
   name: "Pine",
   chart: "Pines",
+  harvest: { gives: "pineCone", time: 1, amount: () => 2,   // by hand, an adult in autumn or winter: 2 cones (crack them with stones for pine nuts)
+             ready: o => isAdult(o) && o.fellAt === undefined && seasonIndex() >= 2 && gameDay() >= (o.conesAt ?? 0),
+             take: o => { o.conesAt = gameDay() + 5; } },
   strip: { gives: "branches", amount: 2, adultAmount: 3, time: 2, rest: 1 },   // knife: branches cut without felling it (again after a day)
   accepts: { burn: { gives: "charcoal", amount: [2, 5] }, chop: { time: [3, 5], material: "branches", wood: [5, 10], fruit: "pineCone", amount: [0, 1], adultBonus: { chance: 0.5, salt: 260 } } },
   hosts: ["beehive", "eagle"],

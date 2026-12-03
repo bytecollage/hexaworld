@@ -6,15 +6,16 @@
 //  The fingerprint runs have no character (player.i < 0): nothing here runs there.
 // =====================================================================================
 const BODY = {
-  foodPerDay: 50,                                     // food goes from 100 to 0 in 2 days: a meal about once a day
-  waterPerDay: 100,                                   // water from 100 to 0 in a day
-  healAbove: 85,                                      // natural healing only while food and water are both above it
-  healPerDay: 40,
+  foodPerDay: 25,                                     // food goes from 100 to 0 in 4 days: a meal every day or two
+  waterPerDay: 50,                                    // water from 100 to 0 in 2 days (a full jar lasts a day, the canteen two)
+  asleep: 0.5,                                        // while sleeping, hunger and thirst go at half the pace
+  healAbove: 50, healPerDay: 40,                      // natural healing while food and water are both above 50…
+  wellFed: 85, wellFedHeal: 60,                       // …and faster above 85
   starvePerDay: 30,                                   // health lost a day with food at 0 (death about 3 days later)
-  parchPerDay: 50,                                    // health lost a day with water at 0 (death about a day later)
+  parchPerDay: 50,                                    // health lost a day with water at 0 (death about 2 days later)
   revive: { mind: 50, health: 50, food: 25, water: 100 },   // waking up after dying
-  thirstyAt: 50,                                      // about half a day without drinking: the warning, and the mind goes down
-  sipBelow: 85, sip: 10,                              // it drinks by itself from what it carries below 85: +10 a sip (1 water)
+  thirstyAt: 50,                                      // about a day without drinking: the warning, and the mind goes down
+  sipBelow: 85, sip: 10,                              // it drinks by itself from what it carries below 85: +10 a sip (1 water): 5 sips a day
   mindPerMinute: 5,                                   // the mind goes down (thirsty) or up (fed and watered) 5 a real minute at ×1
   hungryAt: 50, starvingAt: 25,                       // the hunger lines
   full: 95,                                           // above it the character is not hungry: it does not eat
@@ -41,14 +42,16 @@ function updateBody() {
   if (!dt || player.dead || player.i < 0 || world.testMap) return;
   if (noNeeds()) { player.food = 100; player.water = 100; }
   else {
-    player.food = clamp100(playerFood() - BODY.foodPerDay * dt);
-    player.water = clamp100(playerWater() - BODY.waterPerDay * dt);
+    const pace = player.sleeping ? BODY.asleep : 1;
+    player.food = clamp100(playerFood() - BODY.foodPerDay * pace * dt);
+    player.water = clamp100(playerWater() - BODY.waterPerDay * pace * dt);
   }
   drinkByItself();
   sayThirst();
   sayHunger();
   const fine = playerFood() > BODY.healAbove && playerWater() > BODY.healAbove, sick = player.sickUntil > now;
-  if (fine && !sick) healPlayer(BODY.healPerDay * dt);
+  const wellFed = playerFood() > BODY.wellFed && playerWater() > BODY.wellFed;
+  if (fine && !sick) healPlayer((wellFed ? BODY.wellFedHeal : BODY.healPerDay) * dt);
   else sayNoHealing(now);
   if (playerWater() < BODY.thirstyAt) moveMind(-perMinute(BODY.mindPerMinute) * dt);
   else if (fine && !sick) moveMind(perMinute(BODY.mindPerMinute) * dt);
@@ -105,7 +108,7 @@ const SAY_BODY_FOOD = {
   hungry:    ["I'm getting hungry", "I should eat something"],
   starving:  ["I'm starving", "My stomach hurts from hunger"],
   noFood:    ["I need food, I'm getting weak", "I can't keep going like this"],
-  noHealing: ["I'd heal better with a full belly and some water"],
+  noHealing: ["I'd heal if I ate and drank something", "I need food and water to get better"],
   sick:      ["Ugh… that meat was not good", "My stomach hurts", "I should cook my food"],
   spoiled:   ["It tasted off…", "That was not fresh"],
   rotten:    ["This is rotten", "I can't eat that"],

@@ -44,7 +44,7 @@ const CONTENT = [
   "items/pickaxe.js",
   "items/shovel.js",
   "items/spear.js",
-  "items/jar.js", "items/canteen.js", "items/roastedMeat.js", "items/roastedFruit.js",
+  "items/jar.js", "items/canteen.js", "items/roastedMeat.js", "items/roastedFruit.js", "items/pineNuts.js",
   "items/basket.js",
   "items/backpack.js",
   // ---- world features
