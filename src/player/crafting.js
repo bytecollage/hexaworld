@@ -230,7 +230,7 @@ async function wakeAfterDeath() {                      // the button on the deat
   await simulate(nextDawn() + 0.002 - gameDay(), 1, true, () => drawClock());
   const i = safeSpot(fell); player.i = i; [player.x, player.y] = toPixel(...world.cells[i]); player.route = [];
   cam.tx = player.x; cam.ty = player.y; view.follow = true;
-  player.dead = false; player.health = MAX_HEALTH; player.hurtAt = gameDay(); curtain(false);
+  player.dead = false; reviveBody(); curtain(false);   // mind 50, health 50, food 25 (src/player/body.js)
   notify("I woke up somewhere else… my things must still be where I fell");
 }
 function threatenPlayer(a, e, dt) {                       // returns true if the predator is going after the character
@@ -315,6 +315,16 @@ function fireNear(x, y, margin = 0) {               // fire that protects that p
 }
 // what goes on the fire: the plant-origin thing in the hand; otherwise wood, then grass, from the inventory
 const fuelToThrow = () => FUEL[inHand()] ? inHand() : AUTOMATIC_FUELS.find(type => amountOf(type) > 0) ?? null;
+const SAY_COOK = { done: ["It smells so good", "Nicely roasted", "Cooked over the fire"] };
+function cookOnFire(o) {                               // food with `cooks` in the hand: one unit roasted on a lit fire
+  const t = inHand(), into = DEF[t]?.cooks;
+  if (!into) return;
+  if (!burning(o)) { notify("The fire went out"); player.repeat = null; return; }
+  const f = freshness(hand.item);
+  if (f <= 0) { notify("This is rotten: not even the fire can save it"); player.repeat = null; return; }
+  spend(t, 1); store(into, 1, { fresh: 0.8 + 0.2 * f });   // cooking saves food that was going bad, but not all the way
+  if (!known.has("cooking")) learn("cooking"); else notify(SAY_COOK.done);   // the first time: the experience and its hint
+}
 function stokeNow(o) {                                  // throw one unit on a campfire or bonfire: it burns longer
   const t = fuelToThrow();
   if (!t) { notify(`I need something that burns (wood, grass…) for the ${o.type}`); return; }

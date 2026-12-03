@@ -14,7 +14,7 @@ function moveBetween(a, b) {                           // drops a onto b: the sa
   if (B && B.type === A.type && !single(A) && !single(B)) {
     const m = Math.min(A.amount, capB - B.amount);
     if (m <= 0) { notify("That slot is full"); return; }
-    B.amount += m; A.amount -= m; B.wear = Math.max(B.wear || 0, A.wear || 0);
+    mergeInto(B, A, m);                                // wear and freshness (src/player/spoilage.js)
     if (!A.amount) writeSlot(a.z, a.k, null);
   } else if (!B) {
     if (A.amount > capB) { writeSlot(b.z, b.k, { ...A, amount: capB }); A.amount -= capB; }   // only what fits in that slot
@@ -82,12 +82,12 @@ function renderInventory() {                         // the first slot (against 
   const t = inHand(), flame = t === "torch" ? `<span class="flame" style="width:${Math.round(44 * Math.max(0, hand.torchLeft) / TORCH_DURATION)}px"></span>` : "";
   const handSlot = `<div class="slot hand ${t ? "filled" : ""}" data-hand="1" data-full="${t ? 1 : 0}"
       title="${t ? `In hand: ${RESOURCE_NAME[t]} · click: put away` : "Empty hand · key 1-0: take what is in that slot"}">
-      ${t ? icon(t) : ""}${t && hand.item.amount > 1 ? `<span class="qty">${hand.item.amount}</span>` : ""}${t === "jar" ? `<span class="water">💧${hand.item.water || 0}</span>` : ""}${flame}${wearBar(hand.item)}${healthBar(hand.item)}</div>`;
+      ${t ? icon(t) : ""}${t && hand.item.amount > 1 ? `<span class="qty">${hand.item.amount}</span>` : ""}${isVessel(t) ? `<span class="water">💧${hand.item.water || 0}</span>` : ""}${flame}${wearBar(hand.item)}${freshBar(hand.item)}${healthBar(hand.item)}</div>`;
   const slot = (r, k) => {                          // keys 1-0 for the first 10; the basket's or backpack's come after them, Ctrl+1…0
     const inBasket = k >= SLOTS, key = inBasket ? (k - SLOTS + 1) % 10 : (k + 1) % 10;
     return `<div class="slot${inBasket ? " basketSlot" : ""}" data-k="${k}" data-full="${r ? 1 : 0}"
       title="${r ? `${RESOURCE_NAME[r.type] || r.type}: ${r.amount} · ` : ""}${inBasket ? `${(RESOURCE_NAME[basketType] || "basket").toLowerCase()} · Ctrl+${key}` : `key ${key}`}"><span class="keyHint">${key}</span>` +
-      (r ? `${icon(r.type)}<span class="qty">${r.amount}</span>${r.type === "jar" ? `<span class="water">💧${r.water || 0}</span>` : ""}${wearBar(r)}${healthBar(r)}` : "") + `</div>`;
+      (r ? `${icon(r.type)}<span class="qty">${r.amount}</span>${isVessel(r.type) ? `<span class="water">💧${r.water || 0}</span>` : ""}${wearBar(r)}${freshBar(r)}${healthBar(r)}` : "") + `</div>`;
   };
   const extra = inventory.length > SLOTS ? `<div class="basketSlots">${inventory.slice(SLOTS).map((r, k) => slot(r, SLOTS + k)).join("")}</div>` : "";
   $("inventory").innerHTML = handSlot + `<div class="slotList">` + inventory.slice(0, SLOTS).map(slot).join("") + extra + `</div>` +

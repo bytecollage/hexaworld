@@ -74,6 +74,7 @@
       <span class="heading">Test</span>
       <label class="chk" title="Shows the performance panel (top right): frames per second, how busy the thread is, where the time goes, how many things exist and are drawn, memory"><input type="checkbox" id="showFps"> FPS</label>
       <label class="chk" title="For testing: gathering, crafting, building, chopping and every other job finish instantly"><input type="checkbox" id="fast"> Fast</label>
+      <label class="chk" title="For testing: food and water stay full, so the character never gets hungry or thirsty"><input type="checkbox" id="noNeeds"> No hunger or thirst</label>
       <button class="btn" id="fillInventory" title="For testing: 500 of each natural resource in the inventory, without changing the map">🧪 Fill inventory</button>
     </div>
 
@@ -150,6 +151,8 @@
 <script src="src/player/capture.js"></script>
 <script src="src/player/building.js"></script>
 <script src="src/player/knowledge.js"></script>
+<script src="src/player/body.js"></script>
+<script src="src/player/spoilage.js"></script>
 <script src="src/render/night.js"></script>
 <script src="src/render/clouds.js"></script>
 <script src="src/ui/workshop.js"></script>

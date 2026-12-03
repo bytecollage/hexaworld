@@ -19,12 +19,12 @@ const WILDFIRE = {
 };
 // where a burning thing spreads the fire: trees within a reference cell, other plants to the touching cells, items nowhere
 const spreadCells = o => TREES.has(o.type) ? cellsAround(o.i, cellsFor(1)) : isBuild(o) ? [...new Set((o.cells || [o.i]).flatMap(c => world.neighbors[c]))].filter(j => j !== undefined) : DEF[o.type]?.kind === "flora" ? world.neighbors[o.i].filter(j => j !== undefined) : [];
-// anything of plant origin on land: plants (flora) and plant items (those that burn on a campfire: `fuel`); the torch sets these on fire
-const flammable = o => !!o && !o.removed && !o.onFire && (DEF[o.type]?.kind === "flora" || FUEL[o.type] > 0) && !isWater(terrain(o.i));
+// anything of plant origin on land: plants (flora) and plant items (fuel, or `plant`: food of plant origin); the torch sets these on fire
+const flammable = o => !!o && !o.removed && !o.onFire && (DEF[o.type]?.kind === "flora" || FUEL[o.type] > 0 || !!DEF[o.type]?.plant) && !isWater(terrain(o.i));
 const flammableAt = i => objs(i).find(flammable) || null;
 // what a spreading fire also reaches: wooden builds and things (`burns`: workbench, chest, hut, fence, tools…) and piles of
 // anything that burns lying on the ground (a multi-cell build, through any of its cells)
-const burnsType = t => DEF[t]?.kind === "flora" || FUEL[t] > 0 || !!DEF[t]?.burns;
+const burnsType = t => DEF[t]?.kind === "flora" || FUEL[t] > 0 || !!DEF[t]?.plant || !!DEF[t]?.burns;
 const catchesFire = o => !!o && !o.removed && !o.onFire && (burnsType(o.type) || o.type === "pile" && burnsType(o.stack?.type)) && !isWater(terrain(o.i));
 const catchesFireAt = i => objs(i).find(catchesFire) || (catchesFire(world.houseAt?.get(i)) ? world.houseAt.get(i) : null);
 const isBuild = o => DEF[o.type]?.kind === "structure";
@@ -104,7 +104,7 @@ function heatOnPlayer(dtSec) {
     else if (d < WILDFIRE.heat.reach * SQ3 * r) rate = Math.max(rate, WILDFIRE.heat.near);
   }
   if (!rate) return;
-  const left = hurt(player, rate * dtSec, HEAL_PER_DAY.player);
+  const left = hurtPlayer(rate * dtSec);
   if (left <= 0) { killPlayer("The fire burned you: you stayed too close to the flames."); return; }
   if (simulating) return;
   hurtFlash();

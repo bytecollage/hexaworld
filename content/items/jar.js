@@ -1,8 +1,8 @@
 // Jar: carries fresh water from lakes.
 defineItem({
-  self: { water: 1, say: ["Fresh water", "That was refreshing", "Ahh, much better"], empty: ["The jar is empty"] },   // Enter: a drink (thirst comes with milestone 1)
+  self: { water: 1, quench: 10, say: ["Fresh water", "That was refreshing", "Ahh, much better"], empty: ["The jar is empty"] },   // Enter: a drink (+10 water); below 85 it also drinks by itself (src/player/body.js)
   burns: true,                                     // wood, fiber or hide: a spreading fire burns it (lying on the ground)
-  tool: { verbs: ["fill"], fill: { amount: 5, resource: "water" }, wear: 0.03 },
+  tool: { verbs: ["fill"], fill: { amount: 5, resource: "water" }, scoops: true, wear: 0.03 },   // scoops: it also takes mud
   id: "jar", name: "Jar",
   recipe: {
     group: "containers",

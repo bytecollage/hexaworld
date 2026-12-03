@@ -60,6 +60,6 @@ function watchKnowledge() {
   }
   // a night outdoors: awake and outside a shelter when the clock passes the middle of the night
   const mid = (season().day + season().dusk + 1) / 2;
-  if (nightClock && nightClock.day === clock.day && nightClock.t < mid && clock.t >= mid && outdoors) learn("nightOutside");
+  if (nightClock && nightClock.day === clock.day && nightClock.t < mid && clock.t >= mid && outdoors) { learn("nightOutside"); moveMind(-BODY.mind.nightOutside); }   // a night outdoors also lowers the mind
   nightClock = { day: clock.day, t: clock.t };
 }

@@ -2,6 +2,7 @@
 //      with animation and a progress bar. A click elsewhere or changing what is in the hand interrupts them.
 function work(type, dur, onDone, extra = {}) {
   if (player.dead) return;
+  dur *= jobPace();                                // a low mind makes jobs slower (src/player/body.js)
   if ($("fast")?.checked) dur = 0;                // "Fast" option (testing): every job finishes on the next frame
   player.job = { type, dur, t: 0, start: performance.now(), onDone, ...extra };
 }
@@ -31,6 +32,8 @@ const REPEATS = {
             say: "I will dig up all of these around here (click elsewhere to stop me)", go: i => { walkTo(i); player.task = { type: "dig", i }; } },
   strip:  { job: "gather", matches: (r, i) => { const o = stripTarget(i); return !!o && o.type === r.type && stripRested(o); }, room: r => hasRoom("branches"), none: "No more branches to cut around here",
             say: "I will cut branches from all of these around here (click elsewhere to stop me)", go: i => goAndDo(approachOf([i]), { type: "strip", i }) },
+  cook:   { job: "build", matches: (r, i) => i === r.origin && !!r.fire && burning(r.fire), room: r => hasRoom(DEF[r.tool].cooks), none: "The fire went out",
+            say: "I will cook all of these (click elsewhere to stop me)", go: i => { walkTo(i); player.task = { type: "stoke", o: player.repeat.fire }; } },
   gather: { job: "gather", matches: (r, i) => objs(i).some(o => o.type === r.type && HARVESTABLE(o)), room: r => hasRoom(DEF[r.type]?.harvest?.gives ?? r.type), none: "Nothing more of that around here",
             say: "I will gather all of these around here (click elsewhere to stop me)", go: i => walkTo(i) },
 };
@@ -41,8 +44,9 @@ function startRepeat(cell) {                       // after the click on `cell` 
   else if (enables(tool, "dig") && t?.type === "dig" && t.i === cell) { kind = "shovel"; type = objs(cell).find(diggable)?.type; }
   else if (t?.type === "strip" && t.i === cell) { kind = "strip"; type = stripTarget(cell)?.type; }
   else if (player.gather === cell) { kind = "gather"; type = objs(cell).find(HARVESTABLE)?.type; }
+  else if (t?.type === "stoke" && DEF[tool]?.cooks) kind = "cook";   // cooking: the whole stack in the hand, on the same fire
   if (!kind) return;
-  player.repeat = { kind, tool, job: REPEATS[kind].job, origin: cell, type };
+  player.repeat = { kind, tool, job: REPEATS[kind].job, origin: kind === "cook" ? t.o.i : cell, type, fire: kind === "cook" ? t.o : null };
   notify(REPEATS[kind].say);
 }
 function continueRepeat() {
@@ -102,7 +106,10 @@ function grab(a) {
     if (!a.toRemove && Math.hypot(...wrapDelta(a.x - player.x, a.y - player.y)) < 1.8 * SQ3) grabNow(a); else notify(SAY.gotAway);
   });
 }
-function stoke(o) {
+function stoke(o) {                                // a click on a campfire or bonfire: cook what is in the hand, or feed the fire
+  const d = DEF[inHand()];
+  if (d?.cooks) { if (!burning(o)) { notify("The fire is out: I have to light it first"); player.repeat = null; return; } work("build", 2, () => cookOnFire(o)); return; }
+  if (d?.noFire) { notify(d.noFire); return; }
   if (!fuelToThrow()) { notify(`I need something that burns (wood, grass…) for the ${o.type}`); return; }
   work("build", 2, () => stokeNow(o));
 }

@@ -99,7 +99,7 @@ function closeCage() { if (!openCageRef) return; openCageRef = null; renderConta
 function pickUpCage(j) {                             // (no way to do it from the game for now: its button was removed until further notice)
   if (!hasRoom("cage")) { notify(SAY.full); return; }
   const kept = j.storage.filter(Boolean);              // the food and jars in its slots go back to the inventory
-  if (kept.length > inventory.filter(r => !r).length + kept.filter(r => inventory.some(x => x && x.type === r.type && r.type !== "jar")).length) { notify("I have no room for what is in the cage"); return; }
+  if (kept.length > inventory.filter(r => !r).length + kept.filter(r => inventory.some(x => x && x.type === r.type && !isVessel(r.type))).length) { notify("I have no room for what is in the cage"); return; }
   for (const r of kept) storeStack(r);
   j.storage.fill(null);
   store("cage", 1); keepWear("cage", j.wear); removeObject(j); closeCage(); notify("I picked up the cage");
@@ -138,10 +138,10 @@ function updateCaptives() {
     for (const ind of cageLiving(j)) {               // they eat and drink by themselves from the food and jars in the cage's slots
       const needs = captiveNeeds(ind.type), diet = captiveDiet(ind.type);
       if (nowDay - ind.lastMeal >= needs.hunger) {
-        const k = st.findIndex(r => r && diet.includes(r.type) && r.amount > 0);
+        const k = st.findIndex(r => r && diet.includes(r.type) && r.amount > 0 && !isRotten(r));   // they do not eat rotten food
         if (k >= 0) { if (--st[k].amount <= 0) st[k] = null; ind.lastMeal = nowDay; }
       }
-      if (nowDay - ind.lastDrink >= needs.thirst) { const jar = st.find(r => r?.type === "jar" && r.water > 0); if (jar) { jar.water--; ind.lastDrink = nowDay; } }
+      if (nowDay - ind.lastDrink >= needs.thirst) { const jar = st.find(r => isVessel(r?.type) && r.water > 0); if (jar) { jar.water--; ind.lastDrink = nowDay; } }
     }
     st.forEach((r, k) => {
       if (!r?.living) return;
@@ -170,7 +170,7 @@ function fillJar() {
   if (!rule) return;
   v.water = rule.amount * v.amount;
   wearTool(inHand());
-  notify(`I filled the jar: ${v.water} water`);
+  notify(`I filled the ${DEF[v.type].name.toLowerCase()}: ${v.water} water`);
   renderInventory();
 }
 

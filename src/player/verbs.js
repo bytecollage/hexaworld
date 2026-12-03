@@ -115,7 +115,7 @@ const CLICK_VERBS = {
     }
   },
   fill({ cell, t }) {
-    if (enables(t, "fill") && TERRAIN[terrain(cell)]?.scoop) {                 // jar on mud: scoop it (5 mud)
+    if (enables(t, "fill") && DEF[t].tool.scoops && TERRAIN[terrain(cell)]?.scoop) {   // jar on mud: scoop it (5 mud; not the canteen)
       goAndDo(approachOf([cell]) ?? cell, { type: "scoop", i: cell }); return true;
     }
     if (enables(t, "fill") && isWater(terrain(cell))) {                          // jar: fresh water from lakes
@@ -235,7 +235,7 @@ const ACTION_HELP = {
     dismantle: { targets: (d, kind) => kind === "structure" && !!d.accepts?.dismantle, does: "dismantle", result: "recovers materials" },
     mine: { targets: (d, kind) => kind === "feature" && !!d.accepts?.mine, does: "mine", result: "stones" },
     dig: { targets: (d, kind) => kind === "flora" && !!d.plantable, does: "dig", result: "a sapling" },
-    burn: { targets: (d, kind) => kind === "flora" || (kind === "item" && d.layer === "low" && !!d.fuel), does: "burn", result: "starts a wildfire" },
+    burn: { targets: (d, kind) => kind === "flora" || (kind === "item" && d.layer === "low" && !!(d.fuel || d.plant)), does: "burn", result: "starts a wildfire" },
     fill: { also: data => [...new Set(data.biome.map(b => b.water))], does: "fill", result: "fresh water" },
     strike: { targets: (d, kind) => kind === "fauna" && !!(d.hunt?.struggle || d.hunt?.bitesPlayer), does: "strike it while it attacks you", result: "hurts it; it may let go and run" },
     finishOff: { targets: (d, kind, tag) => kind === "fauna" && tag("stunnable"), does: "finish off a stunned one", result: "meat" },
@@ -249,6 +249,8 @@ const ACTION_HELP = {
     { hand: "hand", kinds: ["item", "flora"], targets: (d, kind) => !!d.harvest, does: "gather", result: "into the inventory", file: "src/player/gathering.js" },
     { hand: "hand", targets: (d, kind) => kind === "fauna" && !!d.grab, does: "grab it", result: "a live animal", file: "src/player/tools.js" },
     { hand: "hand", targets: (d, kind) => kind === "structure" && !!d.accepts?.feed, does: "feed it", result: "throws one unit of fuel", file: "src/player/work.js" },
+    { does: "cook it on the lit fire", file: "src/player/crafting.js",            // food with `cooks` in the hand, on a campfire or bonfire
+      rows: data => data.item.filter(d => d.cooks).map(d => ({ hand: d.id, targets: data.structure.filter(s => s.accepts?.feed).map(s => s.id), result: d.cooks })) },
     { hand: "hand", targets: (d, kind) => kind === "structure" && !!(d.accepts?.enter || d.accepts?.openChest || d.accepts?.openCage), does: "enter or open", result: "safety, sleep, storage", file: "src/ui/containers.js" },
     { hand: "hand", targets: (d, kind) => kind === "structure" && !!d.accepts?.useWorkbench, does: "stand next to it", file: "src/ui/workshop.js",
       result: data => "enables, in their own menus: " + [...data.recipes, ...Object.entries(data.builds).map(([id, b]) => ({ id, ...b }))].filter(r => r.station === "bench" && !r.hidden).map(r => r.name.replace(/ \(.*\)/, "").toLowerCase()).join(", ") },

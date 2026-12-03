@@ -93,6 +93,7 @@ function reactToPlayerAsPredator(a, e, dt) {
   if (np.watch && d < np.watch * SQ3 && a.hunger < (e.hunt.huntsFrom ?? 1)) {
     a.moving = false; a.dir = Math.atan2(...wrapDelta(player.x - a.x, player.y - a.y).reverse());
     if (!a.watchesPlayer && np.says && !simulating) notify(np.says);
+    if (!a.watchesPlayer) moveMind(-BODY.mind.watched);   // being watched by a jaguar is unsettling
     a.watchesPlayer = true;
     return true;
   }
