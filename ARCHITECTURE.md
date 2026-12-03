@@ -319,14 +319,14 @@ The simulation is deterministic for a given seed, so a "fingerprint" of a run ca
 
 | Command | What it does |
 |---|---|
-| (note) | Normal maps in the fingerprints are always radius 100 (`FP_RADIUS` in tools/fp-adapter-new.js), whatever the game's default size. |
+| (note) | Normal maps in the fingerprints are always radius 100 (`FP_RADIUS` in tools/fp-adapter-new.js), whatever the game's default size. **The runs have no character** (`FP.newWorld` sets `player.i = -1`, the engine's "nobody here"): the fingerprints prove the world, and nothing about the character (its needs, its death, how animals react to it) moves them. |
 | `FP_QUICK=1 tools/fp-all.sh index.html tools/fp-adapter-new.js /tmp/fp.json` | Quick check (about 5 min): seed 1 normal map for 42 days (into its first winter), test map for 104 days (2 years), and the save's round trip (seed 1 normal map stopped at day 30.4, without and with saving and loading). |
 | `tools/fp-all.sh index.html tools/fp-adapter-new.js /tmp/fp.json` | Full check (about 13 min): 2 normal maps up to 120 days, 2 test maps up to 200 days, and the save's round trip on the seed-777 test map stopped at day 100.6. |
 | `node tools/compare-fp.js /tmp/fp.json tools/baseline-quick.json` | Compares a quick run with its baseline. |
 | `node tools/compare-fp.js /tmp/fp.json tools/baseline.json` | Compares a full run with its baseline. |
 | `tools/smoke.sh index.html /tmp/shot.png` | Loads the real page, saves a screenshot and prints script errors and registry warnings. |
 
-The round-trip cases were added to the baselines on 2026-12-02 (saving the game; the other cases did not change). The current baselines were recorded on 2026-12-01 from `index.html` (milestone 0: coconuts under the adult palms at the start, palms forced by land area, coconuts rotting in 10 days; the rest of milestone 0 was checked not to change them; then the wetland fix: low meadow and mud walkable for land animals, which changes the normal maps only) with normal maps of radius 100 (`FP_RADIUS`): quick run about 5 min, full run about 13 min on a Mac, with the cases in parallel (2026-12-01).
+The baselines were recorded again on 2026-12-03 without the character in the runs (milestone 1, task 0: before, the character stood still where the world put it and the animals around it reacted to it). The round-trip cases were added to the baselines on 2026-12-02 (saving the game; the other cases did not change). The current baselines were recorded on 2026-12-01 from `index.html` (milestone 0: coconuts under the adult palms at the start, palms forced by land area, coconuts rotting in 10 days; the rest of milestone 0 was checked not to change them; then the wetland fix: low meadow and mud walkable for land animals, which changes the normal maps only) with normal maps of radius 100 (`FP_RADIUS`): quick run about 5 min, full run about 13 min on a Mac, with the cases in parallel (2026-12-01).
 
 Notes on the tools:
 
