@@ -137,8 +137,13 @@ function knockFruit(o, tool = inHand()) {
 // from where it was aimed, each one in a cell of its own (free walkable ground, one element per cell), to pick up again
 // (Math.random: a player action, never the world's seeded rnd)
 const THROWN_STONE_LANDS = [2, 5], THROWN_STONE_FLIGHT_MS = 380;   // grid cells from the target; after the throw is drawn
+const pendingStones = [];                            // stones in flight ({ at, type }): saved, and landed at once on loading (src/world/save.js)
 function landThrownStone(at, type) {
-  setTimeout(() => landThrownStoneNow(at, type), THROWN_STONE_FLIGHT_MS);
+  const stone = { at, type }; pendingStones.push(stone);
+  setTimeout(() => {
+    const k = pendingStones.indexOf(stone); if (k < 0) return;   // a game loaded meanwhile: not this one's stone any more
+    pendingStones.splice(k, 1); landThrownStoneNow(at, type);
+  }, THROWN_STONE_FLIGHT_MS);
 }
 function landThrownStoneNow(at, type) {
   if (at === undefined || at < 0) return;

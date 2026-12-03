@@ -208,6 +208,7 @@ function sleep(house) {
   speedBeforeSleep = clock.speed; clock.speed = 60;       // the night goes by quickly while you sleep
   $("sleeping").classList.add("visible"); curtain(true);
   notify(SAY.sleep);
+  autoSave("sleep");                                     // src/world/save.js
 }
 function wakeUp() {
   if (!player.sleeping) return;

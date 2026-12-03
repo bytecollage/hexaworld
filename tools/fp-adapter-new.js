@@ -11,4 +11,13 @@ const FP = {
                   immigrants: world.immigrants }),
   newWorld(seed, test, biome = null) { world.biome = biome; world.testMap = test; world.N = test ? TEST_RADIUS : FP_RADIUS; world.seed = seed; generate(); },
   simulate: days => simulate(days),
+  // the round trip (src/world/save.js): save, make a different world over everything, load the save. Math.random is set
+  // aside meanwhile, so both runs draw the same numbers from it
+  reload() {
+    const text = unpackText(packText(gameText())), random = Math.random;
+    Math.random = () => 0.5;
+    try { world.seed += 1000; generate(); } finally { Math.random = random; }
+    loadGameText(text);
+    return text.length;
+  },
 };

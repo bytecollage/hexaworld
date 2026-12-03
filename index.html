@@ -87,6 +87,14 @@
       <button class="tool" id="nextDay" title="The world runs until the next dawn">⏭ Next day</button>
     </div>
   </div>
+  <div class="pause" id="pause">
+    <div class="pause-box">
+      <div class="head"><b>Game paused</b><span class="hint">Esc to go on</span></div>
+      <div class="heading">Saved maps <span class="lbl" id="mapsCount"></span></div>
+      <div class="map-list" id="mapList"></div>
+      <div class="pause-actions"><span class="lbl" id="newGameNote"></span><button class="btn" id="newGame">🌍 New game</button></div>
+    </div>
+  </div>
   <div class="parchment" id="minimap">
     <div class="heading-map">Map of the valley</div>
     <canvas id="mini"></canvas>
@@ -95,7 +103,7 @@
 </main>
 
 <footer class="inventory" id="inventory"
-        title="Click: walk · WASD: walk that way · drag/arrows: move view · right click+drag: turn/tilt · Q/E: turn · R/F: tilt · right click: drop what is in the hand · wheel: zoom · M: map · C: find the character · O: options · P: population · B: knowledge · F1: element map (how to play)"></footer>
+        title="Click: walk · WASD: walk that way · drag/arrows: move view · right click+drag: turn/tilt · Q/E: turn · R/F: tilt · right click: drop what is in the hand · wheel: zoom · M: map · C: find the character · O: options · P: population · B: knowledge · Esc: pause, new game, saved maps · F1: element map (how to play)"></footer>
 
 <script src="src/core/hex.js"></script>
 <script src="src/core/dom.js"></script>
@@ -104,6 +112,7 @@
 <script src="src/world/world.js"></script>
 <script src="src/world/time.js"></script>
 <script src="src/core/random.js"></script>
+<script src="src/core/serialize.js"></script>
 <script src="src/world/terrain.js"></script>
 <script src="src/core/graph.js"></script>
 <script src="src/world/generator.js"></script>
@@ -157,6 +166,8 @@
 <script src="src/ui/perf.js"></script>
 <script src="version.js"></script><!-- only in the published site (.github/workflows/pages.yml): missing elsewhere, and that is fine -->
 <script src="src/ui/version.js"></script>
+<script src="src/world/save.js"></script>
+<script src="src/ui/pause.js"></script>
 <script src="src/loop.js"></script>
 <script src="src/ui/input.js"></script>
 <script src="content/registry.js"></script>
