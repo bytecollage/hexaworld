@@ -3,7 +3,9 @@
 //  digs a garden plot: the cell's ground becomes "soil" (painted over its base, like mud). Seeds sown on a plot grow as
 //  "plot" crops (src/sim/crops.js): at full pace, but only while the plot is wet. The jar or the canteen in the hand,
 //  clicked on a plot, waters it (1 water: wet for PLOT_WET_DAYS); the rain wets them all. A wet plot is drawn darker.
-//  world.plots: Map cell → { dugAt, wetUntil }.
+//  Anything can be sown or planted on a plot (seeds, fruit, pine cones, coconuts, berries, saplings: sow and plantSapling
+//  accept a "tilled" ground whatever their own). A plot left with nothing on it for PLOT_FALLOW_DAYS turns back into grass.
+//  world.plots: Map cell → { dugAt, wetUntil, emptySince }.
 //  Fences: a plain fence lets rabbits and small mammals through (`throughFences`, smallLandZone in src/sim/species.js);
 //  once a small animal has raided the garden (`gardenRaided`) and the basket is known, the fence's build is upgraded to a
 //  woven fence (`build.upgrade`, applyUpgrades) that stops them too, and an empty-handed click on a plain post weaves it
@@ -36,11 +38,16 @@ function waterPlot(i) {
 }
 // ---- slow systems: a wet plot is drawn darker (world.colors; rebuilt with the world, so drawn again after loading)
 const plotShade = new Map();                          // cell → whether it is drawn wet now
+const PLOT_FALLOW_DAYS = 8;                           // days a plot stays dug with nothing on it before it is grass again
 function updateGarden() {
   if (plotShade.colors !== world.colors) { plotShade.clear(); plotShade.colors = world.colors; }   // a new world or a loaded one: draw them all again
   if (!world.plots?.size) return;
   for (const [i, p] of world.plots) {
     if (!terrainHas(terrain(i), "tilled")) { world.plots.delete(i); plotShade.delete(i); continue; }   // painted over (a flood…)
+    if (objs(i).length) delete p.emptySince;
+    else if (gameDay() - (p.emptySince ??= gameDay()) >= PLOT_FALLOW_DAYS) {   // left empty too long: the grass takes it back
+      setGround(i, world.base[i]); world.plots.delete(i); plotShade.delete(i); world.colors[i] = colorOf(i); continue;
+    }
     const wet = plotWet(i);
     if (plotShade.get(i) === wet && world.colors[i]) continue;
     plotShade.set(i, wet);

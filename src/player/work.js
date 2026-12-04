@@ -26,9 +26,9 @@ function updateWork(dt) {
 //      you give another order. Kinds: chopping (axe), digging up (shovel), cutting branches (knife), gathering (any hand).
 const REPEAT_RADIUS = 5;                          // grid cells
 const REPEATS = {
-  axe:    { job: "chop",   matches: (r, i) => !!treeAt(i), room: r => hasRoom("branches"), none: "No more trees around here",
+  axe:    { job: "chop",   matches: (r, i) => !!treeAt(i), room: () => true, none: "No more trees around here",
             say: "I will chop every tree around here (click elsewhere to stop me)", go: i => { walkTo(i); player.task = { type: "chop", i }; } },
-  shovel: { job: "gather", matches: (r, i) => objs(i).some(o => o.type === r.type && diggable(o)), room: r => hasRoom("sapling_" + r.type), none: "No more of those around here",
+  shovel: { job: "gather", matches: (r, i) => objs(i).some(o => o.type === r.type && diggable(o)), room: () => true, none: "No more of those around here",
             say: "I will dig up all of these around here (click elsewhere to stop me)", go: i => { walkTo(i); player.task = { type: "dig", i }; } },
   strip:  { job: "gather", matches: (r, i) => { const o = stripTarget(i); return !!o && o.type === r.type && stripRested(o); }, room: r => hasRoom("branches"), none: "No more branches to cut around here",
             say: "I will cut branches from all of these around here (click elsewhere to stop me)", go: i => goAndDo(approachOf([i]), { type: "strip", i }) },
@@ -104,7 +104,7 @@ function harvestAt(i) {
   harvestAtNow(i);                                   // things lying on the ground (time 0): picked up at once, no waiting
   if (player.repeat?.job === "gather" && !player.job && !player.task) continueRepeat();   // Ctrl+click goes on to the next one
 }
-function chop(i) { const o = treeAt(i); if (o && !hasRoom(DEF[o.type].accepts.chop.material)) { notify("I have no room for the wood"); return; } if (o) work("chop", DEF[o.type].accepts.chop.time[+isAdult(o)], () => { if (!o.removed && o.fellAt === undefined) chopNow(i); }, { tree: o }); }
+function chop(i) { const o = treeAt(i); if (o) work("chop", DEF[o.type].accepts.chop.time[+isAdult(o)], () => { if (!o.removed && o.fellAt === undefined) chopNow(i); }, { tree: o }); }
 function cutMeat(a) { if (!hasRoom("meat")) { notify(SAY.full); return; } work("meat", MEAT[a.type] >= 3 ? 5 : 3, () => { if (!a.toRemove) cutMeatNow(a); }); }
 function killWithKnife(a) { work("meat", 1.5, () => { if (a.toRemove) return; if (!stunned(a)) notify("It woke up and got away!"); else killWithKnifeNow(a); }); }
 function takeAlive(a) { work("gather", 1.5, () => { if (a.toRemove) return; if (!stunned(a)) notify("It woke up and got away!"); else takeAliveNow(a); }); }

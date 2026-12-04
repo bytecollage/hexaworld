@@ -121,13 +121,17 @@ function spendHand(n = 1) {                          // takes n out of the stack
 }
 function swapSlot(k) {                            // key 1-0 or click: slot k goes to the hand and what was in the hand goes to that slot
   cancelWork(player.job ? "I stopped what I was doing" : null);
-  [inventory[k], hand.item] = [hand.item, inventory[k]];
+  const toBelt = toBeltFromHand();                    // a used tool goes to the belt instead (what it pushes off takes the slot)
+  if (toBelt) { hand.item = inventory[k]; inventory[k] = toBelt.out; }
+  else [inventory[k], hand.item] = [hand.item, inventory[k]];
   if (inHand() === "torch" && hand.torchLeft <= 0) hand.torchLeft = TORCH_DURATION;
   renderInventory();
 }
 function storeHand() {                              // click on the hand: into the inventory (piling up with its type, or a free slot)
   if (!hand.item) return;
   cancelWork(player.job ? "I stopped what I was doing" : null);
+  const toBelt = toBeltFromHand();                    // a used tool goes to the belt instead (what it pushes off, to the inventory)
+  if (toBelt) { if (toBelt.out && addStack(inventory, toBelt.out)) { hand.item = toBelt.out; notify(SAY.full); } renderInventory(); return; }
   if (addStack(inventory, hand.item)) notify(SAY.full); else hand.item = null;   // what does not fit stays in the hand
   renderInventory();
 }
