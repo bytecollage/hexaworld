@@ -196,13 +196,15 @@ function walkableNeighbor(i) {                           // free cell next to on
 
 // ---- shovel: dig up small plants and replant them elsewhere
 const diggable = o => PLANTABLE.has(o.type);
-function dig(i) {
+function dig(i) {                                      // the plant comes out: the sapling stays in its cell and what it carried (grass, berries, flowers) beside it, to pick up
   const o = objs(i).find(diggable);
   if (!o) return;
-  const t = "sapling_" + o.type;
-  if (!hasRoom(t)) { notify(SAY.full); return; }
-  removeObject(o); store(t, 1); wearTool("shovel");
-  notify(`I dug up ${an(RESOURCE_NAME[t].toLowerCase())}: where should I plant it?`);
+  const t = "sapling_" + o.type, h = DEF[o.type].harvest;
+  const n = h && HARVESTABLE(o) ? Math.round(h.amount(o)) : 0;
+  removeObject(o); wearTool("shovel");
+  dropStack(i, { type: t, amount: 1 });
+  if (n > 0) dropStack(i, { type: h.gives, amount: n });
+  notify(`I dug up ${an(RESOURCE_NAME[t].toLowerCase())}${n > 0 ? ` and its ${(RESOURCE_NAME[h.gives] || h.gives).toLowerCase()}` : ""}: they are on the ground`);
 }
 function plantSapling(t, i) {
   const type = t.slice("sapling_".length), nowDay = gameDay();
