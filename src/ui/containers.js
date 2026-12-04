@@ -20,10 +20,10 @@ function openChest(o) { openChestRef = o; renderContainers(); renderWorkshop(); 
 function closeChest() { if (!openChestRef) return; openChestRef = null; renderContainers(); renderWorkshop(); }
 function watchChest() {                                // the chest closes if you walk away from it (slow systems tick)
   const o = openChestRef; if (!o) return;
-  if (o.removed || player.i < 0 || wrapDistance(o.i, player.i) > cellsFor(2)) closeChest();
+  if (o.removed || player.i < 0 || Math.min(...(o.cells ?? [o.i]).map(c => wrapDistance(c, player.i))) > cellsFor(2)) closeChest();
 }
 function closeContainersExcept(cell) {                  // any order somewhere else closes an open chest or cage (not when clicking it again)
-  if (openChestRef && cell !== openChestRef.i) closeChest();
+  if (openChestRef && !(openChestRef.cells ?? [openChestRef.i]).includes(cell)) closeChest();
   if (openCageRef && cell !== openCageRef.i) closeCage();
 }
 function closeContainers() {                             // Esc: closes the chest and leaves the house
@@ -33,8 +33,9 @@ function closeContainers() {                             // Esc: closes the ches
 const ROW = 10;                                         // slots per row: the same as the inventory, so they line up
 function containerSlot(z, r, k) {
   const icon = t => animalIconHTML(t) || ICONS[t] || RECIPE_ICON[t] || "?";   // live animals: their map drawing
-  return `<div class="slot" data-zone="${z}" data-k="${k}" data-full="${r ? 1 : 0}"
-      title="${r ? `${RESOURCE_NAME[r.type] || r.type}: ${r.amount} · drag it (or double click)` : "empty"}">` +
+  const kitchen = z === "chest" && isKitchen(openChestRef), fuel = kitchen && isFuelSlot(k);   // a kitchen: 4 ingredient slots, then 2 for fuel
+  return `<div class="slot${fuel ? " fuelSlot" : kitchen ? " ingredientSlot" : ""}" data-zone="${z}" data-k="${k}" data-full="${r ? 1 : 0}"
+      title="${r ? `${RESOURCE_NAME[r.type] || r.type}: ${r.amount} · drag it (or double click)` : fuel ? "fuel: wood or charcoal (up to 10)" : kitchen ? "an ingredient (one)" : "empty"}">${!r && fuel ? `<span class="keyHint">🔥</span>` : ""}` +
     (r ? `${icon(r.type)}<span class="qty">${r.amount}</span>${isVessel(r.type) ? `<span class="water">💧${r.water || 0}</span>` : ""}${wearBar(r)}${freshBar(r)}${healthBar(r)}${z === "chest" && isRack(openChestRef) ? dryBar(r) : ""}` : "") + `</div>`;
 }
 function renderContainers() {                           // no close button: a click on the map (or Esc, or walking away) closes them
@@ -59,7 +60,8 @@ function renderContainers() {                           // no close button: a cl
       parts.push(`<div class="containerRow ${z}">
         <div class="slotList">${list.slice(r0, r0 + ROW).map((r, k) => containerSlot(z, r, r0 + k)).join("")}${(() => { const free = ROW - Math.min(ROW, list.length - r0);   // empty places; an open cage below its maximum: a + button in the first one
           const plus = cage && list.length < CAGE_STORAGE_MAX && list.length - r0 < ROW && free > 0;
-          return (plus ? `<button class="slot containerGrow" data-container="grow-cage" title="Add a slot: ${recipeText({ cost: CAGE_SLOT_COST })} (up to ${CAGE_STORAGE_MAX})">+</button>` : "") + `<div class="slot placeholder"></div>`.repeat(free - (plus ? 1 : 0)); })()}</div></div>`);
+          const cookB = isKitchen(chest) && free > 0 ? kitchenButton(chest) : "";   // the kitchen's Cook button (kitchen.js)
+          return cookB + `<div class="slot placeholder"></div>`.repeat(cookB ? free - 1 : 0) + (cookB ? "" : (plus ? `<button class="slot containerGrow" data-container="grow-cage" title="Add a slot: ${recipeText({ cost: CAGE_SLOT_COST })} (up to ${CAGE_STORAGE_MAX})">+</button>` : "") + `<div class="slot placeholder"></div>`.repeat(free - (plus ? 1 : 0))); })()}</div></div>`);
     }
   }
   el.innerHTML = parts.join("") + (side ? `<div class="containerSide">${side}</div>` : "");
@@ -79,4 +81,5 @@ document.addEventListener("click", e => {
   const a = b.dataset.container;
   if (a === "sleep" && player.inside) sleep(player.inside);
   else if (a === "grow-cage") growCage(openCageRef);
+  else if (a === "cook" && isKitchen(openChestRef)) cook(openChestRef);
 });

@@ -11,6 +11,8 @@ function allBadges() {
     for (const r of RECIPES) if (r.group === g && !r.hidden && workshopProduct(r.id)) list.push({ id: r.id, name: r.name, group: groupName, text: r.text });
     for (const [id, b] of Object.entries(BUILDS)) if ((b.group || "construction") === g && !b.hidden && workshopProduct(id)) list.push({ id, name: b.name.replace(/ \(.*\)/, ""), group: groupName, text: b.text });
   }
+  for (const d of Registry.items) if (d.dish && !d.dish.fallback)   // every dish of the kitchen, learned the first time it is cooked (src/player/kitchen.js)
+    list.push({ id: d.id, name: d.name, icon: d.icon, group: "Dishes", text: d.dish.doc });
   for (const d of Registry.flora) if (d.crop && activeInBiome(d))   // every crop, discovered the first time one is recognized (src/sim/crops.js)
     list.push({ id: d.id, name: DEF[d.crop.gives].name, icon: ICONS[d.crop.gives], group: "Crops", text: d.crop.found[0] });
   return list;

@@ -75,7 +75,9 @@ footer.inventory .slotList { display: flex; gap: 8px; }
 /* a rotten food's slot is darkened (src/player/spoilage.js) */
 .slot .rotten { position: absolute; inset: 0; border-radius: inherit; background: rgba(48,34,12,.55); pointer-events: none; }
 .slot .life { position: absolute; left: 4px; bottom: 3px; height: 3px; border-radius: 2px; background: #6fcf6f; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
-.slot .life.dry { bottom: auto; top: 3px; background: #d9b46a; }   /* on a drying rack: how dry it is (src/player/drying.js) */
+.slot .life.dry { bottom: auto; top: 3px; background: #d9b46a; }
+.slot.fuelSlot { background: rgba(120,60,20,.35); }   /* a kitchen's fuel slots (src/player/kitchen.js) */
+.slot.kitchenCook:not([disabled]) { box-shadow: 0 0 0 2px #e8a23a inset; cursor: pointer; }   /* on a drying rack: how dry it is (src/player/drying.js) */
 .slot.hand .flame { position: absolute; left: 4px; bottom: 3px; height: 3px; border-radius: 2px; background: #f39c12; }
 .slot svg { width: 30px; height: 30px; }
 /* workshop: what can be crafted (left, below the clock) */

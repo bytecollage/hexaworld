@@ -76,10 +76,11 @@ const CLICK_VERBS = {
     }
   },
   openChest({ cell, t }) {
-    const chest = objs(cell).find(o => acceptsVerb(o.type, "openChest"));               // chest: open it (its slots above the inventory)
+    const big = world.houseAt.get(cell), chest = objs(cell).find(o => acceptsVerb(o.type, "openChest")) ?? (acceptsVerb(big?.type, "openChest") ? big : null);   // chest (or the kitchen, over 2 cells): open it (its slots above the inventory)
     if (chest && !enables(t, "dismantle")) {
-      if (player.i === cell || world.neighbors[player.i]?.includes(cell)) { player.route = []; openChest(chest); return true; }   // already next to it
-      goAndDo(approachOf([cell]) ?? cell, { type: "openChest", o: chest }); return true;
+      const cells = chest.cells ?? [chest.i];
+      if (cells.some(c => player.i === c || world.neighbors[player.i]?.includes(c))) { player.route = []; openChest(chest); return true; }   // already next to it
+      goAndDo(approachOf(cells) ?? cell, { type: "openChest", o: chest }); return true;
     }
   },
   useWorkbench({ cell, t }) {

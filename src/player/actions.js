@@ -38,7 +38,7 @@ function onCharacter(sx, sy) {                     // is this screen point on th
   return Math.abs(sx - p[0]) < scl * 0.35 && sy > p[1] - scl * 1.05 && sy < p[1] + scl * 0.15;
 }
 const opensAsBox = o => !!o && (acceptsVerb(o.type, "openChest") || acceptsVerb(o.type, "openCage"));
-const containerAt = (cell, pk) => opensAsBox(pk.what?.o) ? pk.what.o : objs(cell).find(opensAsBox) ?? null;
+const containerAt = (cell, pk) => opensAsBox(pk.what?.o) ? pk.what.o : objs(cell).find(opensAsBox) ?? (opensAsBox(world.houseAt.get(cell)) ? world.houseAt.get(cell) : null);
 function dropIntoContainer(from, o) {              // dragged onto a container in the world: walk there, open it and put the stack in
   const r = readSlot(from.z, from.k); if (!r) return;
   const cage = acceptsVerb(o.type, "openCage");
@@ -46,7 +46,7 @@ function dropIntoContainer(from, o) {              // dragged onto a container i
   if (isRack(o) && !driesInto(r.type)) { notify(SAY_RACK.refuse); return; }
   if (player.inside && !player.sleeping) leaveHouse();
   player.task = null; player.repeat = null;
-  const at = approachOf([o.i]); if (at === undefined) { notify(SAY.noWay); return; }
+  const at = approachOf(o.cells ?? [o.i]); if (at === undefined) { notify(SAY.noWay); return; }
   goAndDo(at, { type: "insertInto", o, src: from.z === "hand" ? "hand" : zoneList(from.z), k: from.k, r });   // the source list itself: it may close on the way
 }
 function insertInto(t) {                           // on arrival (finishTask): open it, and the stack goes in (what does not fit stays where it was)
@@ -79,8 +79,8 @@ function finishTask() {                            // on arrival: chop, cut meat
   }
   if (t.type === "grab") { if (close) grab(t.a); else notify(SAY.gotAway); }
   const atPlace = i => player.i === i || world.neighbors[player.i]?.includes(i);
-  if (t.type === "openChest" && atPlace(t.o.i)) openChest(t.o);
-  if (t.type === "insertInto" && atPlace(t.o.i)) insertInto(t);   // a stack dragged onto a container in the world
+  if (t.type === "openChest" && (t.o.cells ?? [t.o.i]).some(atPlace)) openChest(t.o);
+  if (t.type === "insertInto" && (t.o.cells ?? [t.o.i]).some(atPlace)) insertInto(t);   // a stack dragged onto a container in the world
   if (t.type === "placeWorkbench" && t.cells.some(atPlace)) work("build", BUILDS[t.what].time, () => placeWorkbench(t.i, t.what), { recipe: t.what, at: t.i });
   if (t.type === "useWorkbench" && !t.o.removed && adjacent(t.o)) openWorkbench();
   if (t.type === "placeChest" && atPlace(t.i)) work("build", BUILDS[t.what].time, () => placeChest(t.i, t.what), { recipe: t.what, at: t.i });

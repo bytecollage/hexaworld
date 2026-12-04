@@ -5,7 +5,7 @@ function writeSlot(z, k, v) {
   if (z === "hand") { hand.item = v; if (v?.type === "torch" && hand.torchLeft <= 0) hand.torchLeft = TORCH_DURATION; }
   else zoneList(z)[k] = v;
 }
-const capZ = z => z === "hand" ? STACK_LIMIT.inventory : z === "belt" ? 1 : capOf(zoneList(z));   // the belt: one tool a slot
+const capZ = (z, k = 0) => z === "hand" ? STACK_LIMIT.inventory : z === "belt" ? 1 : z === "chest" && isKitchen(openChestRef) ? kitchenCap(k) : capOf(zoneList(z));   // the belt: one tool a slot; a kitchen: by slot
 // live animals only in the inventory, the hand and a cage: a chest or the house storage is no place for them
 const LIVE_ZONES = ["inv", "hand", "cage"];
 function refusesLive(z, r) {
@@ -30,7 +30,8 @@ function moveBetween(a, b) {                           // drops a onto b: the sa
   if (refusesLive(b.z, A) || refusesLive(a.z, B)) return;   // nor in a swap
   if (refusesBelt(b.z, A) || refusesBelt(a.z, B)) return;
   if (refusesRack(b.z, A) || refusesRack(a.z, B)) return;
-  const capA = capZ(a.z), capB = capZ(b.z);
+  if ((b.z === "chest" && isKitchen(openChestRef) && kitchenRefuses(b.k, A)) || (a.z === "chest" && isKitchen(openChestRef) && kitchenRefuses(a.k, B))) return;
+  const capA = capZ(a.z, a.k), capB = capZ(b.z, b.k);
   if (B && B.type === A.type && !single(A) && !single(B)) {
     const m = Math.min(A.amount, capB - B.amount);
     if (m <= 0) { notify("That slot is full"); return; }

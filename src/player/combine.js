@@ -52,7 +52,8 @@ function pourWater(from, to, mode) {                  // vessel to vessel: 1 wat
 function moveFromHand(z, k, n = 1) {                  // Shift+click on a slot: n units from the hand into it (an empty slot, or the same thing)
   const A = hand.item, list = zoneList(z); if (!A || !list) return;
   if (refusesLive(z, A) || refusesBelt(z, A) || refusesRack(z, A)) return;
-  const B = list[k], cap = capZ(z);
+  if (z === "chest" && isKitchen(openChestRef) && kitchenRefuses(k, A)) return;
+  const B = list[k], cap = capZ(z, k);
   if (!B) {
     if (single(A) || A.living) { list[k] = A; hand.item = null; }   // a jar, a live animal: it is one already
     else { const m = Math.min(n, cap, A.amount); list[k] = { ...A, amount: m }; A.amount -= m; if (!A.amount) hand.item = null; }

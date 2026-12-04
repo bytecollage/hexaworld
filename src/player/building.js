@@ -157,14 +157,15 @@ function placeWorkbench(i, type = "workbench") {
   const f = workbenchFootprint(i);
   if (!f) { notify("It will not fit there: a workbench needs 2 free cells side by side"); return; }
   if (!payBuild(type)) return;
-  const o = addObject(i, type, { cells: f.cells, axis: f.axis, builtAt: gameDay(), wear: 0 });
+  const opens = !!DEF[type].accepts?.openChest;        // the kitchen: slots like a chest (src/player/kitchen.js)
+  const o = addObject(i, type, { cells: f.cells, axis: f.axis, builtAt: gameDay(), wear: 0, ...(opens ? { storage: Array(DEF[type].storage?.slots ?? CHEST_SLOTS).fill(null) } : {}) });
   if (buildMode === type) buildMode = null;
   if (o) {
     o.ox = f.axis[0] / 2; o.oy = f.axis[1] / 2;        // drawn in the middle of its 2 cells
     for (const c of f.cells) world.houseAt.set(c, o);   // its cells are taken (nothing walks through or grows there)
     for (const c of f.cells) pushOut(c);
-    (world.workbenches ||= []).push(o);                 // it wears out in 2 years (durability.js)
-    learn(type); notify(SAY.workbenchDone);
+    if (opens) world.chests.push(o); else (world.workbenches ||= []).push(o);   // they wear out (durability.js)
+    learn(type); notify(DEF[type].storage?.say ?? SAY.workbenchDone);
   }
   renderInventory(); renderWorkshop();
 }
