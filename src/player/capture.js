@@ -196,19 +196,21 @@ function walkableNeighbor(i) {                           // free cell next to on
 
 // ---- shovel: dig up small plants and replant them elsewhere
 const diggable = o => PLANTABLE.has(o.type);
-function dig(i) {
+function dig(i) {                                      // the plant comes out: the sapling stays in its cell and what it carried (grass, berries, flowers) beside it, to pick up
   const o = objs(i).find(diggable);
   if (!o) return;
-  const t = "sapling_" + o.type;
-  if (!hasRoom(t)) { notify(SAY.full); return; }
-  removeObject(o); store(t, 1); wearTool("shovel");
-  notify(`I dug up ${an(RESOURCE_NAME[t].toLowerCase())}: where should I plant it?`);
+  const t = "sapling_" + o.type, h = DEF[o.type].harvest;
+  const n = h && HARVESTABLE(o) ? Math.round(h.amount(o)) : 0;
+  removeObject(o); wearTool("shovel");
+  dropStack(i, { type: t, amount: 1 });
+  if (n > 0) dropStack(i, { type: h.gives, amount: n });
+  notify(`I dug up ${an(RESOURCE_NAME[t].toLowerCase())}${n > 0 ? ` and its ${(RESOURCE_NAME[h.gives] || h.gives).toLowerCase()}` : ""}: they are on the ground`);
 }
 function plantSapling(t, i) {
   const type = t.slice("sapling_".length), nowDay = gameDay();
   if (amountOf(t) === 0) return;
   const ground = DEF[type].sapling?.ground || biome().terrains.inland;         // palms: sand
-  if (terrain(i) !== ground || world.outcropAt[i] >= 0 || objs(i).length >= MAX_PER_CELL) { notify(ground !== biome().terrains.inland ? `${an(DEF[type].name.toLowerCase(), "A")} only grows on ${ground}` : "I cannot plant it here (it needs free grassland)"); return; }
+  if ((terrain(i) !== ground && !terrainHas(terrain(i), "tilled")) || world.outcropAt[i] >= 0 || objs(i).length >= MAX_PER_CELL) { notify(ground !== biome().terrains.inland ? `${an(DEF[type].name.toLowerCase(), "A")} only grows on ${ground}` : "I cannot plant it here (it needs free grassland)"); return; }
   let o;
   if (TREES.has(type)) o = sproutTree(type, i);
   else if (DEF[type].berries) o = newBush(type, i);
@@ -234,7 +236,8 @@ const seedOf = t => (t && DEF[t]?.sprouts && (DEF[t].sprouts.crop || DEF[DEF[t].
 function sow(t, i) {
   const sp = seedOf(t);
   if (!sp || amountOf(t) === 0) return;
-  if ((sp.crop ? !sowsOn(i) : terrain(i) !== sp.ground) || world.outcropAt[i] >= 0 || objs(i).length >= MAX_PER_CELL) { notify(sp.crop ? "Seeds need free grassland or a garden plot" : sp.ground !== biome().terrains.inland ? `${an(DEF[sp.plant].name.toLowerCase(), "A")} only grows on ${sp.ground}` : "I cannot sow it here (it needs free grassland)"); return; }
+  // its own ground, or a garden plot (it takes anything); seeds: grassland or a plot
+  if ((sp.crop ? !sowsOn(i) : terrain(i) !== sp.ground && !terrainHas(terrain(i), "tilled")) || world.outcropAt[i] >= 0 || objs(i).length >= MAX_PER_CELL) { notify(sp.crop ? "Seeds need free grassland or a garden plot" : sp.ground !== biome().terrains.inland ? `${an(DEF[sp.plant].name.toLowerCase(), "A")} only grows on ${sp.ground}` : "I cannot sow it here (it needs free grassland)"); return; }
   if (sp.crop) {                                       // seeds: what grows is chosen when it sprouts (src/sim/crops.js); on free grassland slowly, in a garden plot while watered
     if (!newCrop(i, "field", Math.random())) return;
     spend(t, 1); renderInventory();

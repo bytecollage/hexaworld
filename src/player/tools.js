@@ -22,7 +22,7 @@ function stripNow(i) {
   store(s.gives, n); o.strippedAt = gameDay(); wearTool("knife");
   notify(`I cut ${n} ${n === 1 ? "branch" : "branches"} from the ${name}`);
 }
-function chopNow(i) {                                   // the tree falls; when it finishes falling its wood and fruits are gathered, and it disappears
+function chopNow(i) {                                   // the tree falls; when it finishes falling its wood and fruits are left on the ground, and it disappears
   const o = treeAt(i);
   if (!o) return;
   const adult = isAdult(o);
@@ -37,10 +37,14 @@ function updateFellings() {
   const nowDay = gameDay();
   world.fellings = (world.fellings || []).filter(t => {
     if (nowDay < t.at) return true;
-    store(t.material, t.wood);
-    const [type, n] = t.fruits; if (n > 0) store(type, n);
-    removeObject(t.o);
-    notify("Timber!");                                  // what it gave is not said (the inventory shows it)
+    removeObject(t.o);                                  // nothing is gathered by itself: the wood and the fruits stay on the ground, around the trunk
+    if (t.wood > 0) dropStack(t.o.i, { type: t.material, amount: t.wood });
+    const [type, n] = t.fruits;
+    for (let k = 0; k < n; k++) {                       // pine cones, fruit: lying there like fallen ones (they rot and may sprout); no room: a pile
+      const f = addAround(t.o.i, type, { mother: t.o.sem }, 2);
+      if (f) { f.falls = nowDay; world.groundFruits.push(f); } else dropStack(t.o.i, { type, amount: 1 });
+    }
+    notify("Timber!");
     return false;
   });
 }

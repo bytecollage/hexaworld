@@ -82,14 +82,18 @@ $("wakeAfterDeath").onclick = wakeAfterDeath;            // dying does not chang
 document.addEventListener("pointerdown", e => {          // a click anywhere outside the workshop folds its open menu
   if (workshopOpen && !e.target.closest?.("#workshop")) { workshopOpen = null; renderWorkshop(); }
 }, true);
-// Ctrl+click (Cmd+click) on a slot of the inventory or of an open container: use what is in the hand on it (combine.js).
+// On a slot of the inventory or of an open container (combine.js): Ctrl+click (Cmd+click) uses what is in the hand on every
+// unit of it; Shift+click on just one; Shift+click on an empty slot puts one unit of the hand there (to split a stack).
 // On a Mac, Ctrl+click comes as a right click and fires no "click", so it is caught on pointerdown, before the drag starts
 for (const id of ["inventory", "containers"]) {
   $(id).addEventListener("pointerdown", e => {
-    if (!(e.ctrlKey || e.metaKey)) return;
+    const ctrl = e.ctrlKey || e.metaKey, shift = e.shiftKey;
+    if (!ctrl && !shift) return;
     const r = e.target.closest(".slot[data-k]"); if (!r || r.dataset.zone === "belt") return;   // nothing is used on a belt tool
     e.preventDefault(); e.stopPropagation(); ignoreClick = true;
-    useHandOn(+r.dataset.k, r.dataset.zone || "inv");
+    const z = r.dataset.zone || "inv", k = +r.dataset.k;
+    if (r.dataset.full === "1") useHandOn(k, z, ctrl ? "all" : "one");
+    else if (shift && hand.item) moveFromHand(z, k, 1);
   }, true);
   $(id).addEventListener("contextmenu", e => e.preventDefault());
 }
@@ -160,6 +164,18 @@ function locatePlayer() {
   view.follow = true;
 }
 $("locateButton").onclick = locatePlayer;
+// Shift+Tab: the camera on the nearest house or hut; each press again, the next one (nearest first)
+let houseTour = null;
+function nextHouse() {
+  const all = (world.houses || []).filter(h => !h.removed);
+  if (!all.length) { notify("I have no house or hut yet"); return; }
+  const from = player.i >= 0 ? player.i : idxAt(cam.tx, cam.ty);
+  if (!houseTour || performance.now() - houseTour.at > 20000 || houseTour.list.length !== all.length || !houseTour.list.every(h => all.includes(h)))
+    houseTour = { list: [...all].sort((a, b) => wrapDistance(a.i, from) - wrapDistance(b.i, from)), k: -1 };
+  houseTour.k = (houseTour.k + 1) % houseTour.list.length; houseTour.at = performance.now();
+  const h = houseTour.list[houseTour.k], [x, y] = toPixel(...world.cells[h.i]), [cx, cy] = nearCamera(x + (h.ox || 0), y + (h.oy || 0));
+  cam.tx = cx; cam.ty = cy; normalizeCamera(); view.follow = false;
+}
 if (PRODUCTION) $("inventory").title = $("inventory").title.replace(" · O: options · P: population", "");   // those popups are off there
 // the population (P) and options (O) popups: one at a time; returns whether it is now open
 function togglePopup(id) {
@@ -187,19 +203,19 @@ document.addEventListener("keydown", e => {
   const keyActions = {
     "+": () => { cam.zoom = Math.min(ZOOM_MAX, cam.zoom * 1.15); zoomInput(); }, "=": () => { cam.zoom = Math.min(ZOOM_MAX, cam.zoom * 1.15); zoomInput(); },
     "-": () => { cam.zoom = Math.max(ZOOM_CLOUDS, cam.zoom / 1.15); zoomInput(); },
-    tab: () => locatePlayer(),
+    tab: e => e.shiftKey ? nextHouse() : locatePlayer(),   // Shift+Tab: the houses and huts, one after another
     z: () => useBelt(0), x: () => useBelt(1), c: () => useBelt(2),   // the belt's tools (src/player/belt.js)
     m: () => toggleMap(),
     o: () => { if (!PRODUCTION) togglePopup("options"); },                // off in the published site (src/ui/version.js)
     p: () => { if (!PRODUCTION && togglePopup("population")) { populationCursor = null; drawPopulation(); } },
     f1: () => window.open("hexaworld.html", "_blank", "noopener"),      // the element map (how to play), in a new tab
     b: () => { if (togglePopup("badges")) renderBadges(); },
-    enter: () => useOnSelf(),                               // what is in the hand, on the character itself (combine.js)
+    enter: e => useOnSelf(e.ctrlKey || e.metaKey),          // what is in the hand, on the character itself (combine.js); Ctrl+Enter: all of it
     " ": () => { spaceHeld = true; },
   };
   if (MOVE_KEYS[k] && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); heldMoves.add(k); return; }   // W A S D walk the character
   if ((TURN_KEYS[k] || TILT_KEYS[k] || PAN_KEYS[k]) && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); heldCameraKeys.add(k); return; }   // Q E turn, R F tilt, the arrows move the camera (updateCameraKeys)
-  if (keyActions[k] && !(BELT_KEYS.includes(k) && (e.ctrlKey || e.metaKey))) { e.preventDefault(); keyActions[k](); }   // Ctrl+C / Ctrl+X stay the browser's
+  if (keyActions[k] && !(BELT_KEYS.includes(k) && (e.ctrlKey || e.metaKey))) { e.preventDefault(); keyActions[k](e); }   // Ctrl+C / Ctrl+X stay the browser's
 });
 document.addEventListener("keyup", e => { if (e.key === " ") spaceHeld = false; heldMoves.delete(e.key.toLowerCase()); heldCameraKeys.delete(e.key.toLowerCase()); });
 window.addEventListener("blur", () => { heldMoves.clear(); heldCameraKeys.clear(); });   // a key released in another window must not keep it walking

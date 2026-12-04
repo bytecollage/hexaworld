@@ -101,7 +101,7 @@ const CLICK_VERBS = {
     if (placesOnGround(t) && !blockedForPlayer(cell)) { placeFromHand(cell); return true; }   // put on the ground / plant, in that cell
   },
   sow({ cell, t }) {
-    if (seedOf(t) && canPlaceAt(cell) && !blockedForPlayer(cell) && (seedOf(t).crop ? sowsOn(cell) : terrain(cell) === seedOf(t).ground)) {   // fruit, pine cone, coconut, seeds: sow it there
+    if (seedOf(t) && canPlaceAt(cell) && !blockedForPlayer(cell) && (seedOf(t).crop ? sowsOn(cell) : terrain(cell) === seedOf(t).ground || terrainHas(terrain(cell), "tilled"))) {   // fruit, pine cone, coconut, seeds: sow it there
       goAndDo(approachOf([cell]), { type: "sow", i: cell, what: t }); return true;
     }
   },
