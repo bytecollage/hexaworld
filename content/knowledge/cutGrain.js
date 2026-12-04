@@ -6,6 +6,6 @@ defineKnowledge({
   icon: "🌾",
   todo: "cut grass gone to seed with the knife",  // for "first I have to …"
   hint: ["If I dried these heads, the seeds might come out", "A rack in the sun would dry them",
-         "At the workbench I could build something to hang them on"],
+         "With what I learned at the workbench, I could build something to hang them on"],
   reachedBy: "knife && grainHeads",
 });

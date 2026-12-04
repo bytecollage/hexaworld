@@ -1,4 +1,4 @@
-// Drying rack: two crossed pairs of branch poles holding a crossbar, built at the workbench in one cell. It opens like a chest
+// Drying rack: two crossed pairs of branch poles holding a crossbar, built anywhere in one cell (once the workbench is known). It opens like a chest
 // (6 slots of 20) but only takes what dries (`dries`: grain heads, meat): hung there it dries over time, not while it rains
 // (src/player/drying.js). What hangs from it shows on the bar. Learned from having cut grain heads; the hammer takes it apart
 // when it is empty.
@@ -12,9 +12,8 @@ defineStructure({
   build: {
     placement: "chest",
     group: "crafts",
-    requires: "cutGrain",                           // having cut grain heads (the workbench is its station)
-    station: "bench",                               // built next to a workbench, carrying the knife and the hammer (each wears)
-    text: "A rack of branch poles built next to a workbench, in the cell you choose: it stays there. Click it to open its 6 slots and hang grain heads or meat on it: they dry over time (not while it rains). Dry grain heads are threshed with stones or the hammer; dried meat keeps 40 days. With the hammer, take it apart when it is empty.",
+    requires: "cutGrain && workbench",              // having cut grain heads, and knowing the workbench; built anywhere
+    text: "A rack of branch poles, in the cell you choose: it stays there. Click it to open its 6 slots and hang grain heads or meat on it: they dry over time (not while it rains). Dry grain heads are threshed with stones or the hammer; dried meat keeps 40 days. With the hammer, take it apart when it is empty.",
     label: "Drying rack",
     cost: { wood: 4, rope: 2 },
     time: 4,
