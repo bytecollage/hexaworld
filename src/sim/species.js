@@ -22,5 +22,5 @@ const WADE_SPEED = 0.5;                               // a land animal walking i
 // hunt.groundBirds: it also hunts birds standing on the ground (not flying nor perched up a tree)
 const onGround = p => BIRD.has(p.type) && (p.alt || 0) <= 0.1;
 const huntsIt = (c, p) => p.isNest ? c.preys.has("nest") : c.preys.has(p.type) || (!!c.groundBirds && onGround(p));
-const smallLandZone = i => landZone(i) || (!!world.fenceAt?.has(i) && !world.fenceAt.get(i).woven && world.outcropAt[i] < 0 && !world.houseAt?.has(i) && (terrainHas(terrain(i), "inland") || world.lakeShore[i] === 1));   // rabbits and small mammals slip through a plain fence (src/player/garden.js)
+const smallLandZone = i => landZone(i) || (world.fenceAt?.get(i)?.type === "fence" && !world.fenceAt.get(i).woven && world.outcropAt[i] < 0 && !world.houseAt?.has(i) && (terrainHas(terrain(i), "inland") || world.lakeShore[i] === 1));   // rabbits and small mammals slip through a plain fence post (never a gate, never a woven post: src/player/garden.js)
 const landZone = i => world.outcropAt[i] < 0 && !world.houseAt?.has(i) && !world.fenceAt?.has(i) && (terrainHas(terrain(i), "inland") || world.lakeShore[i] === 1);
