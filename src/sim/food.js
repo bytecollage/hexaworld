@@ -1,6 +1,6 @@
 // ---- Food: each species has its diet (deer: tall grass; small ones: fruit, berries and flowers)
 // what is left to eat, from the `food` trait of its definition: whole (fruit), fruit count (bush) or food units (grass, flowers)
-const foodLeft = o => { const f = DEF[o.type]?.food; return !f ? false : f.whole ? true : f.from === "fruit" ? o.fruit > 0 : o.food > 0; };
+const foodLeft = o => { const f = DEF[o.type]?.food; return !f ? false : f.whole || f.crop ? true : f.from === "fruit" ? o.fruit > 0 : o.food > 0; };   // a crop plant: always (src/sim/crops.js)
 // winter browsing: a plant with `browse` and no fruit left feeds the species with `needs.browses` (deer, peccaries) with
 // its twigs in winter, one bite every `browse.rest` days
 const browsable = o => { const b = DEF[o.type]?.browse; return !!b && seasonIndex() === 3 && !(gameDay() - (o.browsedAt ?? -Infinity) < b.rest); };
@@ -10,10 +10,11 @@ const preferenceOf = o => o.type === "trap" ? 0 : DEF[o.type].food.preference;  
 const hasFood = (i, diet) => objs(i).some(o => edible(o, diet));
 const foodAt = (i, diet) => objs(i).filter(o => edible(o, diet))
   .sort((a, b) => preferenceOf(a) - preferenceOf(b))[0];
-function eatAt(i, diet) {                        // eats 1 unit of whatever is in the cell; returns whether there was any
+function eatAt(i, diet, a = null) {              // eats 1 unit of whatever is in the cell; returns whether there was any
   const o = foodAt(i, diet);
   if (!o) return false;
   const f = DEF[o.type].food;
+  if (f.crop) { cropBitten(o, a); return true; }   // a crop plant: a sprout is gone, a grown one after its bites (src/sim/crops.js)
   if (f.whole) removeObject(o);
   else if (f.from === "fruit" && !foodLeft(o)) o.browsedAt = gameDay();   // its twigs (winter browsing)
   else if (f.from === "fruit") o.fruit--;

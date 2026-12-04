@@ -88,7 +88,7 @@ function smoothPath(pts) {           // "pulling the string": long straight line
 function walkTo(destination, point = null) {
   if (destination === undefined || destination < 0) return;
   player.gather = hasHarvestable(destination) ? destination : null;   // if there is something to gather, it gathers it on arrival
-  if (player.gather !== null && destination === player.i && !player.route.length) { harvestAt(destination); player.gather = null; return; }
+  if (player.gather !== null && destination === player.i && !player.route.length) { player.gather = null; harvestAt(destination); return; }   // (cleared first: a Ctrl+click repeat may set the next one)
   const way = aStar(idxAt(player.x, player.y), destination);
   if (!way) {
     notify(world.outcropAt[destination] >= 0 ? "There is a rock there: I cannot pass"
@@ -170,8 +170,8 @@ function updateCharacter(dt) {
   player.step += dt;
   if (!player.route.length && player.task) finishTask();
   if (!player.route.length && player.gather !== null && player.gather !== undefined && !player.job) {   // arrived: gathers (if there is no other task)
-    if (player.i === player.gather || world.neighbors[player.i]?.includes(player.gather)) harvestAt(player.gather);
-    player.gather = null;
+    const g = player.gather; player.gather = null;   // cleared first: gathering may go on to the next one (Ctrl+click), which sets it again
+    if (player.i === g || world.neighbors[player.i]?.includes(g)) harvestAt(g);
   }
 }
 

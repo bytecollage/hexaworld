@@ -115,6 +115,10 @@ function spend(type, n) {                            // takes n out of the inven
   }
   if (n > 0 && inHand() === type) { hand.item.amount -= n; if (hand.item.amount <= 0) hand.item = null; }
 }
+function spendHand(n = 1) {                          // takes n out of the stack in the hand itself (eating it, cooking it: that one, with its freshness)
+  if (!hand.item) return;
+  hand.item.amount -= n; if (hand.item.amount <= 0) hand.item = null;
+}
 function swapSlot(k) {                            // key 1-0 or click: slot k goes to the hand and what was in the hand goes to that slot
   cancelWork(player.job ? "I stopped what I was doing" : null);
   [inventory[k], hand.item] = [hand.item, inventory[k]];
@@ -326,7 +330,7 @@ function cookOnFire(o) {                               // food with `cooks` in t
   if (!burning(o)) { notify("The fire went out"); player.repeat = null; return; }
   const f = freshness(hand.item);
   if (f <= 0) { notify("This is rotten: not even the fire can save it"); player.repeat = null; return; }
-  spend(t, 1); store(into, 1, { fresh: 0.8 + 0.2 * f });   // cooking saves food that was going bad, but not all the way
+  spendHand(1); store(into, 1, { fresh: 0.8 + 0.2 * f });   // the one in the hand, not another stack of the same food   // cooking saves food that was going bad, but not all the way
   if (!known.has("cooking")) learn("cooking"); else notify(SAY_COOK.done);   // the first time: the experience and its hint
 }
 function stokeNow(o) {                                  // throw one unit on a campfire or bonfire: it burns longer

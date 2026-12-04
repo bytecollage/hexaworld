@@ -45,7 +45,7 @@ canvas.addEventListener("pointerup", e => {
     if (p) {
       const [q, r] = toHex(p[0], p[1]), [cx, cy] = toPixel(q, r), cell = pk.cell ?? idx(q, r);
       const repeat = e.ctrlKey || e.metaKey || gesture.ctrlClick;
-      player.task = null; player.repeat = null;
+      player.task = null; player.repeat = null; lastGather = null;
       cancelWork(player.job ? "I stopped what I was doing" : null);
       if (player.inside && !player.sleeping && world.houseAt.get(cell) !== player.inside) leaveHouse();   // a click outside the house: go out
       closeContainersExcept(cell);                                                                      // a click elsewhere closes the chest or cage

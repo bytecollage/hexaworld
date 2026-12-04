@@ -44,10 +44,12 @@ function startRepeat(cell) {                       // after the click on `cell` 
   else if (enables(tool, "dig") && t?.type === "dig" && t.i === cell) { kind = "shovel"; type = objs(cell).find(diggable)?.type; }
   else if (t?.type === "strip" && t.i === cell) { kind = "strip"; type = stripTarget(cell)?.type; }
   else if (player.gather === cell) { kind = "gather"; type = objs(cell).find(HARVESTABLE)?.type; }
+  else if (lastGather?.i === cell) { kind = "gather"; type = lastGather.type; }   // already picked up (it was right there): go on from it
   else if (t?.type === "stoke" && DEF[tool]?.cooks) kind = "cook";   // cooking: the whole stack in the hand, on the same fire
   if (!kind) return;
   player.repeat = { kind, tool, job: REPEATS[kind].job, origin: kind === "cook" ? t.o.i : cell, type, fire: kind === "cook" ? t.o : null };
   notify(REPEATS[kind].say);
+  if (kind === "gather" && player.gather === null && !player.job && !player.task) continueRepeat();   // the first one was picked up at once
 }
 function continueRepeat() {
   const r = player.repeat, k = REPEATS[r.kind];
@@ -92,11 +94,13 @@ function nextInQueue() {                       // the next one queued; what can 
   }
   renderWorkshop();
 }
+let lastGather = null;                             // the last cell gathered at once (time 0): a Ctrl+click on it still repeats (startRepeat)
 function harvestAt(i) {
   const faster = o => enables(inHand(), "harvestBoost") ? DEF[o.type].harvest.knife?.faster ?? 1 : 1;   // the knife cuts tall grass quicker
   const found = objs(i).filter(HARVESTABLE); if (!found.length) return;
   const dur = found.reduce((t, o) => t + (GATHER_DURATION[o.type] ?? 1) * faster(o), 0);
   if (dur > 0) { work("gather", dur, () => harvestAtNow(i)); return; }
+  lastGather = { i, type: found[0].type };
   harvestAtNow(i);                                   // things lying on the ground (time 0): picked up at once, no waiting
   if (player.repeat?.job === "gather" && !player.job && !player.task) continueRepeat();   // Ctrl+click goes on to the next one
 }

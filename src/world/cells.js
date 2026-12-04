@@ -15,7 +15,9 @@ function addObject(i, type, extra = {}) {
   const o = { type, i, sem, ox, oy, ...extra };
   l.push(o);
   if (DEF[type].station) (world.stations ||= []).push(o);    // a station (fire, workbench…): found by its traits (crafting.js)
-  if (o.stack && spoilsIn(o.stack.type)) world.foodPiles?.push(o);   // food left on the ground: it rots away (spoilage.js)
+  if (o.stack && spoilsIn(o.stack.type)) world.foodPiles?.push(o);
+  if (DEF[type]?.crop) world.crops?.push(o);
+  if (DEF[type]?.scares) (world.scarers ||= []).push(o);   // a scarecrow: crows keep away (content/fauna/crow.js)           // a crop plant: it grows (src/sim/crops.js)   // food left on the ground: it rots away (spoilage.js)
   return o;
 }
 // puts an element in cell i or, if it is taken, in a free walkable cell around it (rings up to `rings` steps away)

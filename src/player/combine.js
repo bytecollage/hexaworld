@@ -12,7 +12,7 @@ function useHandOn(k, z = "inv") {
   const name = t => (RESOURCE_NAME[t] || t).toLowerCase();
   if (!tool) { notify("I have nothing in my hand to use on it"); return; }
   if (enables(tool, "cut") && LIVE.has(r.type) && r.living?.length) {      // a live animal: its meat (with hide and bones)
-    work("meat", 1.5, () => butcherLive(z, r.type));
+    work("meat", 1.5, () => butcherLive(z, r.type, r));   // the animal clicked, not the first of its kind
     return;
   }
   const rule = DEF[r.type]?.accepts?.combine?.[tool], take = rule?.take || 1, gives = rule?.amount || 1;
@@ -26,6 +26,7 @@ function useHandOn(k, z = "inv") {
     if ((z === "inv" ? amountOf(r.type) - (inHand() === r.type ? hand.item.amount : 0) : countIn(now, r.type)) < take) return;
     spendFromList(now, r.type, take);
     giveTo(z, rule.gives, gives);
+    for (const [t, n] of Object.entries(rule.also || {})) { const m = Array.isArray(n) ? n[0] + Math.floor(Math.random() * (n[1] - n[0] + 1)) : n; if (m > 0) giveTo(z, t, m); }   // more besides (threshing: straw)
     if (WEAR_PER_USE[tool]) wearTool(tool);
     if (rule.quench) drink(rule.quench);               // the coconut's water (src/player/body.js)
     notify(rule.say || `I made ${gives} ${name(rule.gives)} from ${take} ${name(r.type)}`);
@@ -46,7 +47,7 @@ function useOnSelf() {
     if (!(r.water > 0)) { notify(s.empty || "It is empty"); return; }
     r.water = Math.max(0, r.water - s.water);
     if (s.quench) drink(s.quench);                     // water for the character (src/player/body.js)
-  } else if (s.uses) { if (!eat(s, r)) return; spend(r.type, s.uses); }   // food, heal, sickness, freshness (src/player/body.js)
+  } else if (s.uses) { if (!eat(s, r)) return; spendHand(s.uses); }   // the one in the hand (its freshness), not another stack of it   // food, heal, sickness, freshness (src/player/body.js)
   notify(s.say);
   renderInventory();
 }
@@ -58,13 +59,14 @@ function spendFromList(list, type, n) {                // like spend(), but neve
   renderInventory();
 }
 function giveTo(z, type, n) {                          // into that container (what does not fit: the inventory), or the inventory
-  if (z === "inv") { store(type, n); return; }
+  if (z === "inv" || (z === "chest" && isRack(openChestRef) && !driesInto(type))) { store(type, n); return; }   // a rack keeps only what dries
   const rest = addStack(zoneList(z), { type, amount: n });
   if (rest) store(type, rest.amount); else renderInventory();
 }
-function butcherLive(z, type) {
+function butcherLive(z, type, clicked = null) {
   const list = zoneList(z); if (!list) return;
-  const k = list.findIndex(x => x && x.type === type && x.living?.length); if (k < 0 || !enables(inHand(), "cut")) return;
+  const k = clicked && list.includes(clicked) && clicked.living?.length ? list.indexOf(clicked) : list.findIndex(x => x && x.type === type && x.living?.length);
+  if (k < 0 || !enables(inHand(), "cut")) return;
   const r = list[k], ind = r.living.shift(); r.amount = r.living.length; if (!r.amount) list[k] = null;
   const e = SPECIES[type], a = { type, born: ind.born ?? 0 }, n = e.grab ? e.grab.meat(a) : MEAT[type] ?? 1;   // turtles: by their size
   recordDeath(a, "hunted by the character");
