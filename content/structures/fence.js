@@ -1,4 +1,6 @@
-// Fence post: one per cell; posts in neighboring cells are joined by rails. No animal crosses it.
+// Fence post: one per cell; posts in neighboring cells are joined by rails. Big animals do not cross it; rabbits and small
+// mammals slip through a plain one. Once the garden has been raided by them (and the basket is known) the same build makes
+// woven posts (branches woven between the rails) that stop them too (`upgrade`, src/player/garden.js).
 defineStructure({
   burns: true,                                     // a spreading fire burns it down (src/sim/wildfire.js)
   accepts: { dismantle: { time: 1 } },
@@ -15,6 +17,8 @@ defineStructure({
     cost: { wood: 1, rope: 1 },
     time: 1,
     order: 2,
+    upgrade: { requires: "gardenRaided && basket", cost: { wood: 3, rope: 1 }, label: "Woven fence (by posts)", icon: "wovenFence",
+      text: "Click a cell to plant a woven post (3 wood + 1 rope; you need a knife with you): branches woven between the rails, so not even rabbits and small mammals get through. Each new post joins the nearest one, filling the cells in between. Keep marking cells until you press Esc or the icon again. An old plain post is woven with an empty-handed click and 2 wood. With the hammer in your hand, click a post to take it out." },
   },
   draw(it) { drawPost(it, false); },
 });
@@ -35,6 +39,14 @@ function drawPost(it, gate) {
     for (const f of [0.75, 0.4]) { const a = projectUp(it.x, it.y, h * f), b = projectUp(ex, ey, h * f); if (a && b) { ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); } }
     if (gateRail) { const a = projectUp(it.x, it.y, h * 0.4), b = projectUp(ex, ey, h * 0.75); if (a && b) { ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); } }
     ctx.stroke();
+    if (o.woven && other.woven) {                                       // woven: branches zigzag between the rails, down to the ground
+      ctx.strokeStyle = "#7a5a32"; ctx.lineWidth = Math.max(1, scl * 0.025); ctx.beginPath();
+      for (let s = 0; s <= 8; s++) {
+        const f = s / 8, x = it.x + dx * f, y = it.y + dy * f, q = projectUp(x, y, h * (s % 2 ? 0.78 : 0.05));
+        if (q) s ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]);
+      }
+      ctx.stroke();
+    }
   }
   wearCracks(it, o);
   if (!top) return;

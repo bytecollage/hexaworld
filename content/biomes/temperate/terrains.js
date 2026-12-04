@@ -18,3 +18,8 @@ defineTerrain({ id: "mud", name: "Mud", color: [116, 88, 56], level: 4,   // bet
 defineTerrain({ id: "lowland", name: "Low meadow", color: [122, 140, 78], level: 5,   // below grass: rounded borders
   land: true, inland: true, floods: true, cost: 1.2, walk: 4,   // floods: the rains cover it (no outcrops, no safe spot to wake up in)
   shade: ({ fine }) => (fine - 0.5) * 18 });
+// garden plot: grass dug with the shovel (src/player/garden.js); crops sown on it grow at full pace while it is watered.
+// tilled, not fertile: grass and flowers do not spread onto it by themselves
+defineTerrain({ id: "soil", name: "Garden plot", color: [108, 78, 48], level: 5,   // below grass: rounded borders, like the low meadow
+  land: true, inland: true, tilled: true, cost: 1.1, walk: 4,
+  shade: ({ fine }) => (fine - 0.5) * 14 });

@@ -47,6 +47,7 @@ addEventListener("load", () => setTimeout(async () => {
     if (!found) { const y = world.outcrops?.find(y => y.type === t); if (y) { const [x, yy] = toPixel(...world.cells[y.anchor]); shoot(t, x + y.ox, yy + y.oy, ZOOM[t] || 200, t, y); } continue; }
     if (!found) continue;
     const [i, o] = found, [x, y] = toPixel(...world.cells[i]);
+    if (DEF[t].crop) o.grown = DEF[t].crop.grows;         // a crop plant: drawn ripe (src/sim/crops.js)
     shoot(t, x + (o.ox || 0), y + (o.oy || 0), ZOOM[t] || 200, t, o);
   }
   }

@@ -9,7 +9,8 @@ function capOf(list) {
   if (list === inventory) return STACK_LIMIT.inventory;
   if ((world.houses || []).some(h => h.storage === list)) return STACK_LIMIT.house;
   if ((world.cages || []).some(c => c.storage === list)) return STACK_LIMIT.cage;
-  return STACK_LIMIT.chest;
+  const own = (world.chests || []).find(c => c.storage === list);   // a chest-like structure may set its own (the drying rack)
+  return DEF[own?.type]?.storage?.cap ?? STACK_LIMIT.chest;
 }
 const isVessel = t => DEF[t]?.tool?.fill?.resource === "water";   // jar, canteen: each one holds its own water
 const single = r => !!r?.living || isVessel(r?.type);   // stacks that never merge

@@ -56,6 +56,9 @@ function finishTask() {                            // on arrival: chop, cut meat
   if (t.type === "drop" && (atPlace(t.i) || player.i === t.i)) work("gather", 0.5, () => dropHand(t.what, t.i));
   if (t.type === "sow" && atPlace(t.i)) work("gather", 1, () => sow(t.what, t.i));
   if (t.type === "dig" && atPlace(t.i)) work("gather", 2, () => dig(t.i));
+  if (t.type === "digPlot" && atPlace(t.i)) work("gather", 2, () => digPlot(t.i));
+  if (t.type === "waterPlot" && atPlace(t.i)) work("gather", 1, () => waterPlot(t.i));
+  if (t.type === "weave" && atPlace(t.o.i)) work("build", 1.5, () => weavePost(t.o));
   if (t.type === "ignite" && atPlace(t.i)) work("build", 1, () => { const o = flammableAt(t.i); if (o && enables(inHand(), "burn")) { ignite(o); notify(SAY.fireStarted); } });
   if (t.type === "strip" && atPlace(t.i)) { const o = stripTarget(t.i); if (o) work("gather", DEF[o.type].strip.time, () => stripNow(t.i)); }
   if (t.type === "mine" && t.y.cells.some(atPlace)) work("chop", DEF[t.y.type].accepts.mine.time, () => mine(t.y, t.tool), { currentTool: t.tool });

@@ -52,8 +52,7 @@ const DRAW = {
       ctx.strokeStyle = "#cfd6dc"; ctx.lineWidth = Math.max(1.5, scl * 0.03);
       ctx.beginPath(); ctx.moveTo(hx + scl * 0.03, hy - tall * 0.08); ctx.lineTo(hx + scl * 0.07, hy - tall * 0.22); ctx.stroke();
     } else if (type) {                               // any other object: its small icon in the hand
-      ctx.font = `${Math.max(10, scl * 0.22)}px "Apple Color Emoji", sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(ICONS[type] || "", hx + scl * 0.04, hy - tall * 0.04);
+      drawItemIcon(type, hx + scl * 0.04, hy - tall * 0.04, Math.max(12, scl * 0.27));   // emoji as text, SVG icons as images
     }
     if (w?.type === "build") {                    // what is being made appears little by little on the ground, in front
       ctx.save(); ctx.globalAlpha *= 0.25 + 0.75 * (w.t / w.dur);

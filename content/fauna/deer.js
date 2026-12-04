@@ -11,7 +11,7 @@ defineFauna({
   alert: 3,
   breed: { seasons: [0], pct: 0.3, litter: [1, 2], food: true, cap: 1.5 },   // sometimes twins
   needs: {
-    thirst: 0.4, hunger: 0.6, dies: 3, diet: new Set(["tallGrass"]), hidden: false, fleeing: 3,
+    thirst: 0.4, hunger: 0.6, dies: 3, diet: new Set(["tallGrass", "carrotPlant", "beetPlant", "beanPlant", "wheatPlant"]), hidden: false, fleeing: 3,
     hungryDiet: new Set(["fruit", "bush", "flowers"]),   // only when very hungry and with no grass in sight
     browses: true,                                  // in winter they eat the twigs of bushes without fruit (food.js)
     winterRest: 0.5,                                // and they slow down: hunger and starving at half pace (6 days without food)
