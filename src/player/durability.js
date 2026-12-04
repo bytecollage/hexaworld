@@ -14,7 +14,7 @@ function stackOf(type) { return inHand() === type ? hand.item : inventory.find(r
 function wearTool(type, uses = 1) {                   // the unit in use wears; when it breaks, one is lost
   const r = stackOf(type), wear = WEAR_PER_USE[type];
   if (!r || !wear) return;
-  r.wear = (r.wear || 0) + wear * uses;
+  r.wear = (r.wear || 0) + wear * uses; r.usedAt = Date.now();   // used (real time, saved with it): the belt keeps the tools last used (belt.js)
   if (r.wear >= 1) {
     r.amount--; r.wear = 0;
     notify(`My ${(RESOURCE_NAME[type] || type).toLowerCase()} broke!`);

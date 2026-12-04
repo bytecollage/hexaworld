@@ -207,14 +207,15 @@ aside li small{color:var(--mute)}
         <tr><td data-l="Key"><kbd>Q</kbd> <kbd>E</kbd> · <kbd>R</kbd> <kbd>F</kbd></td><td data-l="Does">Turn the camera · tilt it</td></tr>
         <tr><td data-l="Key"><kbd>+</kbd> <kbd>−</kbd></td><td data-l="Does">Zoom</td></tr>
         <tr><td data-l="Key"><kbd>Tab</kbd></td><td data-l="Does">Find the character and follow it again</td></tr>
+        <tr><td data-l="Key"><kbd>Shift</kbd> + <kbd>Tab</kbd></td><td data-l="Does">Move the view to your nearest house or hut; press it again for the next one</td></tr>
         <tr><td data-l="Key"><kbd>1</kbd> … <kbd>0</kbd></td><td data-l="Does">Take that inventory slot into your hand (what was in the hand goes to the slot)</td></tr>
         <tr><td data-l="Key"><kbd>Ctrl</kbd> + <kbd>1</kbd> … <kbd>0</kbd></td><td data-l="Does">The same with the basket's or backpack's slots</td></tr>
-        <tr><td data-l="Key"><kbd>Z</kbd> <kbd>X</kbd> <kbd>C</kbd></td><td data-l="Does">Take the tool on that belt slot into your hand (with a tool belt or a leather belt); what you held goes back to the belt if it is a tool, otherwise to the inventory</td></tr>
+        <tr><td data-l="Key"><kbd>Z</kbd> <kbd>X</kbd> <kbd>C</kbd></td><td data-l="Does">Take the tool on that belt slot into your hand (with a tool belt or a leather belt); what you held goes back to the belt if it is a tool, otherwise to the inventory. The belt keeps the tools you used last: a used tool leaving your hand hangs there, in place of the one used longest ago</td></tr>
         <tr><td data-l="Key"><kbd>M</kbd></td><td data-l="Does">Map of the valley (click it to walk there)</td></tr>
         <tr><td data-l="Key"><kbd>B</kbd></td><td data-l="Does">Badges: what you have learned and what is left</td></tr>
         <tr><td data-l="Key"><kbd>P</kbd></td><td data-l="Does">Population charts of every species and plant (only in a copy opened from a file, for testing)</td></tr>
         <tr><td data-l="Key"><kbd>O</kbd></td><td data-l="Does">Options: the world, test settings, game speed and Next day (only in a copy opened from a file, for testing)</td></tr>
-        <tr><td data-l="Key"><kbd>Enter</kbd></td><td data-l="Does">Use what is in your hand on the character itself: eat food (fruit, berries, meat, cooked food, flowers), drink from the jar or the canteen</td></tr>
+        <tr><td data-l="Key"><kbd>Enter</kbd></td><td data-l="Does">Use what is in your hand on the character itself: eat food (fruit, berries, meat, cooked food, flowers), drink from the jar or the canteen. <kbd>Ctrl</kbd> + <kbd>Enter</kbd>: all of it (three fruit: eats the three)</td></tr>
         <tr><td data-l="Key"><kbd>F1</kbd></td><td data-l="Does">Open this page (the element map) in a new tab</td></tr>
         <tr><td data-l="Key"><kbd>Esc</kbd></td><td data-l="Does">Close what is open (a chest, a window), leave the hut, stop choosing where to build; with nothing open, <b>pause</b>: New game and your last 5 saved maps (play or delete them). The game saves by itself at dawn, on going to sleep and when you leave</td></tr>
       </tbody></table>
@@ -223,17 +224,17 @@ aside li small{color:var(--mute)}
         <div class="card"><h3>The hand</h3><ul>
           <li>The first slot, at the left of the bar, is <b>what the character holds</b>. What you click on the map depends on it: an axe chops, a knife cuts, fruit is sown…</li>
           <li>Click a slot (or press its number) to take it into the hand; click the hand to put it back.</li>
-          <li><b>Drag a slot onto the map</b>: a trap or cage is placed, a sapling planted, anything else dropped as a pile.</li>
+          <li><b>Drag a slot onto the map</b>: a trap or cage is placed, a sapling planted, anything else dropped as a pile. Onto a <b>chest, drying rack or cage</b>: the character goes there, opens it and puts it in. Onto the <b>character</b>: it eats or drinks all of it (with <kbd>Shift</kbd>, one).</li>
         </ul></div>
         <div class="card"><h3>Slots and containers</h3><ul>
           <li>10 slots (more with a basket or a backpack); each holds up to 20 of one thing.</li>
           <li>A <b>tool belt</b> (2 slots, Z X) or <b>leather belt</b> (3, Z X C), right of the hand, holds one tool in each slot.</li>
-          <li><b>Drag and drop</b> between the inventory, the hand and an open chest or cage; <b>double click</b> sends a stack to the other side.</li>
+          <li><b>Drag and drop</b> between the inventory, the hand and an open chest or cage; <b>double click</b> sends a stack to the other side. <kbd>Shift</kbd> + click on an <b>empty slot</b> puts one unit of what is in your hand there (to split a stack, or put just one in a cage).</li>
           <li>With a chest open, what it stores counts for crafting.</li>
         </ul></div>
       </div>
-      <div class="card" style="margin-top:20px"><h3><kbd>Ctrl</kbd> + click on a slot: use what is in your hand on it</h3>
-        <p>Two things can work together: hold one and <b>Ctrl+click</b> (<kbd>⌘</kbd>+click on a Mac) the other in the inventory or an open container. What it gives stays where it was. With the knife in the hand, a live animal gives its meat. These are all the combinations:</p>
+      <div class="card" style="margin-top:20px"><h3><kbd>Ctrl</kbd> / <kbd>Shift</kbd> + click on a slot: use what is in your hand on it</h3>
+        <p>Two things can work together: hold one and <b>Ctrl+click</b> (<kbd>⌘</kbd>+click on a Mac) the other in the inventory or an open container to use it on <b>every unit of that slot</b>, one after another (stones on 5 coconuts: the 5 cracked); <b>Shift+click</b> to use it on <b>just one</b>. What it gives stays where it was. With the knife in the hand, a live animal gives its meat; a jar or canteen on another pours its water (Shift: 1, Ctrl: all that fits). On the map, Ctrl+click does the same to the nearby ones (gathering, chopping…). These are all the combinations:</p>
         <div id="combos"></div>
       </div>
       <h2 class="sub">The workshop</h2>

@@ -88,7 +88,7 @@ document.addEventListener("pointerup", e => {
   const over = slotUnder(e.clientX, e.clientY);
   if (over) moveBetween(a.fromCell, slotData(over));
   else if (document.elementFromPoint(e.clientX, e.clientY) === canvas) {   // dropped on the map: placed or left there (actions.js)
-    const b = canvas.getBoundingClientRect(); dropOnWorld(a.fromCell, e.clientX - b.left, e.clientY - b.top);
+    const b = canvas.getBoundingClientRect(); dropOnWorld(a.fromCell, e.clientX - b.left, e.clientY - b.top, e.shiftKey);
   } else { renderInventory(); renderContainers(); }
 });
 document.addEventListener("click", e => { if (ignoreClick) { ignoreClick = false; e.stopPropagation(); e.preventDefault(); } }, true);
