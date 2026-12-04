@@ -39,8 +39,8 @@ function drawAnimalIcon(t, x, y, size) {                // in the world (cages, 
 const ITEM_IMAGE = {};
 function itemImage(t) {
   if (ITEM_IMAGE[t] !== undefined) return ITEM_IMAGE[t];
-  const svg = RECIPE_ICON[t];
-  if (typeof svg !== "string" || !svg.startsWith("<svg")) return (ITEM_IMAGE[t] = null);
+  const svg = [RECIPE_ICON[t], ICONS[t]].find(v => typeof v === "string" && v.startsWith("<svg"));   // a workshop icon or an item's own (seeds, grain…)
+  if (!svg) return (ITEM_IMAGE[t] = null);
   const img = new Image();
   img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.includes("xmlns") ? svg : svg.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"'));
   return (ITEM_IMAGE[t] = img);
