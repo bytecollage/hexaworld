@@ -60,8 +60,8 @@ function renderContainers() {                           // no close button: a cl
       parts.push(`<div class="containerRow ${z}">
         <div class="slotList">${list.slice(r0, r0 + ROW).map((r, k) => containerSlot(z, r, r0 + k)).join("")}${(() => { const free = ROW - Math.min(ROW, list.length - r0);   // empty places; an open cage below its maximum: a + button in the first one
           const plus = cage && list.length < CAGE_STORAGE_MAX && list.length - r0 < ROW && free > 0;
-          const cookB = isKitchen(chest) && free > 0 ? kitchenButton(chest) : "";   // the kitchen's Cook button (kitchen.js)
-          return cookB + `<div class="slot placeholder"></div>`.repeat(cookB ? free - 1 : 0) + (cookB ? "" : (plus ? `<button class="slot containerGrow" data-container="grow-cage" title="Add a slot: ${recipeText({ cost: CAGE_SLOT_COST })} (up to ${CAGE_STORAGE_MAX})">+</button>` : "") + `<div class="slot placeholder"></div>`.repeat(free - (plus ? 1 : 0))); })()}</div></div>`);
+          const cookB = isKitchen(chest) && free > 0 ? kitchenButton(chest) : "";   // the kitchen's Cook button (kitchen.js); its two gaps take about a slot's room
+          return cookB + `<div class="slot placeholder"></div>`.repeat(cookB ? Math.max(0, free - 2) : 0) + (cookB ? "" : (plus ? `<button class="slot containerGrow" data-container="grow-cage" title="Add a slot: ${recipeText({ cost: CAGE_SLOT_COST })} (up to ${CAGE_STORAGE_MAX})">+</button>` : "") + `<div class="slot placeholder"></div>`.repeat(free - (plus ? 1 : 0))); })()}</div></div>`);
     }
   }
   el.innerHTML = parts.join("") + (side ? `<div class="containerSide">${side}</div>` : "");
