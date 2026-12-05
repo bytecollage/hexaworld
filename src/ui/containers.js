@@ -56,12 +56,16 @@ function renderContainers() {                           // no close button: a cl
       sleep = `<button class="slot containerSleep" data-container="sleep" ${night ? "" : "disabled"} title="${night ? "Sleep until dawn (the night goes by quickly)" : "You can only sleep at dusk or at night"}">💤</button>`;
     }
     side = sleep + badge;
+    if (isKitchen(chest)) {                             // the kitchen (kitchen.js): the ingredients against the left, the fuel and the Cook button against the right
+      const ing = list.slice(0, KITCHEN_INGREDIENTS).map((r, k) => containerSlot(z, r, k)).join(""), fuel = list.slice(KITCHEN_INGREDIENTS).map((r, k) => containerSlot(z, r, KITCHEN_INGREDIENTS + k)).join("");
+      parts.push(`<div class="containerRow ${z}"><div class="slotList">${ing}${`<div class="slot placeholder"></div>`.repeat(Math.max(0, ROW - list.length - 1))}${fuel}${kitchenButton(chest)}</div></div>`);
+      continue;
+    }
     for (let r0 = 0; r0 < list.length; r0 += ROW) {     // the hut has no storage: no rows, just its icon
       parts.push(`<div class="containerRow ${z}">
         <div class="slotList">${list.slice(r0, r0 + ROW).map((r, k) => containerSlot(z, r, r0 + k)).join("")}${(() => { const free = ROW - Math.min(ROW, list.length - r0);   // empty places; an open cage below its maximum: a + button in the first one
           const plus = cage && list.length < CAGE_STORAGE_MAX && list.length - r0 < ROW && free > 0;
-          const cookB = isKitchen(chest) && free > 0 ? kitchenButton(chest) : "";   // the kitchen's Cook button (kitchen.js); its two gaps take about a slot's room
-          return cookB + `<div class="slot placeholder"></div>`.repeat(cookB ? Math.max(0, free - 2) : 0) + (cookB ? "" : (plus ? `<button class="slot containerGrow" data-container="grow-cage" title="Add a slot: ${recipeText({ cost: CAGE_SLOT_COST })} (up to ${CAGE_STORAGE_MAX})">+</button>` : "") + `<div class="slot placeholder"></div>`.repeat(free - (plus ? 1 : 0))); })()}</div></div>`);
+          return (plus ? `<button class="slot containerGrow" data-container="grow-cage" title="Add a slot: ${recipeText({ cost: CAGE_SLOT_COST })} (up to ${CAGE_STORAGE_MAX})">+</button>` : "") + `<div class="slot placeholder"></div>`.repeat(free - (plus ? 1 : 0)); })()}</div></div>`);
     }
   }
   el.innerHTML = parts.join("") + (side ? `<div class="containerSide">${side}</div>` : "");
