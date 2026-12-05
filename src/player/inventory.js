@@ -22,6 +22,7 @@ function roomFor(list, type, cap = capOf(list)) {       // how many more of `typ
 }
 function addStack(list, r, cap = capOf(list)) {         // puts the stack r into the list (r keeps what did not fit); returns that rest, or null
   stampFresh(r);                                         // food: fresh now unless it says otherwise (src/player/spoilage.js)
+  if (kitchenOf(list)) return kitchenAddStack(list, r);  // a kitchen: ingredients one a slot, fuel in its own slots (src/player/kitchen.js)
   if (r.living) {
     while (r.living.length) { const k = list.indexOf(null); if (k < 0) break; list[k] = { type: r.type, amount: 1, living: [r.living.shift()] }; }
     r.amount = r.living.length; return r.amount ? r : null;

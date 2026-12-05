@@ -7,8 +7,8 @@ const data = extract();
 const groups = ["fauna", "flora", "item", "feature", "structure", "terrain", "biome", "knowledge"];
 const fields = {
   fauna: "alert animalZone asTarget throughFences raids bigCarcass bones breed butcher carcassPlants chasesOff defense disperses feathers fleeing flies followsMother grab grows hide home homeLost hunt immigrates immigration leavesCarcass life live meat migrates nearPlayer needs nightRest onBorn onSeasonStart pollinates provoke restsByDay spawn speed step swimSpeed tags takesOff update wait walk zone",
-  flora: "accepts berries browse chart crop pointers restsInWinter driesInWinter food fromRot fuel noFire self harvest hosts icon layer leaf movedByHouse place plantable pollinated sapling spreads springSeeds strip testPlacement tree",
-  item: "accepts animalPart baitPriority burns cooks dries teaches food fuel noFire plant self spoils fuelPriority groundName grovePlacement harvest icon layer materials movedByHouse outcropPlacement place pointers recipe rot sprouts tool",
+  flora: "accepts berries browse chart crop ingredient pointers restsInWinter driesInWinter food fromRot fuel noFire self harvest hosts icon layer leaf movedByHouse place plantable pollinated sapling spreads springSeeds strip testPlacement tree",
+  item: "accepts animalPart baitPriority burns cooks dish dries ingredient teaches food fuel noFire plant self spoils fuelPriority groundName grovePlacement harvest icon layer materials movedByHouse outcropPlacement place pointers recipe rot sprouts tool",
   feature: "accepts chart layer outcrop",
   structure: "accepts build burns hoverable pointers recipe recover scares shelter station storage tool",
   terrain: "beach buildable color cost fertile tilled floods inland land level scoop shade shallow walk water",
@@ -43,7 +43,7 @@ const nestedFields = {
   "harvest.also": "gives amount when",
   crop: "gives amount grows seasons weight found bites",
   dries: "into days",
-  storage: "slots cap dries say",
+  storage: "slots cap dries kitchen say",
   strip: "gives amount adultAmount time rest",
   accepts: "burn chop combine mine feed dismantle bait place openCage openChest enter useWorkbench",
   tree: "sway life fallFruit shelter sows fruit fallCount knock crop startFruit minimum",
@@ -60,7 +60,8 @@ const nestedFields = {
   "build.upgrade": "requires cost label text icon",
   station: "traits reach name workTools lit hiddenAway",
   pointers: "on lines leadsTo carrying reach once wait when",
-  self: "uses say water empty refuse food heal sick quench cooked",
+  self: "uses say water empty refuse food heal sick quench cooked cures",
+  dish: "needs allows priority fallback doc",
   shelter: "life decayFrom storage shape",
   terrains: "inland shore shallow medium deep lowland",
   noise: "forest meadow floral",
@@ -228,6 +229,9 @@ for (const biome of data.biome) {
   for (const d of data.flora.filter(d => inBiome(d, biome) && d.harvest?.knife?.also)) {   // cut with the knife: something more (grain heads)
     rules.push([d.harvest.knife.also.gives, () => items.has(d.harvest.gives) && data.item.some(t => items.has(t.id) && t.tool?.verbs?.includes("harvestBoost"))]);
   }
+  for (const t of data.terrain.filter(t => t.scoop)) {   // scooped from a ground with the jar (mud after a rain)
+    rules.push([t.scoop.gives, () => data.item.some(tool => (items.has(tool.id) || learned.has(tool.id)) && tool.tool?.scoops)]);   // the jar is a container: learned, not an item
+  }
   for (const d of data.item.filter(d => d.dries)) {   // hung on a drying rack (src/player/drying.js)
     rules.push([d.dries.into, () => items.has(d.id) && data.structure.some(s => s.storage?.dries && learned.has(s.id))]);
   }
@@ -239,7 +243,7 @@ for (const biome of data.biome) {
       items.add(id);
       changed = true;
     }
-    for (const [id, d] of knowledge) if (!learned.has(id) && meetsRequires(d.reach, item => items.has(item))) {
+    for (const [id, d] of knowledge) if (!learned.has(id) && meetsRequires(d.reach, item => items.has(item) || learned.has(item))) {   // builds too (the campfire for cooking)
       learned.add(id);                               // an experience: possible once what it needs exists
       changed = true;
     }

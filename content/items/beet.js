@@ -1,5 +1,6 @@
 // Beet: a red root that keeps 20 days (a winter food). Harvested from a ripe crop plant (content/flora/beetPlant.js).
 defineItem({
+  ingredient: "vegetable",                               // its kind in the kitchen (src/player/kitchen.js)
   spoils: 20,                                      // days until it is rotten (winter days count a quarter; src/player/spoilage.js)
   self: { uses: 1, food: 8, say: ["Earthy and sweet", "It stains my hands red", "Not bad at all"] },   // Enter: eaten, 8 food (src/player/body.js)
   plant: true,                                      // of plant origin: a wildfire burns it lying on the ground

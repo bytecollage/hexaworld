@@ -1,6 +1,7 @@
 // Flour: grain ground with stones or the hammer. An ingredient of the kitchen (porridge, flatbread); eaten as it is it is
 // little and dry. It never rots.
 defineItem({
+  ingredient: "flour",                               // its kind in the kitchen (src/player/kitchen.js)
   self: { uses: 1, food: 4, say: ["Dry… it sticks to my mouth", "Flour on its own is not much of a meal", "Better than nothing"] },   // Enter: eaten, 4 food (src/player/body.js)
   plant: true,                                      // of plant origin: a wildfire burns it lying on the ground
   noFire: ["It would only burn", "Flour needs a proper kitchen"],
