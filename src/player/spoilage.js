@@ -23,6 +23,10 @@ function mergeInto(into, from, m) {                   // `m` units of `from` joi
     const a = freshness(into), b = freshness(from), n = into.amount + m;
     into.fresh = n > 0 ? (a * into.amount + b * m) / n : a; into.freshAt = gameDay();
   }
+  if (into.food !== undefined || from.food !== undefined) {   // a dish's own food value (src/player/kitchen.js): the average
+    const n = into.amount + m, a = into.food ?? DEF[into.type]?.self?.food ?? 0, b = from.food ?? DEF[from.type]?.self?.food ?? 0;
+    into.food = n > 0 ? Math.round((a * into.amount + b * m) / n) : a;
+  }
   if (into.dried !== undefined || from.dried !== undefined) {   // half-dried on a rack (src/player/drying.js): the average
     const n = into.amount + m; into.dried = n > 0 ? ((into.dried || 0) * into.amount + (from.dried || 0) * m) / n : 0;
   }

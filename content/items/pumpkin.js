@@ -1,6 +1,7 @@
 // Pumpkin: one big pumpkin per plant, 20 food, and it keeps 40 days: the winter food par excellence. Harvested from a ripe
 // crop plant (content/flora/pumpkinPlant.js).
 defineItem({
+  ingredient: "vegetable",                               // its kind in the kitchen (src/player/kitchen.js)
   spoils: 40,                                      // days until it is rotten (winter days count a quarter; src/player/spoilage.js)
   self: { uses: 1, food: 20, say: ["A whole pumpkin… I am full", "Sweet and filling", "That will keep me going"] },   // Enter: eaten, 20 food (src/player/body.js)
   plant: true,                                      // of plant origin: a wildfire burns it lying on the ground

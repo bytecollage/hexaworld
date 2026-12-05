@@ -50,10 +50,12 @@ const CONTENT = [
   "items/seeds.js", "items/carrot.js", "items/beet.js", "items/pumpkin.js", "items/bean.js", "items/dryBeans.js", "items/onion.js", "items/eggplant.js",
   "items/basket.js",
   "items/backpack.js", "items/toolBelt.js", "items/leatherBelt.js",
+  // ---- the kitchen's dishes (src/player/kitchen.js)
+  "dishes/stew.js", "dishes/coconutCurry.js", "dishes/meatBroth.js", "dishes/vegetableSoup.js", "dishes/flatbread.js", "dishes/porridge.js", "dishes/compote.js", "dishes/infusion.js", "dishes/roast.js", "dishes/ratatouille.js", "dishes/roastedVegetables.js", "dishes/fruitSalad.js", "dishes/messyHash.js",
   // ---- world features
   "world/nest.js", "world/burrow.js", "world/rockMound.js", "world/monolith.js",
   // ---- structures
-  "structures/campfire.js", "structures/bonfire.js", "structures/trap.js", "structures/cage.js", "structures/fence.js", "structures/gate.js", "structures/chest.js", "structures/dryingRack.js", "structures/scarecrow.js", "structures/house.js", "structures/hut.js", "structures/workbench.js",
+  "structures/campfire.js", "structures/bonfire.js", "structures/trap.js", "structures/cage.js", "structures/fence.js", "structures/gate.js", "structures/chest.js", "structures/dryingRack.js", "structures/scarecrow.js", "structures/kitchen.js", "structures/house.js", "structures/hut.js", "structures/workbench.js",
   // ---- knowledge (experiences: learned by doing something)
   "knowledge/crackedCoconut.js", "knowledge/nightOutside.js", "knowledge/drankWater.js", "knowledge/cooking.js", "knowledge/hunting.js", "knowledge/cutGrain.js", "knowledge/threshing.js", "knowledge/gotSeeds.js", "knowledge/gardenRaided.js", "knowledge/crowsRaid.js",
 ];

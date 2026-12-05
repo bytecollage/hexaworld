@@ -6,6 +6,7 @@ defineFlora({
     { order: 70, terrain: "grass", fallback: true, match: c => c.forest <= 0.63 && c.r3 < (c.floral > 0.62 ? 0.45 : 0.03) / CELL_AREA },
   ],
   self: { uses: 1, food: 2, heal: 5, say: ["A bit bitter… but I feel better", "Not much food, but it does me good", "These flowers taste of honey"] },   // Enter: eaten, 2 food and +5 health (src/player/body.js)
+  ingredient: "flowers",                            // its kind in the kitchen (the infusion; src/player/kitchen.js)
   id: "flowers",
   name: "Flowers",
   icon: "🌼",                                       // also an inventory resource

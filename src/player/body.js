@@ -116,11 +116,14 @@ const SAY_BODY_FOOD = {
 function eat(s, r) {                                  // useOnSelf (combine.js): returns false if it was not eaten
   const f = freshness(r);
   if (f <= 0 && spoilsIn(r.type)) { notify(SAY_BODY_FOOD.rotten); return false; }
-  if (s.food && playerFood() >= BODY.full && !s.heal) { notify(SAY_BODY_FOOD.notHungry); return false; }
+  const food = r.food ?? s.food ?? 0;                  // a kitchen dish carries its own value (src/player/kitchen.js)
+  if (food && playerFood() >= BODY.full && !s.heal && !s.quench) { notify(SAY_BODY_FOOD.notHungry); return false; }
   const spoiled = f < BODY.spoiled.below;              // in the red: half the food and a chance of a stomach ache
-  player.food = clamp100(playerFood() + (s.food || 0) * (spoiled ? 0.5 : 1));
+  player.food = clamp100(playerFood() + food * (spoiled ? 0.5 : 1));
   if (spoiled) { notify(SAY_BODY_FOOD.spoiled); if (Math.random() < BODY.spoiled.sick) { getSick(); return true; } }
   if (s.heal) healPlayer(s.heal);
+  if (s.quench) drink(s.quench);                     // a drink (the infusion)
+  if (s.cures) player.sickUntil = 0;                 // it cures the stomach ache (the infusion)
   if (s.cooked) moveMind(BODY.mind.cooked);          // warm, cooked food lifts the mind a little
   if (s.sick && Math.random() < s.sick) getSick();   // Math.random: the character's luck, never the world's seed
   return true;
