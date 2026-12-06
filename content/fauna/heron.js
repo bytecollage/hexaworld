@@ -4,6 +4,7 @@ defineFauna({
   tags: ["bird"],
   takesOff: 4,                                  // flies off when the character comes closer than 4 cells
   feathers: 3,                                    // cut with the knife, with its meat, when it is hunted
+  moults: true,                                   // drops a feather now and then where it roosts (src/sim/moult.js)
   name: { one: "Heron", many: "Herons" },
   zone: i => terrain(i) === "water" || (!blocked(i) && world.toWater[i] <= 1), step: 1, speed: 0.7, wait: [4, 12],
   life: { min: 7.5 * YEAR_DAYS, max: 11 * YEAR_DAYS },

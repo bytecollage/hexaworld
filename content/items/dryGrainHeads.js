@@ -3,6 +3,7 @@
 const THRESH = { take: 1, gives: "grain", amount: 2, also: { grass: [0, 1], seeds: [0, 1] }, time: 1.5, learns: "threshing", doc: "threshes one: 2 grain, some straw and maybe a seed",
   say: ["The grain comes right out", "Grain! Little, but it keeps", "Threshed: grain and straw"] };
 defineItem({
+  baitPriority: 4, birdBait: true,                 // trap bait; crows go for it (content/fauna/crow.js)
   accepts: { combine: { stones: THRESH, hammer: THRESH } },
   plant: true,                                      // of plant origin: a wildfire burns it lying on the ground
   fuel: 0.02,

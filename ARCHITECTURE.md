@@ -21,7 +21,7 @@ src/
                       outcrops, objects per cell (cells.js), time and seasons (time.js)
   sim/                simulation: plants (flora.js), food, animal helpers (species.js), spawning, herbivore
                       trips (herbivores.js), needs, generic movement (fauna.js), predators, struggles (struggle.js: predators holding a prey, attacks on the character, health), births and deaths
-                      (population.js), simulate(days), wildfire (wildfire.js: fire set with the torch, spreading over plants)
+                      (population.js), moulted feathers under roosts (moult.js), simulate(days), wildfire (wildfire.js: fire set with the torch, spreading over plants)
   player/             inventory, gathering, crafting and fire, tools, click actions, jobs, capture, building, using the hand
                       on the inventory (combine.js), knowledge moments: pointers and the night outdoors (knowledge.js),
                       the character's body: food, water, mind and health (body.js), food rotting (spoilage.js), the tool belt (belt.js), drying racks (drying.js), the garden: plots, watering, the woven fence (garden.js), the kitchen (kitchen.js),
@@ -238,6 +238,9 @@ Every species, plant, item, world feature and structure is **one file** that cal
 | `ingredient` | Items (and flowers): its kind in the kitchen: meat, vegetable, fruit, coconut, grain, flour, flowers (src/player/kitchen.js). |
 | `dish: { needs, allows, priority, fallback, doc }` | Items (content/dishes/): a dish of the kitchen; `needs` kinds (`"a\|b"` either, `"kind*2"` two different things of it), `allows` others, the first by priority wins; `fallback` when none matches. |
 | `self.cures`, `self.quench` (food) | The infusion: cures the stomach ache; a drink besides its food. |
+| `moults: true` | Birds: drop a feather now and then where they roost (src/sim/moult.js, `updateMoult()` in the slow systems and both `simulate` modes, so the fingerprints include it): under `a.house` when it is a tree, otherwise where it stands on the ground; at most `MOULT.cap` lying near. |
+| `birdBait: true` | Items: a trap baited with it draws crows (content/fauna/crow.js, `crowFood`); with `baitPriority` it is also a bait for small mammals. |
+| `ammo: { rank, reach, hit }` | Items: arrows. A tool with `tool.ammo` (the bow) spends one per shot, the highest rank carried, and shoots with its reach and hit (src/player/capture.js, `ammoFor`, `shotOf`). |
 | `dries: { into, days }` | Items: on a drying rack it becomes `into` after `days` of drying (src/player/drying.js; grain heads, meat). |
 | `teaches` | Items: getting one the first time is that experience (`obtained()`, knowledge.js; grain heads → `cutGrain`). |
 | `storage: { slots, cap, dries, kitchen, say }` | Structures that open like a chest (`accepts.openChest`, placement `"chest"`): their slots and per-slot limit (default 10 of 50), `dries: true` for a drying rack (it takes only items with `dries`, `refusesRack`), and the line said when it is built. |

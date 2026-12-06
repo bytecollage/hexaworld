@@ -54,8 +54,8 @@ function capture(a, t) {                             // the animal goes in for t
   a.toRemove = true;
   if (Math.hypot(...wrapDelta(a.x - player.x, a.y - player.y)) < 25 * SQ3) notify(`${an(SINGULAR[a.type].toLowerCase(), "A")} fell into my trap!`);
 }
-function bait(t) {
-  const c = BAITS.find(c => amountOf(c) > 0);
+function bait(t) {                                   // the bait in the hand, or the first one carried (by baitPriority)
+  const c = BAITS.includes(inHand()) ? inHand() : BAITS.find(c => amountOf(c) > 0);
   if (!c) return false;
   spend(c, 1); t.baitItem = c; renderInventory();
   return true;
@@ -309,6 +309,17 @@ function killedByThrow(a) {                              // a spear, an arrow (o
 function missedThrow(a, dx, dy) {                        // it flees, or a bird flies off
   if (SPECIES[a.type].needs) fleeFrom(a, SPECIES[a.type], [dx, dy], player);
   if (SPECIES[a.type].takesOff && !a.flight) { const spot = flightSpot(a, SPECIES[a.type], [-dx, -dy]); if (spot) a.flight = { x: spot[0], y: spot[1], fromX: a.x, fromY: a.y, until: gameDay() + FLIGHT_DAYS }; }
+}
+// ---- a stone at a bird on the ground (a crow pecking, a heron in the shallows): STONE_AT_BIRD at most, then it is hunted
+const STONE_AT_BIRD = 0.2;
+function stoneAtBird(a, tool = inHand()) {
+  const [dx, dy] = wrapDelta(a.x - player.x, a.y - player.y), d = Math.hypot(dx, dy);
+  world.flyingAxe = { x: player.x, y: player.y, tx: player.x + dx, ty: player.y + dy, icon: "🪨" };
+  spend(tool, 1);
+  landThrownStone(idxAt(player.x + dx, player.y + dy), tool);   // it lands near where the bird was
+  if (rnd() < STONE_AT_BIRD * (d > 3 * SQ3 ? 0.7 : 1)) killedByThrow(a);
+  else { missedThrow(a, dx, dy); notify(SAY.missed); }
+  renderInventory();
 }
 function spearFish(a, tool = inHand()) {                 // a fish or a school: one fish, its meat straight to the inventory
   if (!hasRoom("meat")) { notify(SAY.full); return; }

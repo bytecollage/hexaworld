@@ -153,10 +153,10 @@ const CLICK_VERBS = {
     }
   },
   stun({ px, py, t }) {
-    if (enables(t, "stun")) {                      // throw a stone at a small mammal
-      const a = animalAt(px, py, a => STUNNABLE.has(a.type) && !a.dead && !stunned(a) && !(SPECIES[a.type].needs?.house && a.inShelter), 1.1);
+    if (enables(t, "stun")) {                      // throw a stone at a small mammal, or at a bird on the ground
+      const a = animalAt(px, py, a => (STUNNABLE.has(a.type) || onGround(a)) && !a.dead && !stunned(a) && !(SPECIES[a.type].needs?.house && a.inShelter), 1.1);
       if (a) {
-        if (Math.hypot(...wrapDelta(a.x - player.x, a.y - player.y)) <= DEF[t].tool.reach * SQ3) { throwStone(a, t); return true; }
+        if (Math.hypot(...wrapDelta(a.x - player.x, a.y - player.y)) <= DEF[t].tool.reach * SQ3) { BIRD.has(a.type) ? stoneAtBird(a, t) : throwStone(a, t); return true; }
         notify("Too far to throw a stone"); return true;
       }
     }
@@ -239,7 +239,7 @@ const ACTION_HELP = {
     throw: { targets: (d, kind, tag) => kind === "fauna" && tag("huntable"), does: "throw", result: "hunts an animal" },
     shoot: { targets: (d, kind, tag) => kind === "fauna" && (tag("huntable") || tag("bird")), does: "shoot", result: "hunts an animal (birds on the ground)" },
     fish: { targets: (d, kind, tag) => kind === "fauna" && tag("fish"), does: "fish", result: "one fish: meat" },
-    stun: { targets: (d, kind, tag) => kind === "fauna" && tag("stunnable"), does: "stun", result: "temporarily stuns" },
+    stun: { targets: (d, kind, tag) => kind === "fauna" && (tag("stunnable") || tag("bird")), does: "stun", result: "temporarily stuns (a bird on the ground: hunts it, 20%)" },
     knock: { targets: (d, kind) => kind === "flora" && !!d.tree?.knock, does: "knock", result: "its fruit falls (summer)" },
     cut: { also: () => ["carcass"], does: "cut", result: "meat, hide, bones" },
     strip: { targets: (d, kind) => kind === "flora" && !!d.strip, does: "strip", result: "branches" },
