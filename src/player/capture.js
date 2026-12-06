@@ -249,31 +249,66 @@ function sow(t, i) {
   notify(`I sowed ${an(DEF[sp.plant].name.toLowerCase())}: let it grow`);
 }
 
+// ---- arrows: a tool with `ammo` (the bow) spends one per shot, the best carried (an item's `ammo: { rank, reach, hit }`);
+//      its reach and hit chance are the arrow's. A hit leaves the arrow in the animal (`a.arrows`: recovered when its meat is
+//      cut, ARROW_RECOVERED of the time); a miss leaves it on the ground near the target, unless it falls in water.
+const ARROW_RECOVERED = 0.7;
+const SAY_ARROWS = {
+  none: ["I have no arrows", "No arrows left: I can make some at the workbench"],
+  back: ["I got my arrow back", "The arrow is still good"],
+  broken: ["The arrow broke", "That arrow is broken"],
+};
+const arrowTypes = () => Registry.items.filter(d => d.ammo).sort((a, b) => b.ammo.rank - a.ammo.rank);
+function ammoFor(tool) {                                 // the arrow a tool would shoot: null (it needs none) or false (none carried)
+  if (!DEF[tool]?.tool?.ammo) return null;
+  return arrowTypes().find(d => amountOf(d.id) > 0)?.id ?? false;
+}
+function shotOf(tool) {                                  // reach and hit chance of a shot: the arrow's, or the tool's own
+  const arrow = ammoFor(tool);
+  return arrow ? DEF[arrow].ammo : DEF[tool].tool;
+}
+function recoverArrows(a) {                              // the meat of an animal hit with arrows is cut: they come back (most)
+  let back = 0;
+  for (const t of a.arrows || []) if (Math.random() < ARROW_RECOVERED) { store(t, 1); back++; }
+  if (a.arrows?.length) notify(back ? SAY_ARROWS.back : SAY_ARROWS.broken);
+  a.arrows = null;
+}
 // ---- spear: thrown at a distant land animal (it is not lost) or at a fish in the sea
-function spearFlight(a, tool) {                          // the spear flying to the animal; gives the distance and direction
-  const [dx, dy] = wrapDelta(a.x - player.x, a.y - player.y), d = Math.hypot(dx, dy);
+function spearFlight(a, tool) {                          // the spear (or the arrow) flying to the animal; gives the distance and direction
+  const [dx, dy] = wrapDelta(a.x - player.x, a.y - player.y), d = Math.hypot(dx, dy), shot = shotOf(tool);
   world.flyingAxe = { x: player.x, y: player.y, tx: player.x + dx, ty: player.y + dy, straight: true, length: DEF[tool].tool.length };
   wearTool(tool);
-  const prob = Math.min(0.9, DEF[tool].tool.hit * (1 - d / (DEF[tool].tool.reach * SQ3) * 0.5) * (still(a) ? 1.2 : 1) * (a.inShelter ? 0.5 : 1) * (SPECIES[a.type].asTarget?.hit ?? 1));
+  const prob = Math.min(0.9, shot.hit * (1 - d / (shot.reach * SQ3) * 0.5) * (still(a) ? 1.2 : 1) * (a.inShelter ? 0.5 : 1) * (SPECIES[a.type].asTarget?.hit ?? 1));
   return { dx, dy, hit: rnd() < prob };
 }
 function shoot(a, tool = inHand()) {
+  const arrow = ammoFor(tool);
+  if (arrow === false) { notify(SAY_ARROWS.none); return; }
   const { dx, dy, hit } = spearFlight(a, tool);
+  if (arrow) spend(arrow, 1);                             // the arrow leaves the quiver
+  if (arrow && hit) a.arrows = [...(a.arrows || []), arrow];
+  else if (arrow) { const at = idxAt(player.x + dx, player.y + dy); if (!isWater(terrain(at))) landThrownStone(at, arrow); }   // it lands near the target
   if (hit) {
-    Object.assign(a, { dead: true, deadAt: gameDay(), moving: false, fleeing: false, goal: null, action: null, cause: "hunted", stunnedUntil: 0 });
-    if (SPECIES[a.type].needs) a.inShelter = false;
-    if (SPECIES[a.type].hunt) { a.chaseTarget = null; a.stalksPlayer = false; }
-    if (BIRD.has(a.type)) Object.assign(a, { alt: 0, flight: null, eating: 0 });   // a bird stays on the ground
-    recordDeath(a, "hunted by the character");
-    notify(`Got it! ${an(SINGULAR[a.type].toLowerCase(), "A")}. My knife will get the meat`);
+    killedByThrow(a);
     learn("hunting");                                     // the first hit: the experience that opens the bow (content/knowledge/hunting.js)
   } else {
-    if (SPECIES[a.type].needs) fleeFrom(a, SPECIES[a.type], [dx, dy], player);
-    if (SPECIES[a.type].takesOff && !a.flight) { const spot = flightSpot(a, SPECIES[a.type], [-dx, -dy]); if (spot) a.flight = { x: spot[0], y: spot[1], fromX: a.x, fromY: a.y, until: gameDay() + FLIGHT_DAYS }; }   // a bird flies off
+    missedThrow(a, dx, dy);
     notify(`My ${DEF[tool].tool.shot || "throw"} missed`);
     if (SPECIES[a.type].provoke) annoy(a, SPECIES[a.type]);   // a missed throw bothers it (caiman, jaguar)
   }
   renderInventory();
+}
+function killedByThrow(a) {                              // a spear, an arrow (or a stone at a bird on the ground) hunts it
+  Object.assign(a, { dead: true, deadAt: gameDay(), moving: false, fleeing: false, goal: null, action: null, cause: "hunted", stunnedUntil: 0 });
+  if (SPECIES[a.type].needs) a.inShelter = false;
+  if (SPECIES[a.type].hunt) { a.chaseTarget = null; a.stalksPlayer = false; }
+  if (BIRD.has(a.type)) Object.assign(a, { alt: 0, flight: null, eating: 0, peck: null });   // a bird stays on the ground
+  recordDeath(a, "hunted by the character");
+  notify(`Got it! ${an(SINGULAR[a.type].toLowerCase(), "A")}. My knife will get the meat`);
+}
+function missedThrow(a, dx, dy) {                        // it flees, or a bird flies off
+  if (SPECIES[a.type].needs) fleeFrom(a, SPECIES[a.type], [dx, dy], player);
+  if (SPECIES[a.type].takesOff && !a.flight) { const spot = flightSpot(a, SPECIES[a.type], [-dx, -dy]); if (spot) a.flight = { x: spot[0], y: spot[1], fromX: a.x, fromY: a.y, until: gameDay() + FLIGHT_DAYS }; }
 }
 function spearFish(a, tool = inHand()) {                 // a fish or a school: one fish, its meat straight to the inventory
   if (!hasRoom("meat")) { notify(SAY.full); return; }

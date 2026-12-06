@@ -87,6 +87,7 @@ function cutMeatNow(a) {
   a.toRemove = true;                                    // no carcass left
   store("meat", n); wearTool("knife");
   partsOf(a);                                           // hide and bones too (not said: the inventory shows it)
+  recoverArrows(a);                                     // the arrows it was hit with (capture.js)
 }
 const animalParts = species => ANIMAL_PARTS.map(d => [d.id, species[d.animalPart.field]]);
 function partsOf(a) {                                   // hide and bones (the `hide`, `bones` traits) go with the meat

@@ -136,7 +136,9 @@ const CLICK_VERBS = {
     if (enables(t, "shoot")) {                                                      // spear or bow: at a land animal or a bird on the ground
       const a = animalAt(px, py, a => (HUNTABLE.has(a.type) || onGround(a)) && !a.dead && !(SPECIES[a.type].needs?.house && a.inShelter), 1.2);
       if (a) {
-        if (Math.hypot(...wrapDelta(a.x - player.x, a.y - player.y)) <= DEF[t].tool.reach * SQ3) shoot(a, t); else notify(`Too far: my ${DEF[t].tool.shot || "throw"} would not reach`);
+        const arrow = ammoFor(t);
+        if (arrow === false) { notify(SAY_ARROWS.none); return true; }               // a bow without arrows
+        if (Math.hypot(...wrapDelta(a.x - player.x, a.y - player.y)) <= shotOf(t).reach * SQ3) shoot(a, t); else notify(`Too far: my ${DEF[t].tool.shot || "throw"} would not reach`);
         return true;
       }
     }
