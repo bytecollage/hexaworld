@@ -44,7 +44,7 @@ const CONTENT = [
   "items/hammer.js",
   "items/pickaxe.js",
   "items/shovel.js",
-  "items/spear.js", "items/bow.js", "items/plainArrow.js", "items/arrow.js",
+  "items/spear.js", "items/bow.js", "items/plainArrow.js", "items/arrow.js", "items/lasso.js",
   "items/jar.js", "items/canteen.js", "items/roastedMeat.js", "items/roastedFruit.js", "items/pineNuts.js",
   "items/grainHeads.js", "items/dryGrainHeads.js", "items/grain.js", "items/flour.js", "items/driedMeat.js",
   "items/seeds.js", "items/carrot.js", "items/beet.js", "items/pumpkin.js", "items/bean.js", "items/dryBeans.js", "items/onion.js", "items/eggplant.js",

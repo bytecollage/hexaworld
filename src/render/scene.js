@@ -146,6 +146,7 @@ function draw() {
   ctx.globalAlpha = 1;
   drawWildfire([...lows, ...sorted]);                 // flames over what is burning
 
+  drawLeads();                                         // the lasso's rope (src/player/lasso.js)
   drawFlyingAxe();
   drawClouds();
   drawDarkness();

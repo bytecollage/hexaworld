@@ -2,6 +2,7 @@
 defineFauna({
   ...GRAZER,
   id: "deer",
+  tags: ["huntable", "bigPrey", "lassoable"],     // lassoable: caught alive with the lasso (src/player/lasso.js)
   home: "grove",
   name: { one: "Deer", many: "Deer" },
   meat: 4,

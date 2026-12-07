@@ -80,6 +80,9 @@ function finishTask() {                            // on arrival: chop, cut meat
   if (t.type === "grab") { if (close) grab(t.a); else notify(SAY.gotAway); }
   const atPlace = i => player.i === i || world.neighbors[player.i]?.includes(i);
   if (t.type === "openChest" && (t.o.cells ?? [t.o.i]).some(atPlace)) openChest(t.o);
+  if (t.type === "tie" && atPlace(t.o.i)) tieTo(t.o);                                          // the lasso (lasso.js)
+  if (t.type === "untie" && close && t.a.tether) { leadAnimal(t.a); notify("Come along"); }
+  if (t.type === "butcherLed" && close) butcherLed(t.a);
   if (t.type === "insertInto" && (t.o.cells ?? [t.o.i]).some(atPlace)) insertInto(t);   // a stack dragged onto a container in the world
   if (t.type === "placeWorkbench" && t.cells.some(atPlace)) work("build", BUILDS[t.what].time, () => placeWorkbench(t.i, t.what), { recipe: t.what, at: t.i });
   if (t.type === "useWorkbench" && !t.o.removed && adjacent(t.o)) openWorkbench();

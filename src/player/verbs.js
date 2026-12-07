@@ -7,6 +7,21 @@ const CLICK_VERBS = {
     const foe = enables(t, "strike") && attackerAt(px, py);          // a predator attacking the character: strike it with the knife or the axe
     if (foe) { strike(foe, t); return true; }
   },
+  leash({ px, py, cell, t }) {                                                      // the lasso's rope (src/player/lasso.js)
+    const led = ledAnimal(), mine = animalAt(px, py, a => (a === led || a.tether) && !a.dead && !a.toRemove, 1.1);
+    if (mine && enables(t, "cut")) { walkTo(idxAt(mine.x, mine.y)); player.task = { type: "butcherLed", a: mine }; return true; }   // the knife: butcher it
+    if (mine?.tether && !led) { walkTo(idxAt(mine.x, mine.y)); player.task = { type: "untie", a: mine }; return true; }            // a tied one: lead it again
+    if (led && postAt(cell)) { goAndDo(approachOf([cell]), { type: "tie", o: postAt(cell) }); return true; }                       // a post: tie it there
+  },
+  lasso({ px, py, t }) {
+    if (!enables(t, "lasso")) return;                                                // throw the lasso at a peccary or a deer
+    const a = animalAt(px, py, a => !a.dead && !a.led && !a.tether && !BIRD.has(a.type) && !FISH.has(a.type), 1.2);
+    if (!a) return;
+    if (!lassoable(a)) { notify(SAY_LASSO.notThat); return true; }
+    if (Math.hypot(...wrapDelta(a.x - player.x, a.y - player.y)) > DEF[t].tool.reach * SQ3) notify("Too far: my rope would not reach");
+    else throwLasso(a, t);
+    return true;
+  },
   dismantle({ cell, t }) {
     if (enables(t, "dismantle")) {                                                 // dismantle what was built
       const shelter = world.houseAt.get(cell);
@@ -237,6 +252,7 @@ const ACTION_HELP = {
   tools: {
     chop: { targets: (d, kind) => kind === "flora" && !!d.accepts?.chop, does: "chop", result: "wood and fruit" },
     throw: { targets: (d, kind, tag) => kind === "fauna" && tag("huntable"), does: "throw", result: "hunts an animal" },
+    lasso: { targets: (d, kind, tag) => kind === "fauna" && tag("lassoable"), does: "lasso", result: "caught alive: led on a rope, tied to a post or set free" },
     shoot: { targets: (d, kind, tag) => kind === "fauna" && (tag("huntable") || tag("bird")), does: "shoot", result: "hunts an animal (birds on the ground)" },
     fish: { targets: (d, kind, tag) => kind === "fauna" && tag("fish"), does: "fish", result: "one fish: meat" },
     stun: { targets: (d, kind, tag) => kind === "fauna" && (tag("stunnable") || tag("bird")), does: "stun", result: "temporarily stuns (a bird on the ground: hunts it, 20%)" },
