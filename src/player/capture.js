@@ -291,7 +291,7 @@ function shoot(a, tool = inHand()) {
   if (arrow && hit) a.arrows = [...(a.arrows || []), arrow];
   else if (arrow) { const at = idxAt(player.x + dx, player.y + dy); if (!isWater(terrain(at))) landThrownStone(at, arrow); }   // it lands near the target
   if (hit) {
-    killedByThrow(a);
+    if (!woundOrKill(a)) killedByThrow(a);              // a wolf takes two hits: the first wounds it (src/sim/wolves.js)
     learn("hunting");                                     // the first hit: the experience that opens the bow (content/knowledge/hunting.js)
   } else {
     missedThrow(a, dx, dy);

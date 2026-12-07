@@ -18,7 +18,7 @@ const SAY_LASSO = {
   tied: ["Tied to the post", "It will stay here"],
   freed: ["Off you go", "Free again"],
   tore: ["It tore free!", "The rope slipped: it ran off"],
-  notThat: ["The lasso is for peccaries and deer", "That one is not for the rope"],
+  notThat: ["The lasso is for peccaries, deer and wounded wolves", "That one is not for the rope"],
 };
 const lassoable = a => !!a && hasTag(a.type, "lassoable") && !a.dead && !a.dyingSince && !a.toRemove;
 const ledAnimal = () => { const a = player.led; return a && a.led && !a.toRemove && !a.dead ? a : null; };

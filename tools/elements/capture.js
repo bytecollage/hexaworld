@@ -34,7 +34,9 @@ addEventListener("load", () => setTimeout(async () => {
   }
   const ZOOM = { pine: 150, fruitTree: 150, palm: 105, monolith: 110, rockMound: 140, whale: 90, school: 160, beehive: 260, parrot: 260, eagle: 200, gull: 220, vulture: 200 };
   for (const t of Object.keys(SPECIES)) {
-    const a = world.animals.find(a => a.type === t && !a.dead) || world.animals.find(a => a.type === t); if (!a) continue;
+    let a = world.animals.find(a => a.type === t && !a.dead) || world.animals.find(a => a.type === t);
+    if (!a && !SPECIES[t].spawn && !out.draw[t]) { const i = world.cells.findIndex((_, j) => SPECIES[t].zone?.(j)); if (i >= 0) { const [x, y] = toPixel(...world.cells[i]); a = createAnimal(t, x, y, { born: gameDay() - 1000 }); } }   // species that never live in the map (wolves come at night): one made to be drawn
+    if (!a) continue;
     a.inShelter = false; a.dead = false; if (SPECIES[t].flies) { a.alt = 0.25; a.moving = true; a.phase = 0.6; } if (t === "beehive") clock.day = 16; if (!out.draw[t]) shoot(t, a.x, a.y, ZOOM[t] || 220, t, a); clock.day = 1;   // the beehive in winter: no bees around it
   }
   const dead = world.animals.find(a => a.type === "deer"); if (dead && !out.draw.carcass) { dead.dead = true; dead.deadAt = gameDay(); shoot("carcass", dead.x, dead.y, 200, "deer", dead); dead.dead = false; }

@@ -21,6 +21,7 @@ const CLICK_VERBS = {
     const a = animalAt(px, py, a => !a.dead && !a.led && !a.tether && !BIRD.has(a.type) && !FISH.has(a.type), 1.2);
     if (!a) return;
     if (!lassoable(a)) { notify(SAY_LASSO.notThat); return true; }
+    if (SPECIES[a.type].lassoWounded && !a.wounded) { notify(SAY_WOLF.strong); return true; }   // a wolf: only once wounded (wolves.js)
     if (Math.hypot(...wrapDelta(a.x - player.x, a.y - player.y)) > DEF[t].tool.reach * SQ3) notify("Too far: my rope would not reach");
     else throwLasso(a, t);
     return true;
