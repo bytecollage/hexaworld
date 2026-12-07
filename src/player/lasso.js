@@ -6,8 +6,8 @@
 //      post (zoneOf, src/sim/species.js): it eats and drinks only what is there; a click on it leads it again;
 //    - set free (a right click on it): wild again;
 //    - butchered with the knife (meat, hide and bones, as a caught rabbit).
-//  It tears free and runs when a predator bites the character, when the character sleeps outdoors or dies, and after
-//  LEAD_DAYS led.
+//  It tears free and runs when a predator bites the character or the character dies, and after LEAD.days led (sleeping,
+//  always inside a house, it waits at the door: the day still counts).
 // =====================================================================================
 const LEAD = { struggle: 3, gap: 0.8, snap: 6, days: 1, tether: 1 };   // real s; cells behind; cells (too far: placed behind); days; rings round a post
 const LASSO_CHANCE = { moving: 0.4, still: 0.7, wounded: 0.3 };
@@ -86,7 +86,6 @@ function updateLead() {
   const a = player.led; if (!a) return;
   if (!a.led || a.toRemove || a.dead || !SPECIES[a.type]) { player.led = null; return; }   // eaten, butchered, gone
   if (player.dead || player.i < 0) { endLead(null); return; }
-  if (player.sleeping && !player.inside) { endLead(SAY_LASSO.tore); return; }
   if (gameDay() - a.ledAt > LEAD.days) endLead(SAY_LASSO.tore);          // a day without eating or drinking: it tears free
 }
 // ---- drawn after the elements: the rope from the character (or the post) to the animal
