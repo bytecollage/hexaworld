@@ -84,6 +84,8 @@ function finishTask() {                            // on arrival: chop, cut meat
   if (t.type === "untie" && close && t.a.tether) { leadAnimal(t.a); notify("Come along"); }
   if (t.type === "butcherLed" && close) butcherLed(t.a);
   if (t.type === "handFeed" && close) feedByHand(t.a);                                          // taming.js
+  if (t.type === "takeEgg" && atPlace(t.o.i)) takeEgg(t.o);                                     // products.js
+  if (t.type === "fertilize" && atPlace(t.i)) fertilizePlot(t.i);
   if (t.type === "intoPen" && atPlace(t.i)) releaseIntoPen(t.i);                                // a pen (pen.js)
   if (t.type === "insertInto" && (t.o.cells ?? [t.o.i]).some(atPlace)) insertInto(t);   // a stack dragged onto a container in the world
   if (t.type === "placeWorkbench" && t.cells.some(atPlace)) work("build", BUILDS[t.what].time, () => placeWorkbench(t.i, t.what), { recipe: t.what, at: t.i });

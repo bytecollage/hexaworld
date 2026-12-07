@@ -25,19 +25,19 @@ function penOf(t) {
 }
 function fillPen(start) {                            // the cells enclosed with the trough (null: not closed) and whether a plain post leaks
   const cells = new Set([start]), queue = [start];
-  let leaky = false;
+  let leaky = false, fenced = false;
   while (queue.length) {
     const i = queue.pop();
     for (const j of world.neighbors[i]) {
       if (j === undefined || cells.has(j)) continue;
       const post = world.fenceAt?.get(j);
-      if (post) { if (post.type === "fence" && !post.woven) leaky = true; continue; }
+      if (post) { fenced = true; if (post.type === "fence" && !post.woven) leaky = true; continue; }
       if (blocked(j)) continue;                      // water, rock, a house
       cells.add(j); queue.push(j);
-      if (cells.size > PEN.max) return { cells: null, leaky };
+      if (cells.size > PEN.max) return { cells: null, leaky, fenced };
     }
   }
-  return { cells, leaky };
+  return { cells, leaky, fenced };
 }
 const troughs = () => (world.chests || []).filter(o => isTrough(o) && !o.removed);
 const penAt = i => troughs().find(t => penOf(t).cells?.has(i)) ?? null;   // the trough of the closed pen around that cell
@@ -74,6 +74,8 @@ function releaseIntoPen(i) {                         // the led animal, at cell 
 }
 // ---- slow systems (and simulate): animals that left their pen (or whose trough is gone) are wild again
 function updatePens() {
+  const now = gameDay(), dt = Math.max(0, now - (world.pensAt ?? now)); world.pensAt = now;
+  if (dt) dropManure(dt);                            // products.js
   for (const a of world.animals) {
     if (!a.pen) continue;
     if (a.pen.removed || a.dead) { a.pen = null; continue; }

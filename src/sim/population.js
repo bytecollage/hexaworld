@@ -20,6 +20,7 @@ function giveBirth(m, n) {
     if (e.needs?.hidden) Object.assign(c, { burrow: m.burrow, inShelter: m.inShelter, shelter: m.shelter });
     if (e.hunt) c.house = { ...m.house };
     e.onBorn?.(c, m);                                      // species-specific setup (school size, parrot's tree…)
+    bornInPen(c, m);                                       // born in a pen: penned, half tame (products.js)
     world.births = (world.births || 0) + 1; world.bornCount[m.type] = (world.bornCount[m.type] || 0) + 1;
   }
 }
@@ -39,7 +40,8 @@ function breedRound(seasonIdx, start, length, rain = false) {   // rain: the rou
     const room = e.breed.cap ? e.breed.cap * Math.max(2, world.initialPopulation[type] || 0) - living.length - coming : Infinity;
     if (room <= 0) continue;                                // the environment cannot support more
     const expecting = new Set(world.pendingBirths.map(p => p.mother));
-    const adults = living.filter(a => isAdultAnimal(a) && !a.dyingSince && !expecting.has(a));
+    const adults = living.filter(a => isAdultAnimal(a) && !a.dyingSince && !expecting.has(a) && !a.pen);   // penned ones breed in their pen (products.js)
+    penBreed(type, e, weight, start, length, expecting);
     const expected = Math.floor(adults.length / 2) * e.breed.pct * weight;
     const young = Math.floor(expected) + (rnd() < expected % 1 ? 1 : 0);
     const mothers = adults.filter(a => !e.breed.food || wellFed(a)).sort(() => rnd() - 0.5).slice(0, young);

@@ -6,7 +6,7 @@ const { parseRequires, meetsRequires, requiresNames } = require("../src/registry
 const data = extract();
 const groups = ["fauna", "flora", "item", "feature", "structure", "terrain", "biome", "knowledge"];
 const fields = {
-  fauna: "alert animalZone asTarget throughFences raids bigCarcass bones breed butcher carcassPlants chasesOff defense disperses feathers moults penDiet tames fleeing flies followsMother grab grows hide home homeLost hunt immigrates immigration leavesCarcass life live meat migrates nearPlayer needs nightRest onBorn onSeasonStart pollinates provoke restsByDay spawn speed step swimSpeed tags takesOff update wait walk zone",
+  fauna: "alert animalZone asTarget throughFences raids bigCarcass bones breed butcher carcassPlants chasesOff defense disperses feathers moults penDiet tames manure fleeing flies followsMother grab grows hide home homeLost hunt immigrates immigration leavesCarcass life live meat migrates nearPlayer needs nightRest onBorn onSeasonStart pollinates provoke restsByDay spawn speed step swimSpeed tags takesOff update wait walk zone",
   flora: "accepts berries browse chart crop ingredient pointers restsInWinter driesInWinter food fromRot fuel noFire self harvest hosts icon layer leaf movedByHouse place plantable pollinated sapling spreads springSeeds strip testPlacement tree",
   item: "accepts ammo animalPart birdBait baitPriority burns cooks dish dries ingredient teaches food fuel noFire plant self spoils fuelPriority groundName grovePlacement harvest icon layer materials movedByHouse outcropPlacement place pointers recipe rot sprouts tool",
   feature: "accepts chart layer outcrop",
