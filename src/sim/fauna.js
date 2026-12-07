@@ -107,7 +107,7 @@ function stepAnimals(dtStep) {
   for (const a of world.animals) {
     if (a.toRemove) continue;
     if (heldNow(a)) { a.moving = false; continue; }    // in a predator's jaws: it struggles there (struggle.js)
-    if (a.led) { followLeader(a, dtStep); continue; } // on the character's rope (src/player/lasso.js)
+    if (a.led || a.following) { followLeader(a, dtStep); continue; }   // on the character's rope (src/player/lasso.js), or a tame one following (taming.js)
     if (lodIsFar) {                                     // far away: wait for its turn, keeping the time it missed
       a.lodSlot ??= Math.floor(Math.random() * FAR_EVERY);
       if ((lodFrame + a.lodSlot) % FAR_EVERY && lodIsFar(a)) { a.lag = (a.lag || 0) + dtStep; continue; }
@@ -123,7 +123,7 @@ function stepAnimals(dtStep) {
       const d = threatNearby(a, e);
       if (d) fleeFrom(a, e, wrapDelta(a.x - d.x, a.y - d.y), d);
     }
-    if (e.needs && playerAround() && !a.fleeing && !a.dead && !a.dyingSince && !a.goal?.runs && !(e.needs.house && a.inShelter) && !stunned(a) && !a.tether)
+    if (e.needs && playerAround() && !a.fleeing && !a.dead && !a.dyingSince && !a.goal?.runs && !(e.needs.house && a.inShelter) && !stunned(a) && !a.tether && !a.tame)
       reactToPlayer(a, e);                                                                 // wary of the character: go around it, or flee if it is too close
     if (e.fleeing && player.i >= 0 && !a.fleeing) {                                       // small fish: flee at 1 cell
       const [dx, dy] = wrapDelta(a.x - player.x, a.y - player.y);

@@ -63,7 +63,8 @@ function butcherLed(a) {                            // the knife on a led or tie
   work("meat", MEAT[a.type] >= 3 ? 5 : 3, () => {
     if (a.toRemove) return;
     if (player.led === a) player.led = null;
-    a.led = false; a.tether = null;
+    if (a.tame || a.tameness > 0) notify(SAY_TAME.raised);   // one it raised (taming.js)
+    a.led = false; a.tether = null; a.following = false;
     killWithKnifeNow(a);
   });
 }
@@ -73,7 +74,7 @@ function followLeader(a, dt) {
     a.moving = true; a.dir += Math.sin(performance.now() / 70) * 0.3; return;
   }
   if (player.inside) { a.moving = false; return; }    // waiting at the door
-  const [dx, dy] = wrapDelta(player.x - a.x, player.y - a.y), d = Math.hypot(dx, dy), gap = LEAD.gap * SQ3;
+  const [dx, dy] = wrapDelta(player.x - a.x, player.y - a.y), d = Math.hypot(dx, dy), gap = (LEAD.gap + (a.following ? 0.6 * (1 + (a.followSlot || 0)) : 0)) * SQ3;   // tame ones following (taming.js): each a step farther
   if (d > LEAD.snap * SQ3) { a.x = player.x - dx / d * gap; a.y = player.y - dy / d * gap; wrapAnimal(a); return; }   // a jump (a door, a load)
   if (d <= gap) { a.moving = false; return; }
   const step = Math.min(d - gap, Math.max(SPECIES[a.type].speed, 1.6) * SQ3 * 1.3 * dt);

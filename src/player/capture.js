@@ -28,7 +28,8 @@ function healthBar(r) {                                 // for an inventory slot
 }
 function individualOf(a) {
   const needs = captiveNeeds(a.type), nowDay = gameDay();
-  return { type: a.type, born: a.born, lastMeal: a.lastMeal ?? nowDay, lastDrink: nowDay - Math.min(1, a.thirst ?? 0) * needs.thirst };
+  const tame = a.tameness === undefined ? {} : { tameness: a.tameness, tame: !!a.tame, tameDay: a.tameDay };   // its taming goes with it (taming.js)
+  return { type: a.type, born: a.born, lastMeal: a.lastMeal ?? nowDay, lastDrink: nowDay - Math.min(1, a.thirst ?? 0) * needs.thirst, ...tame };
 }
 function storeIndividual(ind) {                      // a live animal: a slot of its own in the inventory (or the empty hand)
   const k = inventory.indexOf(null), r = { type: ind.type, amount: 1, living: [ind] };
@@ -145,6 +146,7 @@ function updateCaptives() {
         if (k >= 0) { if (--st[k].amount <= 0) st[k] = null; ind.lastMeal = nowDay; }
       }
       if (nowDay - ind.lastDrink >= needs.thirst) { const jar = st.find(r => isVessel(r?.type) && r.water > 0); if (jar) { jar.water--; ind.lastDrink = nowDay; } }
+      tameCaged(ind, needs, nowDay);                   // a day well kept in the cage (taming.js)
     }
     st.forEach((r, k) => {
       if (!r?.living) return;

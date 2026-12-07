@@ -6,6 +6,7 @@ defineFauna({
   tags: ["huntable", "stunnable", "catchable", "smallPrey"],
   hide: 1, bones: 1,                                // given when its meat is cut
   live: { icon: "🐇", name: "Live rabbit", diet: ["grass", "flowers"] },
+  tames: {},                                        // tamed in a pen or a cage (src/player/taming.js)
   zone: i => smallLandZone(i), throughFences: true, raids: "gardenRaided",   // it slips through a plain fence (only a woven one stops it)
   step: 1.5, speed: 2.4, walk: 1.1, wait: [3, 9],
   life: { min: 1.5 * YEAR_DAYS, max: 2.5 * YEAR_DAYS },

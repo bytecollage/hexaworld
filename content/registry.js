@@ -57,7 +57,7 @@ const CONTENT = [
   // ---- structures
   "structures/campfire.js", "structures/bonfire.js", "structures/trap.js", "structures/cage.js", "structures/fence.js", "structures/gate.js", "structures/chest.js", "structures/dryingRack.js", "structures/scarecrow.js", "structures/trough.js", "structures/kitchen.js", "structures/house.js", "structures/hut.js", "structures/workbench.js",
   // ---- knowledge (experiences: learned by doing something)
-  "knowledge/crackedCoconut.js", "knowledge/nightOutside.js", "knowledge/drankWater.js", "knowledge/cooking.js", "knowledge/hunting.js", "knowledge/cutGrain.js", "knowledge/threshing.js", "knowledge/gotSeeds.js", "knowledge/gardenRaided.js", "knowledge/crowsRaid.js", "knowledge/fletching.js",
+  "knowledge/crackedCoconut.js", "knowledge/nightOutside.js", "knowledge/drankWater.js", "knowledge/cooking.js", "knowledge/hunting.js", "knowledge/cutGrain.js", "knowledge/threshing.js", "knowledge/gotSeeds.js", "knowledge/gardenRaided.js", "knowledge/crowsRaid.js", "knowledge/fletching.js", "knowledge/tamedAnimal.js",
 ];
 // Classic scripts written during parsing run in order, before main.js (this works when opening index.html from disk).
 for (const f of CONTENT) document.write(`<script src="content/${f}"><\/script>`);
