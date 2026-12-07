@@ -2,7 +2,8 @@
 defineFauna({
   ...GRAZER,
   id: "deer",
-  tags: ["huntable", "bigPrey", "lassoable"],     // lassoable: caught alive with the lasso (src/player/lasso.js)
+  tags: ["huntable", "bigPrey", "lassoable"],
+  penDiet: ["grass", "flowers", "fruit", "berries", "carrot", "beet", "pumpkin", "grain", "grainHeads", "dryGrainHeads"],   // from a pen's trough     // lassoable: caught alive with the lasso (src/player/lasso.js)
   home: "grove",
   name: { one: "Deer", many: "Deer" },
   meat: 4,

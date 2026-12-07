@@ -12,6 +12,7 @@ const CLICK_VERBS = {
     if (mine && enables(t, "cut")) { walkTo(idxAt(mine.x, mine.y)); player.task = { type: "butcherLed", a: mine }; return true; }   // the knife: butcher it
     if (mine?.tether && !led) { walkTo(idxAt(mine.x, mine.y)); player.task = { type: "untie", a: mine }; return true; }            // a tied one: lead it again
     if (led && postAt(cell)) { goAndDo(approachOf([cell]), { type: "tie", o: postAt(cell) }); return true; }                       // a post: tie it there
+    if (led && !blockedForPlayer(cell) && penAt(cell)) { goAndDo(cell, { type: "intoPen", i: cell }); return true; }              // inside a pen: release it there (pen.js)
   },
   lasso({ px, py, t }) {
     if (!enables(t, "lasso")) return;                                                // throw the lasso at a peccary or a deer

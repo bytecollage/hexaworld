@@ -34,13 +34,17 @@ function updateWithNeeds(a, dt) {           // returns true if it already took c
   }
   const days = dt / DAY_DURATION, lethargy = seasonIndex() === 3 ? needs.winterRest : undefined;   // winterRest: winter lethargy
   if (lethargy) a.lastMeal += days * (1 - lethargy);  // lethargic: it starves that much slower
-  a.thirst += days / needs.thirst; a.hunger += days / needs.hunger * (lethargy ?? (seasonIndex() === 3 ? 1.3 : 1));   // in winter, more hunger (lethargic ones, less)
+  const pace = a.pen ? CAGE_NEEDS : 1;               // penned: calm, they need less (src/player/pen.js)
+  if (a.pen) a.lastMeal += days * (1 - CAGE_NEEDS);
+  a.thirst += pace * days / needs.thirst; a.hunger += pace * days / needs.hunger * (lethargy ?? (seasonIndex() === 3 ? 1.3 : 1));   // in winter, more hunger (lethargic ones, less)
   if (a.hunger >= 2) a.strongHunger = gameDay();   // real hunger (not the one of a normal night)
   if (a.fleeing) { a.goal = null; a.action = null; a.shelter = -1; a.inShelter = false; a.restUntil = 0; return false; }
   if (a.action) {                                    // drinking or eating, with its head down
     a.action.subtract -= dt;                            // game seconds (at ×1, about 4-8 real s)
     if (a.action.subtract <= 0) {
       if (a.action.type === "drink") { a.thirst = 0; a.drinks++; }
+      else if (a.action.type === "troughDrink") { if (troughUse(a.pen, a, true)) { a.thirst = 0; a.drinks++; } }   // a pen's trough (pen.js)
+      else if (a.action.type === "trough") { if (troughUse(a.pen, a, false)) { a.hunger = 0; a.meals++; a.lastMeal = gameDay(); } }
       else if (foodAt(a.action.cell, a.action.diet || needs.diet)?.type === "trap") { capture(a, foodAt(a.action.cell, a.action.diet || needs.diet)); return true; }
       else if (eatAt(a.action.cell, a.action.diet || needs.diet, a)) { a.hunger = 0; a.meals++; a.lastMeal = gameDay(); }
       a.action = null; a.wait = 1 + rnd() * 2;

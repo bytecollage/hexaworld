@@ -11,7 +11,8 @@ const zoneOf = a => {
   const e = SPECIES[a.type];
   const z = e.animalZone ? (i => e.animalZone(i, a)) : e.hunt?.wades ? (i => e.zone(i) || (wading(a) && wadable(e, i, a))) : e.zone;
   const t = a.tether;                                // tied to a post (src/player/lasso.js): only the cells around it
-  return t ? (i => z(i) && wrapDistance(i, t.i) <= t.r) : z;
+  if (t) return i => z(i) && wrapDistance(i, t.i) <= t.r;
+  return a.pen ? penZone(a, z) : z;                  // in a pen: only its cells (src/player/pen.js)
 };
 // hunt.wades: n: a land predator that goes into shallow water up to n cells from the shore after fish (and to come back
 // out); going after the character (stalking or attacking it) it follows it anywhere in shallow water. In the water it is

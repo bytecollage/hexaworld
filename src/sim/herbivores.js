@@ -98,6 +98,10 @@ function planTrip(a, type = a.thirst >= 1 ? "drink" : "eat", predicate = null) {
     }
     route ||= findRoute(here, predicate ? (i => chaseTarget(i) && predicate(i)) : chaseTarget, zone, type === "rest" ? 10 : Infinity);
   }
+  if (!route && a.pen && (type === "eat" || type === "drink") && troughFeeds(a.pen, a, type === "drink") >= 0) {   // penned, nothing inside: the trough
+    route = findRoute(here, i => i === a.pen.i, z0);
+    if (route) type = type === "drink" ? "troughDrink" : "trough";
+  }
   if (!route) { a.retry = 15; return; }   // nothing reachable: try again later
   if (type === "relocateAt") type = "shelter";
   const end = route[route.length - 1];

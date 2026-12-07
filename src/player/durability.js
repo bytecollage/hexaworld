@@ -89,6 +89,7 @@ function freeIndividual(ind, i) {                     // a captive animal escape
   const [x, y] = toPixel(...world.cells[i]);
   const a = createAnimal(ind.type, x + (rnd() - 0.5) * 0.3, y + (rnd() - 0.5) * 0.3, { born: gameDay() - 15, lastMeal: ind.lastMeal });
   if (a) a.released = true;
+  return a;
 }
 function collapseHouse(h) {                           // after 5 years the house falls down: its materials are lost and its storage is left on the ground
   if (player.inside === h || player.house === h) {
