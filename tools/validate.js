@@ -56,7 +56,7 @@ const nestedFields = {
   ammo: "rank reach hit",
   outcropPlacement: "count",
   sprouts: "plant crop ground chance",
-  recipe: "group text cost time order requires station container belt lasts placement hidden gives",
+  recipe: "group text cost time order requires station container belt lasts placement hidden gives alt",
   build: "placement requires tools text label cost time order group hidden station upgrade",
   "build.upgrade": "requires cost label text icon",
   station: "traits reach name workTools lit hiddenAway",

@@ -39,12 +39,13 @@ function materialPayment(r) {
   }
   return payment;
 }
-const hasMaterials = r => materialPayment(r) !== null;
-function payMaterials(r) {
-  const payment = materialPayment(r);
+// `alt: { cost, gives }`: another way to make it (a dried hide: 2 tanned hides), used first when its materials are there
+const hasMaterials = r => materialPayment(r) !== null || (!!r.alt && materialPayment(r.alt) !== null);
+function payMaterials(r) {                          // returns what was paid with (r or its alt), or false
+  const use = r.alt && materialPayment(r.alt) ? r.alt : r, payment = materialPayment(use);
   if (!payment) return false;
   for (const [type, amount] of Object.entries(payment)) spendMaterial(type, amount);
-  return true;
+  return use;
 }
 function spendMaterial(t, n) {                       // from the inventory and the hand first, then from the open chest or the house
   const own = Math.min(n, amountOf(t)); if (own) spend(t, own);
@@ -147,7 +148,7 @@ function craftNow(id) {                              // tools, capture items and
   const r = RECIPES.find(r => r.id === id);
   if (!canMake(r)) { notify(cannotMake(r)); return; }
   if (!r.container && !r.belt && amountOf(id) === 0 && !inventory.includes(null) && hand.item) { notify(SAY.full); return; }
-  if (!payMaterials(r)) return;
+  const paid = payMaterials(r); if (!paid) return;
   learn(id);
   for (const t of workToolsOf(r)) wearTool(t);   // working at a station wears its work tools (the workbench: the knife and the hammer)
   if (r.container) {                                 // a carried container instead of an item: it adds slots to the inventory
@@ -158,7 +159,7 @@ function craftNow(id) {                              // tools, capture items and
   }
   if (r.belt) { makeBelt(r); return; }               // a belt: slots for tools right of the hand (belt.js)
   if (id === "torch") { toHand("torch"); if (hand.torchLeft <= 0) hand.torchLeft = TORCH_DURATION; }
-  else store(id, r.gives || 1);
+  else store(id, paid.gives || r.gives || 1);
   id === "torch" ? notify(SAY.torchLit) : notify(SAY.crafted, r.name.toLowerCase());
   renderInventory();
 }
