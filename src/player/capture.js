@@ -148,6 +148,7 @@ function updateCaptives() {
       if (nowDay - ind.lastDrink >= needs.thirst) { const jar = st.find(r => isVessel(r?.type) && r.water > 0); if (jar) { jar.water--; ind.lastDrink = nowDay; } }
       tameCaged(ind, needs, nowDay);                   // a day well kept in the cage (taming.js)
     }
+    for (const r of st) if (r?.living?.length && r.living[0].type !== r.type) r.type = r.living[0].type;   // a wolf tamed in the cage: a dog now
     st.forEach((r, k) => {
       if (!r?.living) return;
       r.living = r.living.filter(ind => { const c = dies(ind); if (c) deadOnes.push([ind, c, "in the cage"]); return !c; });
@@ -308,7 +309,8 @@ function killedByThrow(a) {                              // a spear, an arrow (o
   recordDeath(a, "hunted by the character");
   notify(`Got it! ${an(SINGULAR[a.type].toLowerCase(), "A")}. My knife will get the meat`);
 }
-function missedThrow(a, dx, dy) {                        // it flees, or a bird flies off
+function missedThrow(a, dx, dy) {                        // it flees, or a bird flies off (and the dog goes after it: src/sim/dogs.js)
+  dogChase(a);
   if (SPECIES[a.type].needs) fleeFrom(a, SPECIES[a.type], [dx, dy], player);
   if (SPECIES[a.type].takesOff && !a.flight) { const spot = flightSpot(a, SPECIES[a.type], [-dx, -dy]); if (spot) a.flight = { x: spot[0], y: spot[1], fromX: a.x, fromY: a.y, until: gameDay() + FLIGHT_DAYS }; }
 }

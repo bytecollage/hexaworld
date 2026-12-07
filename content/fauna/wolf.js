@@ -8,6 +8,9 @@ defineFauna({
   tags: ["huntable", "lassoable"],
   toughness: 2,                                     // hits of the spear, an arrow or the axe to kill it; the first wounds it
   lassoWounded: true,                               // the lasso only holds it once it is wounded (src/player/lasso.js)
+  fitsCage: true,                                   // led on the lasso, a click on a cage puts it in (src/sim/dogs.js)
+  tames: { becomes: "dog", cage: 10, byHand: true },   // in a cage (+10 a day), or tied and fed by hand: tame, it is a dog (src/player/taming.js)
+  live: { icon: "🐺", name: "Wolf", diet: ["meat", "roastedMeat", "driedMeat"], needs: { thirst: 1, hunger: 1, dies: 6 } },   // in a cage
   meat: 2,
   hide: 1, bones: 2,                                // also given when its meat is cut
   zone: landZone, step: 3, speed: 2.4, walk: 1.0, wait: [2, 5],

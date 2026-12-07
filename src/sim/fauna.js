@@ -107,7 +107,7 @@ function stepAnimals(dtStep) {
   for (const a of world.animals) {
     if (a.toRemove) continue;
     if (heldNow(a)) { a.moving = false; continue; }    // in a predator's jaws: it struggles there (struggle.js)
-    if (a.led || a.following) { followLeader(a, dtStep); continue; }   // on the character's rope (src/player/lasso.js), or a tame one following (taming.js)
+    if (a.led || (a.following && !a.chase)) { followLeader(a, dtStep); continue; }   // on the character's rope (src/player/lasso.js), or a tame one following (taming.js)
     if (lodIsFar) {                                     // far away: wait for its turn, keeping the time it missed
       a.lodSlot ??= Math.floor(Math.random() * FAR_EVERY);
       if ((lodFrame + a.lodSlot) % FAR_EVERY && lodIsFar(a)) { a.lag = (a.lag || 0) + dtStep; continue; }

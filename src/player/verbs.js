@@ -10,7 +10,8 @@ const CLICK_VERBS = {
   leash({ px, py, cell, t }) {                                                      // the lasso's rope (src/player/lasso.js)
     const led = ledAnimal(), mine = animalAt(px, py, a => (a === led || a.tether || a.pen || a.tame) && !a.dead && !a.toRemove, 1.1);
     if (mine && enables(t, "cut")) { walkTo(idxAt(mine.x, mine.y)); player.task = { type: "butcherLed", a: mine }; return true; }   // the knife: butcher it
-    if (mine && t && captiveDiet(mine.type).includes(t)) { walkTo(idxAt(mine.x, mine.y)); player.task = { type: "handFeed", a: mine }; return true; }   // its food: feed it by hand (taming.js)
+    if (led && SPECIES[led.type].fitsCage) { const cage = objs(cell).find(o => acceptsVerb(o.type, "openCage")); if (cage) { goAndDo(approachOf([cell]) ?? cell, { type: "intoCage", o: cage }); return true; } }   // a wolf into a cage (dogs.js)
+    if (mine && eatsFromHand(mine, t)) { walkTo(idxAt(mine.x, mine.y)); player.task = { type: "handFeed", a: mine }; return true; }   // its food: feed it by hand (taming.js)
     if (mine?.tame && !t && mine !== led) { toggleFollow(mine); return true; }                                                      // a tame one: follow / stay
     if (mine?.tether && !led) { walkTo(idxAt(mine.x, mine.y)); player.task = { type: "untie", a: mine }; return true; }            // a tied one: lead it again
     if (led && postAt(cell)) { goAndDo(approachOf([cell]), { type: "tie", o: postAt(cell) }); return true; }                       // a post: tie it there

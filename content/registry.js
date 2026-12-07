@@ -13,7 +13,7 @@ const CONTENT = [
   "fauna/deer.js", "fauna/coati.js", "fauna/raccoon.js", "fauna/opossum.js", "fauna/armadillo.js",
   "fauna/turtle.js", "fauna/frog.js", "fauna/fish.js", "fauna/school.js", "fauna/whale.js",
   "fauna/rabbit.js", "fauna/peccary.js", "fauna/crab.js", "fauna/parrot.js", "fauna/crow.js", "fauna/beehive.js",
-  "fauna/jaguar.js", "fauna/fox.js", "fauna/wolf.js", "fauna/eagle.js", "fauna/caiman.js", "fauna/shark.js", "fauna/heron.js", "fauna/gull.js", "fauna/vulture.js",
+  "fauna/jaguar.js", "fauna/fox.js", "fauna/wolf.js", "fauna/dog.js", "fauna/eagle.js", "fauna/caiman.js", "fauna/shark.js", "fauna/heron.js", "fauna/gull.js", "fauna/vulture.js",
   // the desert (disabled for now):
   // "biomes/desert/fauna/camel.js", "biomes/desert/fauna/jerboa.js", "biomes/desert/fauna/fennec.js",
   // "biomes/desert/fauna/lizard.js", "biomes/desert/flora/cactus.js", "biomes/desert/items/cactusSap.js",

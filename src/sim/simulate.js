@@ -4,7 +4,7 @@ async function simulate(days, step = 1, everything = false, onYield = null) {   
   clock.speed = 1; simulating = true;
   while (gameDay() < end) {
     advanceClock(step); updateAnimals(step); updateRegrowth();
-    if (++n % 20 === 0) { updateTrees(); lifeCycle(); updateMoult(); updateWolves(); updateWeather(); samplePopulation(); if (everything) { updateFires(); updateFellings(); updateCaptives(); updateWear(); updateWildfire(); updateBody(); rotPiles(); updateDrying(); updateGarden(); updateKitchens(); updateLead(); updatePens(); updateTaming(); } }
+    if (++n % 20 === 0) { updateTrees(); lifeCycle(); updateMoult(); updateWolves(); updateWeather(); samplePopulation(); if (everything) { updateFires(); updateFellings(); updateCaptives(); updateWear(); updateWildfire(); updateBody(); rotPiles(); updateDrying(); updateGarden(); updateKitchens(); updateLead(); updatePens(); updateTaming(); updateDogs(); } }
     if (onYield ? n % 4 === 0 : n % 1500 === 0) { onYield?.(); await new Promise(r => setTimeout(r, onYield ? 30 : 0)); }
   }
   clock.speed = speed; simulating = false;

@@ -12,7 +12,7 @@
 // =====================================================================================
 const WOLF = { from: YEAR_DAYS, chance: 0.25, pack: [3, 5], arrive: [25, 35], reach: 30, sight: 12, prey: 15, attackers: 2,
                bite: 14, biteEvery: 2, biteReach: 0.5, push: 10, cage: 5, eat: 0.04, down: 4, limp: 0.4, lair: 10, gone: 40 };
-const WOLF_PREYS = new Set(["deer", "peccary", "rabbit"]);
+const WOLF_PREYS = new Set(["deer", "peccary", "rabbit", "dog"]);
 const SAY_WOLF = {
   howl: ["Wolves… I can hear them howling", "Howling… wolves are out tonight", "The full moon brought the wolves"],
   bite: ["A wolf bit me! I need a fire or a shelter", "The wolves are on me!", "Another bite… I have to get inside"],

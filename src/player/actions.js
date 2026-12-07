@@ -84,7 +84,8 @@ function finishTask() {                            // on arrival: chop, cut meat
   if (t.type === "untie" && close && t.a.tether) { leadAnimal(t.a); notify("Come along"); }
   if (t.type === "butcherLed" && close) butcherLed(t.a);
   if (t.type === "handFeed" && close) feedByHand(t.a);                                          // taming.js
-  if (t.type === "takeEgg" && atPlace(t.o.i)) takeEgg(t.o);                                     // products.js
+  if (t.type === "takeEgg" && atPlace(t.o.i)) takeEgg(t.o);
+  if (t.type === "intoCage" && atPlace(t.o.i) && ledAnimal()) intoCage(ledAnimal(), t.o);       // dogs.js                                     // products.js
   if (t.type === "fertilize" && atPlace(t.i)) fertilizePlot(t.i);
   if (t.type === "intoPen" && atPlace(t.i)) releaseIntoPen(t.i);                                // a pen (pen.js)
   if (t.type === "insertInto" && (t.o.cells ?? [t.o.i]).some(atPlace)) insertInto(t);   // a stack dragged onto a container in the world

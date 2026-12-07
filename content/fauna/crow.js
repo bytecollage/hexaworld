@@ -43,7 +43,7 @@ function crowFood(i) {
   return null;
 }
 const CROW_CELLS = new WeakMap();                    // its tree → the cells around it (not saved: rebuilt after loading)
-const scaredAt = i => (world.scarers || []).some(s => !s.removed && wrapDistance(s.i, i) <= cellsFor(DEF[s.type].scares.birds));
+const scaredAt = i => (world.scarers || []).some(s => !s.removed && wrapDistance(s.i, i) <= cellsFor(DEF[s.type].scares.birds)) || dogScares(i);   // a scarecrow, or a dog guarding (src/sim/dogs.js)
 function updateCrow(a, dt) {
   const nowDay = gameDay();
   if (!a.house || a.house.removed || a.house.fellAt !== undefined) {           // its tree is gone: another one nearby

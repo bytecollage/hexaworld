@@ -19,15 +19,20 @@ const SAY_TAME = {
   raised: ["I raised it… it was for this", "It trusted me. I know", "Sorry, friend"],
 };
 const tameable = type => !!SPECIES[type]?.tames;
-function tameDays(o, day, gain) {                    // the days since the last count (an animal or a caged individual)
+function tameDays(o, day, gain, byHand = false) {    // the days since the last count (an animal or a caged individual); byHand: only fed by hand
   if (o.tameDay === undefined) { o.tameDay = day; return false; }
   if (day <= o.tameDay) return false;
-  for (let d = o.tameDay; d < day; d++) o.tameness = Math.max(0, Math.min(TAME.full, (o.tameness || 0) + (o.needyDay === d ? TAME.hungry : gain) + (o.visitDay === d ? TAME.near : 0)));
+  for (let d = o.tameDay; d < day; d++) o.tameness = Math.max(0, Math.min(TAME.full, (o.tameness || 0) + ((byHand ? o.handDay !== d : o.needyDay === d) ? TAME.hungry : gain) + (o.visitDay === d ? TAME.near : 0)));
   o.tameDay = day;
   return true;
 }
-function becameTame(o) {                              // tame now: the badges
+function becameTame(o) {                              // tame now: the badges (a species that `becomes` another: a wolf, a dog)
   o.tame = true;
+  const into = SPECIES[o.type].tames.becomes;
+  if (into) {
+    Object.assign(o, { type: into, lastMeal: gameDay(), wounded: false, woundedUntil: 0, hits: 0, pack: null, leaving: false, goal: null, attacksPlayer: null });
+    if (o.x !== undefined) o.guardAt = idxAt(o.x, o.y);
+  }
   if (player.i < 0 || world.testMap) return;
   learn("tamedAnimal"); learn(o.type);
   if (!simulating) notify(SAY_TAME.tame(SINGULAR[o.type].toLowerCase()));
@@ -40,8 +45,9 @@ function updateTaming() {
   const day = Math.floor(gameDay()), here = player.i >= 0 && !player.inside ? player.i : -1;
   let nearTame = false;
   for (const a of world.animals) {
-    if (!tameable(a.type) || a.dead || a.toRemove || (!a.pen && !a.tame)) continue;   // only in a pen, or tame
-    if (tameDays(a, day, TAME.fed)) {                  // the days gone by count first, then today is marked
+    const byHand = !!(a.tether && SPECIES[a.type]?.tames?.byHand);   // a wolf tied to a post: only the days it is fed by hand count
+    if (!tameable(a.type) || a.dead || a.toRemove || (!a.pen && !a.tame && !byHand)) continue;   // only in a pen, or tame
+    if (tameDays(a, day, byHand ? SPECIES[a.type].tames.cage ?? TAME.fed : TAME.fed, byHand)) {   // the days gone by count first, then today is marked
       if (!a.tame && a.tameness >= TAME.full) becameTame(a);
       else if (a.tame && a.tameness <= 0) wentWild(a);
     }
@@ -54,7 +60,7 @@ function updateTaming() {
 function tameCaged(ind, needs, nowDay) {             // updateCaptives, each cage's individuals: a day well kept counts TAME.cage
   if (!tameable(ind.type)) return;
   const day = Math.floor(nowDay);
-  if (tameDays(ind, day, TAME.cage)) {                // the days gone by count first, then today is marked
+  if (tameDays(ind, day, SPECIES[ind.type].tames.cage ?? TAME.cage)) {   // the days gone by count first, then today is marked
     if (!ind.tame && ind.tameness >= TAME.full) becameTame(ind);
     else if (ind.tame && ind.tameness <= 0) { ind.tame = false; if (player.i >= 0 && !simulating) notify(SAY_TAME.wild(SINGULAR[ind.type].toLowerCase())); }
   }
@@ -63,22 +69,24 @@ function tameCaged(ind, needs, nowDay) {             // updateCaptives, each cag
 // ---- the character's clicks (src/player/verbs.js, leash): follow or stay, fed by hand
 function toggleFollow(a) {
   if (a.following) {
-    a.following = false; a.wait = 1;
+    a.following = false; a.wait = 1; a.guardAt = idxAt(a.x, a.y);
     const t = penAt(idxAt(a.x, a.y)); if (t) penAnimal(a, t); else a.pen = null;
     notify(SAY_TAME.stay);
   } else {
+    if (a.type === "dog") for (const d of world.animals) if (d !== a && d.type === "dog" && d.following) { d.following = false; d.guardAt = idxAt(d.x, d.y); }   // one dog follows: the other stays
     a.following = true; a.pen = null; a.goal = null; a.action = null; a.moving = false; a.fleeing = false; a.tether = null;
     a.followSlot = world.animals.filter(b => b.following && b !== a).length;   // each one a step farther behind
     notify(SAY_TAME.follow);
   }
 }
+const eatsFromHand = (a, t) => !!t && (captiveDiet(a.type).includes(t) || (a.type === "dog" && dogEats(t)));
 function feedByHand(a) {                             // one unit of what it eats, from the hand
   const t = inHand();
-  if (!t || !captiveDiet(a.type).includes(t)) return false;
+  if (!eatsFromHand(a, t)) return false;
   spendHand(1);
   a.hunger = 0; a.lastMeal = gameDay();
   const day = Math.floor(gameDay());
-  if ((a.pen || a.tame) && a.handDay !== day) { a.handDay = day; a.tameness = Math.min(TAME.full, (a.tameness || 0) + TAME.hand); if (!a.tame && a.tameness >= TAME.full) becameTame(a); }
+  if ((a.pen || a.tame || a.tether) && a.handDay !== day) { a.handDay = day; a.tameness = Math.min(TAME.full, (a.tameness || 0) + TAME.hand); if (!a.tame && a.tameness >= TAME.full) becameTame(a); }
   notify(SAY_TAME.fed); renderInventory();
   return true;
 }
