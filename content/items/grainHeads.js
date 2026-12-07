@@ -2,7 +2,7 @@
 // do not come out: hung on a drying rack they become dry grain heads in a day (not while it rains). Getting them the first
 // time is the cutGrain experience, which opens the drying rack.
 defineItem({
-  baitPriority: 4, birdBait: true,                 // trap bait; crows go for it (content/fauna/crow.js)
+  baitPriority: 4, birdBait: true,                 // trap bait for crows only: small mammals ignore it (content/fauna/crow.js)
   teaches: "cutGrain",                             // getting them is an experience (src/player/knowledge.js, obtained)
   dries: { into: "dryGrainHeads", days: 1 },       // on a drying rack (src/player/drying.js)
   pointers: [   // clues in the character's voice (src/player/knowledge.js), until threshing is learned

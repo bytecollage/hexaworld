@@ -3,7 +3,7 @@
 // click) they sprout at once and grow slowly; lying on the ground they rot in 6 days, and half of them sprout then into a
 // wild crop. Getting seeds the first time is the gotSeeds experience. They never rot in a slot.
 defineItem({
-  baitPriority: 6, birdBait: true,                 // trap bait; crows go for it (content/fauna/crow.js)
+  baitPriority: 6, birdBait: true,                 // trap bait for crows only: small mammals ignore it (content/fauna/crow.js)
   teaches: "gotSeeds",                             // getting them is an experience (src/player/knowledge.js, obtained)
   sprouts: { crop: true, ground: "grass", chance: 2.5 },   // on the ground: 50% sprout (SPROUT_PROB × chance) into a random crop
   rot: 6,                                           // days lying on the ground before they rot (and may sprout)

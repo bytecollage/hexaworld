@@ -93,8 +93,8 @@ function planTrip(a, type = a.thirst >= 1 ? "drink" : "eat", predicate = null) {
     if (!route) route = search(diet, Infinity);
     if (!route && hungry) { route = search(e.needs.hungryDiet, Infinity); if (route) dietUsed = e.needs.hungryDiet; }
   } else {
-    if (type === "eat" && diet.takesBait === true && world.traps?.some(t => t.baitItem && !t.prey)) {   // the bait smells: they prefer it (≤8 cells)
-      route = findRoute(here, i => objs(i).some(o => o.type === "trap" && o.baitItem && !o.prey), zone, 8);
+    if (type === "eat" && diet.takesBait === true && world.traps?.some(mammalBait)) {   // the bait smells: they prefer it (≤8 cells)
+      route = findRoute(here, i => objs(i).some(o => o.type === "trap" && mammalBait(o)), zone, 8);
     }
     route ||= findRoute(here, predicate ? (i => chaseTarget(i) && predicate(i)) : chaseTarget, zone, type === "rest" ? 10 : Infinity);
   }
