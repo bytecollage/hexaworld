@@ -98,15 +98,18 @@ function planTrip(a, type = a.thirst >= 1 ? "drink" : "eat", predicate = null) {
     }
     route ||= findRoute(here, predicate ? (i => chaseTarget(i) && predicate(i)) : chaseTarget, zone, type === "rest" ? 10 : Infinity);
   }
-  if (!route && a.pen && (type === "eat" || type === "drink") && troughFeeds(a.pen, a, type === "drink") >= 0) {   // penned, nothing inside: the trough
-    route = findRoute(here, i => i === a.pen.i, z0);
-    if (route) type = type === "drink" ? "troughDrink" : "trough";
+  let trough = null;                                 // nothing else within reach: a trough (its own pen's, or any one in sight), src/player/pen.js
+  if (!route && (type === "eat" || type === "drink")) {
+    const drink = type === "drink", feeds = t => !!t && !t.removed && troughFeeds(t, a, drink) >= 0;
+    if (feeds(a.pen)) { route = findRoute(here, i => i === a.pen.i, z0); if (route) trough = a.pen; }
+    route ||= findRoute(here, i => { const t = objs(i).find(isTrough); if (!feeds(t)) return false; trough = t; return true; }, z0, SIGHT_CELLS);
+    if (route) type = drink ? "troughDrink" : "trough";
   }
   if (!route) { a.retry = 15; return; }   // nothing reachable: try again later
   if (type === "relocateAt") type = "shelter";
   const end = route[route.length - 1];
   const food = type === "eat" ? foodAt(end, dietUsed) : null;
-  a.goal = { type, route, k: 0, diet: dietUsed, at: gameDay(), avoids: zone !== z0 || undefined,
+  a.goal = { type, route, k: 0, diet: dietUsed, at: gameDay(), avoids: zone !== z0 || undefined, trough: trough || undefined,
              end: food ? [food.ox * 0.9, food.oy * 0.9 + 0.12] : [(rnd() - 0.5) * 0.5 * CELL_R, (rnd() - 0.5) * 0.4 * CELL_R] };
   if (type === "shelter") a.shelter = end;
   a.fleeing = false;

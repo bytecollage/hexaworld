@@ -43,8 +43,8 @@ function updateWithNeeds(a, dt) {           // returns true if it already took c
     a.action.subtract -= dt;                            // game seconds (at ×1, about 4-8 real s)
     if (a.action.subtract <= 0) {
       if (a.action.type === "drink") { a.thirst = 0; a.drinks++; }
-      else if (a.action.type === "troughDrink") { if (troughUse(a.pen, a, true)) { a.thirst = 0; a.drinks++; } }   // a pen's trough (pen.js)
-      else if (a.action.type === "trough") { if (troughUse(a.pen, a, false)) { a.hunger = 0; a.meals++; a.lastMeal = gameDay(); } }
+      else if (a.action.type === "troughDrink") { if (troughUse(a.action.trough || a.pen, a, true)) { a.thirst = 0; a.drinks++; } }   // a pen's trough (pen.js)
+      else if (a.action.type === "trough") { if (troughUse(a.action.trough || a.pen, a, false)) { a.hunger = 0; a.meals++; a.lastMeal = gameDay(); } }
       else if (foodAt(a.action.cell, a.action.diet || needs.diet)?.type === "trap") { capture(a, foodAt(a.action.cell, a.action.diet || needs.diet)); return true; }
       else if (eatAt(a.action.cell, a.action.diet || needs.diet, a)) { a.hunger = 0; a.meals++; a.lastMeal = gameDay(); }
       a.action = null; a.wait = 1 + rnd() * 2;
@@ -66,7 +66,9 @@ function updateWithNeeds(a, dt) {           // returns true if it already took c
   const hiding = afraid(a) && a.inShelter && a.thirst < PRESSING && a.hunger < PRESSING;   // scared: it stays hidden a while
   if (!a.goal && needsItem && a.retry <= 0 && !hiding) {
     a.inShelter = false; a.shelter = -1;
-    planTrip(a, thirst && (!hunger || a.thirst >= a.hunger) ? "drink" : "eat");
+    const first = thirst && (!hunger || a.thirst >= a.hunger) ? "drink" : "eat", other = first === "drink" ? "eat" : "drink";
+    planTrip(a, first);
+    if (!a.goal && (other === "eat" ? hunger : thirst)) planTrip(a, other);   // no water within reach: it still eats (and the other way round)
   }
   if (!a.goal && !needsItem && needs.hidden) {        // small ones: always hidden; by day, they sometimes move to another forest
     if (a.inShelter) {
@@ -105,7 +107,7 @@ function updateWithNeeds(a, dt) {           // returns true if it already took c
       if (m.type === "shelter") { a.inShelter = true; wrapAnimal(a); return true; }
       if (m.type === "follow" || m.type === "migrate") { wrapAnimal(a); return true; }   // next to its mother / in its new zone
       if (m.type === "rest") { a.restUntil = gameDay() + 0.06 + rnd() * 0.1; wrapAnimal(a); return true; }
-      a.action = { type: m.type, cell: m.route[last], diet: m.diet, subtract: m.type === "drink" ? 4 + rnd() * 3 : 5 + rnd() * 3 };
+      a.action = { type: m.type, cell: m.route[last], diet: m.diet, trough: m.trough, subtract: m.type === "drink" ? 4 + rnd() * 3 : 5 + rnd() * 3 };
       wrapAnimal(a);
       return true;
     }

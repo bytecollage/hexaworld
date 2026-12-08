@@ -75,12 +75,19 @@ function releaseIntoPen(i) {                         // the led animal, at cell 
   penAnimal(a, t);
   notify(SAY_PEN.inPen);
 }
-// ---- slow systems (and simulate): animals that left their pen (or whose trough is gone) are wild again
+// ---- slow systems (and simulate): animals that left their pen (or whose trough is gone) are wild again, and tameable ones
+//      found inside a closed pen (fenced in there, or cut off from it a while) belong to it
 function updatePens() {
   const now = gameDay(), dt = Math.max(0, now - (world.pensAt ?? now)); world.pensAt = now;
   if (dt) dropManure(dt);                            // products.js
+  const closed = troughs().filter(t => penOf(t).cells);
   for (const a of world.animals) {
-    if (!a.pen) continue;
+    if (!a.pen) {                                    // inside a closed pen (fenced in, or cut off from it and back) it belongs to it
+      if (a.dead || a.led || a.tether || a.following || !DEF[a.type]?.tames || DEF[a.type].update) continue;   // tameable ones with no life of their own (not wolves, dogs)
+      const i = closed.length ? idxAt(a.x, a.y) : -1, t = closed.find(t => penOf(t).cells.has(i));
+      if (t && !(penOf(t).leaky && SPECIES[a.type].throughFences)) a.pen = t;
+      continue;
+    }
     if (a.pen.removed || a.dead) { a.pen = null; continue; }
     const p = penOf(a.pen);
     if (p.cells && !p.cells.has(idxAt(a.x, a.y))) a.pen = null;
