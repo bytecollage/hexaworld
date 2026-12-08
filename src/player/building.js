@@ -52,11 +52,29 @@ function plantPosts(cells, type) {
   }
   if (n && buildMode && !canBuild(buildMode)) { notify("Fence up. I have nothing left for another post"); buildMode = null; renderWorkshop(); }
 }
-function pushOut(c) {                                 // animals standing on a cell that becomes blocked step to a free neighbor
-  const out = world.neighbors[c].find(j => j !== undefined && !blocked(j));
-  if (out === undefined) return;
-  const [x, y] = toPixel(...world.cells[out]);
-  for (const a of world.animals) if (!SPECIES[a.type].flies && idxAt(a.x, a.y) === c) { const [dx, dy] = wrapDelta(x - a.x, y - a.y); a.x += dx; a.y += dy; a.moving = false; a.goal = null; }
+function nearestDry(c, ok = j => !blocked(j)) {     // the nearest free cell: a neighbor, or across water (a whole patch flooded at once), never past a post
+  for (let ring = [c], seen = new Set(ring), k = 0; ring.length && k < 30; k++) {
+    const next = [];
+    for (const i of ring) for (const j of world.neighbors[i]) {
+      if (j === undefined || seen.has(j)) continue; seen.add(j);
+      if (!blocked(j) && ok(j)) return j;
+      if (isWater(terrain(j))) next.push(j);
+    }
+    ring = next;
+  }
+}
+function moveAnimalTo(a, i) { const [x, y] = toPixel(...world.cells[i]), [dx, dy] = wrapDelta(x - a.x, y - a.y); a.x += dx; a.y += dy; a.moving = false; a.goal = null; }
+function pushOut(c) {                                 // animals standing on a cell that becomes blocked step to the nearest free cell
+  const out = nearestDry(c); if (out === undefined) return;
+  for (const a of world.animals) if (!SPECIES[a.type].flies && idxAt(a.x, a.y) === c) moveAnimalTo(a, out);
+}
+function rescueStranded() {                           // a land animal left standing in water (an old save, a flood it could not leave) wades out
+  for (const a of world.animals) {
+    if (a.dead || SPECIES[a.type].flies) continue;
+    const c = idxAt(a.x, a.y); if (!isWater(terrain(c))) continue;
+    const z = zoneOf(a); if (z(c)) continue;          // swimmers and waders belong there
+    const out = nearestDry(c, z) ?? nearestDry(c); if (out !== undefined) moveAnimalTo(a, out);
+  }
 }
 const canBuild = id => learned(BUILDS[id]) && hasTool(BUILDS[id]) && hasMaterials(BUILDS[id]) && atStation(BUILDS[id]) && !missingWorkTools(BUILDS[id]).length && litFor(BUILDS[id]);
 function payBuild(id) {                                // materials, and the work tools of its station (the chest at a workbench)

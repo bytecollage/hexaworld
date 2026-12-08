@@ -22,7 +22,7 @@ function penBreed(type, e, weight, start, length, expecting) {   // breedRound: 
   for (const t of troughs()) {
     const p = penOf(t); if (!p.cells) continue;
     const inPen = world.animals.filter(a => a.pen === t && !a.dead && !a.toRemove);
-    const room = Math.floor(p.cells.size / PEN_BREED.cellsEach) - inPen.length;
+    const room = Math.floor(p.land / PEN_BREED.cellsEach) - inPen.length;
     if (room <= 0) continue;                                         // a full pen: no more young
     const adults = inPen.filter(a => a.type === type && a.tame && isAdultAnimal(a) && !a.dyingSince && !expecting.has(a));
     const expected = Math.floor(adults.length / 2) * e.breed.pct * weight;

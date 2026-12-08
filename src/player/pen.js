@@ -1,7 +1,8 @@
 // =====================================================================================
 //  PENS (milestone 2): a trough (a structure whose `storage.trough` is set) inside a closed fence. The pen is the land
 //  reached from the trough's cell without crossing a fence post or gate, water, rock or a house: if that flood fill stops
-//  within PEN.max cells, it is closed. It is recomputed at most every PEN.every real ms (fences change by hand).
+//  within PEN.max cells, it is closed. Land under a flood (a wetland or a risen lake after the rains) is not a wall: the fill
+//  goes through it and it belongs to the pen, so the pen keeps its shape with water or without (animals drink at its edge). It is recomputed at most every PEN.every real ms (fences change by hand).
 //  An animal released in a pen (led with the lasso, or carried alive) gets `a.pen` = the trough: zoneOf keeps it inside
 //  (src/sim/species.js). A pen whose fence has a plain post does not hold rabbits and small mammals (`throughFences`); an
 //  open pen holds nothing. An animal that is no longer inside its pen loses it.
@@ -23,21 +24,23 @@ function penOf(t) {
   const r = fillPen(t.i); r.at = now; PEN_CELLS.set(t, r);
   return r;
 }
-function fillPen(start) {                            // the cells enclosed with the trough (null: not closed) and whether a plain post leaks
+const floodedLand = i => isWater(terrain(i)) && !isWater(world.base[i]);   // water from the rains, over land that dries again
+function fillPen(start) {                            // the cells enclosed with the trough (null: not closed), its dry cells, whether a plain post leaks
   const cells = new Set([start]), queue = [start];
-  let leaky = false, fenced = false;
+  let leaky = false, fenced = false, land = 1;
   while (queue.length) {
     const i = queue.pop();
     for (const j of world.neighbors[i]) {
       if (j === undefined || cells.has(j)) continue;
       const post = world.fenceAt?.get(j);
       if (post) { fenced = true; if (post.type === "fence" && !post.woven) leaky = true; continue; }
-      if (blocked(j)) continue;                      // water, rock, a house
-      cells.add(j); queue.push(j);
-      if (cells.size > PEN.max) return { cells: null, leaky, fenced };
+      const flooded = floodedLand(j);
+      if (blocked(j) && !flooded) continue;          // lasting water, rock, a house
+      cells.add(j); queue.push(j); if (!flooded) land++;
+      if (cells.size > PEN.max) return { cells: null, leaky, fenced, land };
     }
   }
-  return { cells, leaky, fenced };
+  return { cells, leaky, fenced, land };
 }
 const troughs = () => (world.chests || []).filter(o => isTrough(o) && !o.removed);
 const penAt = i => troughs().find(t => penOf(t).cells?.has(i)) ?? null;   // the trough of the closed pen around that cell
