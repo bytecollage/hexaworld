@@ -46,6 +46,7 @@ addEventListener("load", () => setTimeout(async () => {
     let found = null;
     for (let i = 0; i < world.cells.length && !found; i++) { const o = objs(i).find(o => o.type === t && !o.fellAt && (!o.adultSince || o.adultSince <= gameDay())); if (o) found = [i, o]; }
     if (!found && t === "nest") { const tu = world.animals.find(a => a.type === "turtle"); for (const j of tu ? [idxAt(tu.x, tu.y), ...world.neighbors[idxAt(tu.x, tu.y)]] : []) { const o = addObject(j, "nest"); if (o) { found = [j, o]; break; } } }
+    if (!found && t === "gravestone") { const j = world.cells.findIndex((_, k) => freeCell(k) && !blocked(k) && terrainHas(terrain(k), "inland")); const o = j >= 0 && addObject(j, "gravestone"); if (o) found = [j, o]; }   // it only marks a death
     if (!found) { const y = world.outcrops?.find(y => y.type === t); if (y) { const [x, yy] = toPixel(...world.cells[y.anchor]); shoot(t, x + y.ox, yy + y.oy, ZOOM[t] || 200, t, y); } continue; }
     if (!found) continue;
     const [i, o] = found, [x, y] = toPixel(...world.cells[i]);

@@ -214,9 +214,14 @@ function killPlayer(text) {
   if (player.dead) return;
   player.dead = true; player.route = []; player.task = null; player.job = null; player.repeat = null; clearCraftQueue();
   closeChest(); closeCage(); buildMode = null;
+  markGrave(player.i);
   dropBelongings(player.i);
   $("deathText").textContent = text;
   $("death").classList.add("visible");
+}
+function markGrave(at) {                              // the gravestone of the last death: only one on the map (content/world/gravestone.js)
+  if (world.gravestone && !world.gravestone.removed) removeObject(world.gravestone);
+  world.gravestone = at >= 0 ? addAround(at, "gravestone", {}, 12) : null;
 }
 function dropBelongings(at) {
   for (const r of [...inventory, hand.item].filter(Boolean)) {

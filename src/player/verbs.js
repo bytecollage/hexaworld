@@ -34,6 +34,10 @@ const CLICK_VERBS = {
       if (o) { goAndDo(DEF[o.type]?.shelter ? (adjacent(o) ? player.i : doorOf(o)) : approachOf([cell]), { type: "dismantle", o }); return true; }
     }
   },
+  remark({ cell }) {
+    const o = objs(cell).find(o => DEF[o.type]?.remark);                    // the gravestone: the character says something about it
+    if (o) { notify(DEF[o.type].remark); return true; }
+  },
   takeEgg({ cell, t }) {
     const n = !t && objs(cell).find(o => o.isNest && !o.removed);                  // a turtle nest, empty hand: take an egg (products.js)
     if (n) { goAndDo(approachOf([cell]) ?? cell, { type: "takeEgg", o: n }); return true; }
@@ -286,6 +290,7 @@ const ACTION_HELP = {
     { hand: "sapling", also: () => ["sapling"], does: "replant it", result: "the plant, growing in a day", file: "src/player/capture.js" },
     { hand: "itself", targets: (d, kind) => kind === "structure" && !!d.accepts?.bait, does: "place and bait", result: "catches compatible animals alive", file: "src/player/capture.js" },
     { hand: "hand", kinds: ["item", "flora"], targets: (d, kind) => !!d.harvest, does: "gather", result: "into the inventory", file: "src/player/gathering.js" },
+    { hand: "hand", kinds: ["feature"], targets: d => !!d.remark, does: "look at it", result: "the character says something about it", file: "src/player/verbs.js" },
     { hand: "hand", kinds: ["feature"], targets: d => d.id === "nest", does: "take an egg", result: "a turtle egg (one turtle less)", file: "src/player/products.js" },
     { hand: "manure", also: data => data.terrain.filter(t => t.tilled).map(t => t.id), does: "spread it on a garden plot", result: "its crops grow 1.5 times as fast for 8 days", file: "src/player/products.js" },
     { hand: "hand", targets: (d, kind) => kind === "fauna" && !!d.grab, does: "grab it", result: "a live animal", file: "src/player/tools.js" },

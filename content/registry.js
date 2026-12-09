@@ -53,7 +53,7 @@ const CONTENT = [
   // ---- the kitchen's dishes (src/player/kitchen.js)
   "dishes/stew.js", "dishes/coconutCurry.js", "dishes/meatBroth.js", "dishes/vegetableSoup.js", "dishes/flatbread.js", "dishes/porridge.js", "dishes/compote.js", "dishes/infusion.js", "dishes/roast.js", "dishes/ratatouille.js", "dishes/roastedVegetables.js", "dishes/fruitSalad.js", "dishes/messyHash.js",
   // ---- world features
-  "world/nest.js", "world/burrow.js", "world/rockMound.js", "world/monolith.js",
+  "world/nest.js", "world/gravestone.js", "world/burrow.js", "world/rockMound.js", "world/monolith.js",
   // ---- structures
   "structures/campfire.js", "structures/bonfire.js", "structures/trap.js", "structures/cage.js", "structures/fence.js", "structures/gate.js", "structures/chest.js", "structures/dryingRack.js", "structures/scarecrow.js", "structures/trough.js", "structures/kitchen.js", "structures/house.js", "structures/hut.js", "structures/workbench.js",
   // ---- knowledge (experiences: learned by doing something)
