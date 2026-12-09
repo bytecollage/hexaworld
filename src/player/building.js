@@ -224,6 +224,7 @@ const ELEMENT_NAME = t => DEF[t]?.name;
 let speedBeforeSleep = 1;
 function sleep(house) {
   if (currentPhase().name === "Day") { notify(SAY.notSleepy); return; }
+  if (wolvesAround()) { notify(SAY_WOLF.sleepless); return; }   // howling at the door (src/sim/wolves.js)
   player.sleeping = true; player.house = house; player.inside = house; player.route = []; player.task = null;
   speedBeforeSleep = clock.speed; clock.speed = 60;       // the night goes by quickly while you sleep
   $("sleeping").classList.add("visible"); curtain(true);

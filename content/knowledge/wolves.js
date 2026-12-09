@@ -5,5 +5,5 @@ defineKnowledge({
   name: "Wolves",
   icon: "🐺",
   todo: "hear the wolves on a full-moon night",    // for "first I have to …"
-  hint: ["Wolves… I can hear them howling", "A full moon brings the wolves", "Fire keeps them off, and a woven fence holds them"],
+  hint: ["Wolves… I can hear them howling", "A full moon brings the wolves", "Fire keeps them off, and a house keeps me safe"],
 });
