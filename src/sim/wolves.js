@@ -37,9 +37,10 @@ const wolfMoon = day => { const n = fullMoonNumber(day); return n >= WOLF.first 
 // ---- slow systems (and simulate): a pack arrives at dusk on a full moon; at dawn they leave
 function updateWolves() {
   const phase = currentPhase().name;
-  if (phase === "Dusk" && world.wolfNight !== clock.day) {
+  if (phase !== "Day" && world.wolfNight !== clock.day) {   // from dusk on (a short winter dusk can go by between two ticks, or asleep)
     world.wolfNight = clock.day;
-    if (moonPhase().name === "Full moon" && wolfMoon(clock.day)) packArrives();
+    const here = world.animals.some(a => a.type === "wolf" && a.pack && !a.dead && !a.leaving && !a.wounded);   // a game saved with them already here
+    if (moonPhase().name === "Full moon" && wolfMoon(clock.day) && !here) packArrives();
   }
   if (phase === "Day") for (const a of world.animals) if (a.type === "wolf" && !a.dead && !a.wounded && !a.led && !a.tether && !a.leaving) { a.leaving = true; a.attacksPlayer = null; }
   const now = gameDay(), hours = Math.max(0, now - (world.wolfMindAt ?? now)) * 24; world.wolfMindAt = now;
