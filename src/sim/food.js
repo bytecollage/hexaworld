@@ -4,7 +4,8 @@ const foodLeft = o => { const f = DEF[o.type]?.food; return !f ? false : f.whole
 // winter browsing: a plant with `browse` and no fruit left feeds the species with `needs.browses` (deer, peccaries) with
 // its twigs in winter, one bite every `browse.rest` days
 const browsable = o => { const b = DEF[o.type]?.browse; return !!b && seasonIndex() === 3 && !(gameDay() - (o.browsedAt ?? -Infinity) < b.rest); };
-const edible = (o, diet) => o.type === "trap" ? (!!o.baitItem && !o.prey && diet.takesBait === true)   // bait: only small ones
+const mammalBait = t => !!t.baitItem && !t.prey && !DEF[t.baitItem]?.birdBait;   // grain and seeds draw only crows (content/fauna/crow.js)
+const edible = (o, diet) => o.type === "trap" ? (mammalBait(o) && diet.takesBait === true)   // bait: only small ones
   : diet.has(o.type) && (foodLeft(o) || (diet.browses === true && browsable(o)));
 const preferenceOf = o => o.type === "trap" ? 0 : DEF[o.type].food.preference;   // lower is eaten first
 const hasFood = (i, diet) => objs(i).some(o => edible(o, diet));

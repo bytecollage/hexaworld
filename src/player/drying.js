@@ -34,4 +34,4 @@ function dryBar(r) {                                  // a rack's slot: how dry 
   const f = dryShare(r);
   return `<span class="life dry" title="${Math.round(100 * f)}% dry" style="width:${Math.round(44 * f)}px"></span>`;
 }
-const SAY_RACK = { refuse: ["That does not need drying", "Only things that dry go on the rack", "No point hanging that on the rack"] };
+const SAY_RACK = { refuse: ["That does not need drying", "Only things that dry go on the rack", "No point hanging that on the rack"] };   // what dries: grain heads, meat, beans, hides

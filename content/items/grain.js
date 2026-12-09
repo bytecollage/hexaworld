@@ -2,6 +2,7 @@
 // hammer (Ctrl+click on it) it gives flour, an ingredient of the kitchen. (The seeds come with the garden.)
 const GRIND = { take: 1, gives: "flour", amount: 1, time: 2, doc: "grinds one into flour", say: ["Flour!", "Ground into flour", "A little flour"] };
 defineItem({
+  baitPriority: 5, birdBait: true,                 // trap bait for crows only: small mammals ignore it (content/fauna/crow.js)
   ingredient: "grain",                               // its kind in the kitchen (src/player/kitchen.js)
   self: { uses: 1, food: 3, say: ["Hard and dry, but it is food", "Crunchy little grains", "Not much, but it keeps"] },   // Enter: eaten, 3 food (src/player/body.js)
   accepts: { combine: { stones: GRIND, hammer: GRIND } },

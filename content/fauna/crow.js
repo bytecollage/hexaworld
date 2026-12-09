@@ -1,13 +1,15 @@
 // Crows: small flocks that roost in adult trees at the edge of the woods, near meadows. By day they fly out to peck at
 // what lies near their tree: seeds and fallen fruit on the ground, the grain heads of tall grass gone to seed, crop
 // sprouts and ripe crops (wild ones and the garden's). Leaving, now and then they drop seeds far away. They do not land
-// within `scared` of a scarecrow (any structure with `scares`), and fly off when the character comes close.
+// within `scared` of a scarecrow (any structure with `scares`), and fly off when the character comes close. A trap baited
+// with grain or seeds (`birdBait`) near their tree draws them: the crow that pecks it is caught alive.
 const CROW = { reach: 12, eat: 0.03, perch: [0.03, 0.1], seeds: { fruit: "seeds", distance: [5, 15], attempts: 8 }, drops: 0.15 };   // cells around its tree; days pecking; days perched; seed dispersal
 defineFauna({
   id: "crow",
-  tags: ["bird"],
+  tags: ["bird", "catchable"],                    // caught alive in a trap baited with grain or seeds
   takesOff: 3,                                  // flies off when the character comes closer than 3 cells
   feathers: 2,                                    // cut with the knife, with its meat, when it is hunted
+  moults: true,                                   // drops a feather now and then where it roosts (src/sim/moult.js)
   raids: "crowsRaid",                             // eating a crop in a garden plot: the experience that opens the scarecrow (src/sim/crops.js)
   doc: { summary: "Pecks seeds, grain and crops near its tree, drops seeds far away; kept off by scarecrows." },
   name: { one: "Crow", many: "Crows" },
@@ -26,12 +28,14 @@ defineFauna({
   },
   update: (a, dt) => updateCrow(a, dt),
   onBorn: (c, m) => { if (m) c.house = m.house; },  // the young share the mother's tree
+  live: { icon: "🐦‍⬛", name: "Live crow", diet: ["seeds", "grain", "fruit", "berries"], needs: { thirst: 1, hunger: 1, dies: 5 } },
   draw(it) { bird(it, { wings: "#1b1b20", torso: "#26262e", head: "#141418", wingspan: 0.34, altitude: 2.4, flap: 9 }); },
 });
 
 // ---- what a crow pecks at in a cell (null: nothing): seeds or fallen fruit, a crop sprout or a ripe crop, tall grass gone to seed
 function crowFood(i) {
   for (const o of objs(i)) {
+    if (o.type === "trap" && !o.prey && DEF[o.baitItem]?.birdBait) return o;   // grain or seeds as bait
     if (o.type === "seeds" || (o.type === "fruit" && o.falls !== undefined)) return o;
     if (cropDef(o) && (!cropKnown(o) || cropRipe(o))) return o;
     if (DEF[o.type]?.harvest?.knife?.also?.when?.(o)) return o;   // grain heads on a tuft (tall grass)
@@ -39,7 +43,7 @@ function crowFood(i) {
   return null;
 }
 const CROW_CELLS = new WeakMap();                    // its tree → the cells around it (not saved: rebuilt after loading)
-const scaredAt = i => (world.scarers || []).some(s => !s.removed && wrapDistance(s.i, i) <= cellsFor(DEF[s.type].scares.birds));
+const scaredAt = i => (world.scarers || []).some(s => !s.removed && wrapDistance(s.i, i) <= cellsFor(DEF[s.type].scares.birds)) || dogScares(i);   // a scarecrow, or a dog guarding (src/sim/dogs.js)
 function updateCrow(a, dt) {
   const nowDay = gameDay();
   if (!a.house || a.house.removed || a.house.fellAt !== undefined) {           // its tree is gone: another one nearby
@@ -54,6 +58,7 @@ function updateCrow(a, dt) {
     if (a.eating > 0) return;
     const o = a.peck?.o; a.peck = null;
     if (o && !o.removed) {
+      if (o.type === "trap") { if (!o.prey && o.baitItem) capture(a, o); return; }   // caught (src/player/capture.js)
       if (cropDef(o)) cropBitten(o, a);
       else if (DEF[o.type]?.kind === "flora") o.pecked = nowDay;             // the tuft's grain heads are gone
       else removeObject(o);

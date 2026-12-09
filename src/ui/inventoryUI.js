@@ -18,9 +18,10 @@ function refusesBelt(z, r) {                         // only belt tools hang fro
   notify(SAY_BELT.notTool);
   return true;
 }
-function refusesRack(z, r) {                         // a drying rack only takes what dries (src/player/drying.js)
-  if (z !== "chest" || !r || !isRack(openChestRef) || driesInto(r.type)) return false;
-  notify(SAY_RACK.refuse);
+function refusesRack(z, r) {                         // a drying rack only takes what dries, a trough food and jars (src/player/pen.js)
+  const why = z === "chest" ? storageRefusal(openChestRef, r) : null;
+  if (!why) return false;
+  notify(why);
   return true;
 }
 function moveBetween(a, b) {                           // drops a onto b: the same type piles up to b's limit; otherwise they swap (if both fit)

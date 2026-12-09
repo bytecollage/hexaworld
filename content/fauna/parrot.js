@@ -4,6 +4,7 @@ defineFauna({
   tags: ["bird"],
   takesOff: 3,                                  // flies off when the character comes closer than 3 cells
   feathers: 2,                                    // cut with the knife, with its meat, when it is hunted
+  moults: true,                                   // drops a feather now and then where it roosts (src/sim/moult.js)
   disperses: { fruit: "fruit", seeds: 0.4, chance: 0.05, distance: [5, 15], attempts: 8 },   // 40% of the time seeds instead of fruit (src/sim/crops.js)
   doc: { summary: "Feeds in fruit trees and disperses their seeds." },
   name: { one: "Parrot", many: "Parrots" },

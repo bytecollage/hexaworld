@@ -13,7 +13,7 @@ defineStructure({
     placement: "chest",
     group: "crafts",
     requires: "cutGrain && workbench",              // having cut grain heads, and knowing the workbench; built anywhere
-    text: "A rack of branch poles, in the cell you choose: it stays there. Click it to open its 6 slots and hang grain heads or meat on it: they dry over time (not while it rains). Dry grain heads are threshed with stones or the hammer; dried meat keeps 40 days. With the hammer, take it apart when it is empty.",
+    text: "A rack of branch poles, in the cell you choose: it stays there. Click it to open its 6 slots and hang grain heads, meat, beans or hides on it: they dry over time (not while it rains). Dry grain heads are threshed with stones or the hammer; dried meat keeps 40 days; a dried hide tans into 2. With the hammer, take it apart when it is empty.",
     label: "Drying rack",
     cost: { wood: 4, rope: 2 },
     time: 4,

@@ -47,7 +47,7 @@ function updateCrops() {
     const c = cropDef(o);
     if (o.grown === undefined) { o.grown = hash(o.sem, 752) * c.grows; o.how = "wild"; o.growAt = now; }   // placed when the world was made: at any stage
     const dt = Math.max(0, now - (o.growAt ?? now)); o.growAt = now;
-    if (!cropRipe(o) && c.seasons.includes(s) && (o.how !== "plot" || plotWet(o.i, now))) o.grown += dt * (CROP_PACE[o.how] ?? 1);
+    if (!cropRipe(o) && c.seasons.includes(s) && (o.how !== "plot" || plotWet(o.i, now))) o.grown += dt * (CROP_PACE[o.how] ?? 1) * (o.how === "plot" && plotFertile(o.i, now) ? PLOT_FERTILE_PACE : 1);   // manure (products.js)
     if (!cropRipe(o)) return true;
     o.ripeAt ??= now;
     if (now - o.ripeAt < SEED_DAYS) return true;

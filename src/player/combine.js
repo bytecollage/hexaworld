@@ -95,7 +95,7 @@ function spendFromList(list, type, n) {                // like spend(), but neve
   renderInventory();
 }
 function giveTo(z, type, n) {                          // into that container (what does not fit: the inventory), or the inventory
-  if (z === "inv" || (z === "chest" && isRack(openChestRef) && !driesInto(type))) { store(type, n); return; }   // a rack keeps only what dries
+  if (z === "inv" || (z === "chest" && storageRefusal(openChestRef, { type }))) { store(type, n); return; }   // a rack keeps only what dries, a trough food and jars
   const rest = addStack(zoneList(z), { type, amount: n });
   if (rest) store(type, rest.amount); else renderInventory();
 }

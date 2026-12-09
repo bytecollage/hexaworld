@@ -13,7 +13,7 @@ const CONTENT = [
   "fauna/deer.js", "fauna/coati.js", "fauna/raccoon.js", "fauna/opossum.js", "fauna/armadillo.js",
   "fauna/turtle.js", "fauna/frog.js", "fauna/fish.js", "fauna/school.js", "fauna/whale.js",
   "fauna/rabbit.js", "fauna/peccary.js", "fauna/crab.js", "fauna/parrot.js", "fauna/crow.js", "fauna/beehive.js",
-  "fauna/jaguar.js", "fauna/fox.js", "fauna/eagle.js", "fauna/caiman.js", "fauna/shark.js", "fauna/heron.js", "fauna/gull.js", "fauna/vulture.js",
+  "fauna/jaguar.js", "fauna/fox.js", "fauna/wolf.js", "fauna/dog.js", "fauna/eagle.js", "fauna/caiman.js", "fauna/shark.js", "fauna/heron.js", "fauna/gull.js", "fauna/vulture.js",
   // the desert (disabled for now):
   // "biomes/desert/fauna/camel.js", "biomes/desert/fauna/jerboa.js", "biomes/desert/fauna/fennec.js",
   // "biomes/desert/fauna/lizard.js", "biomes/desert/flora/cactus.js", "biomes/desert/items/cactusSap.js",
@@ -27,7 +27,7 @@ const CONTENT = [
   "items/berries.js",
   "items/grass.js",
   "items/meat.js",
-  "items/hide.js",
+  "items/hide.js", "items/driedHide.js",
   "items/mud.js",
   "items/feathers.js",
   "items/bones.js",
@@ -44,8 +44,8 @@ const CONTENT = [
   "items/hammer.js",
   "items/pickaxe.js",
   "items/shovel.js",
-  "items/spear.js", "items/bow.js",
-  "items/jar.js", "items/canteen.js", "items/roastedMeat.js", "items/roastedFruit.js", "items/pineNuts.js",
+  "items/spear.js", "items/bow.js", "items/plainArrow.js", "items/arrow.js", "items/lasso.js",
+  "items/jar.js", "items/canteen.js", "items/roastedMeat.js", "items/roastedFruit.js", "items/manure.js", "items/turtleEgg.js", "items/boiledEgg.js", "items/pineNuts.js",
   "items/grainHeads.js", "items/dryGrainHeads.js", "items/grain.js", "items/flour.js", "items/driedMeat.js",
   "items/seeds.js", "items/carrot.js", "items/beet.js", "items/pumpkin.js", "items/bean.js", "items/dryBeans.js", "items/onion.js", "items/eggplant.js",
   "items/basket.js",
@@ -53,11 +53,11 @@ const CONTENT = [
   // ---- the kitchen's dishes (src/player/kitchen.js)
   "dishes/stew.js", "dishes/coconutCurry.js", "dishes/meatBroth.js", "dishes/vegetableSoup.js", "dishes/flatbread.js", "dishes/porridge.js", "dishes/compote.js", "dishes/infusion.js", "dishes/roast.js", "dishes/ratatouille.js", "dishes/roastedVegetables.js", "dishes/fruitSalad.js", "dishes/messyHash.js",
   // ---- world features
-  "world/nest.js", "world/burrow.js", "world/rockMound.js", "world/monolith.js",
+  "world/nest.js", "world/gravestone.js", "world/burrow.js", "world/rockMound.js", "world/monolith.js",
   // ---- structures
-  "structures/campfire.js", "structures/bonfire.js", "structures/trap.js", "structures/cage.js", "structures/fence.js", "structures/gate.js", "structures/chest.js", "structures/dryingRack.js", "structures/scarecrow.js", "structures/kitchen.js", "structures/house.js", "structures/hut.js", "structures/workbench.js",
+  "structures/campfire.js", "structures/bonfire.js", "structures/trap.js", "structures/cage.js", "structures/fence.js", "structures/gate.js", "structures/chest.js", "structures/dryingRack.js", "structures/scarecrow.js", "structures/trough.js", "structures/kitchen.js", "structures/house.js", "structures/hut.js", "structures/workbench.js",
   // ---- knowledge (experiences: learned by doing something)
-  "knowledge/crackedCoconut.js", "knowledge/nightOutside.js", "knowledge/drankWater.js", "knowledge/cooking.js", "knowledge/hunting.js", "knowledge/cutGrain.js", "knowledge/threshing.js", "knowledge/gotSeeds.js", "knowledge/gardenRaided.js", "knowledge/crowsRaid.js",
+  "knowledge/crackedCoconut.js", "knowledge/nightOutside.js", "knowledge/drankWater.js", "knowledge/cooking.js", "knowledge/hunting.js", "knowledge/cutGrain.js", "knowledge/threshing.js", "knowledge/gotSeeds.js", "knowledge/gardenRaided.js", "knowledge/crowsRaid.js", "knowledge/fletching.js", "knowledge/tamedAnimal.js", "knowledge/wolves.js",
 ];
 // Classic scripts written during parsing run in order, before main.js (this works when opening index.html from disk).
 for (const f of CONTENT) document.write(`<script src="content/${f}"><\/script>`);

@@ -1,6 +1,7 @@
 // Shared base for the small forest mammals (coati, raccoon, opossum, armadillo): spread it into their definitions.
 // They live hidden in forests, eat fruit, berries and flowers once a day, starve after 5 days and are drawn to trap bait.
 const SMALL_MAMMAL = Object.freeze({
+  tames: {},                                        // tamed in a pen or a cage (src/player/taming.js)
   zone: i => smallLandZone(i), throughFences: true, raids: "gardenRaided",   // they slip through a plain fence (only a woven one stops them)
   step: 2, wait: [3, 10], alert: 2,
   bones: 1,                                         // given when its meat is cut (no hide: too small)

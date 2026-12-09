@@ -105,6 +105,7 @@ function updateWeather() {
     setGround(f.i, f.was); changed.push(f.i); return false;   // it dried
   });
   if (changed.length) groundChanged(changed);
+  rescueStranded();                                  // src/player/building.js
 }
 function rainStarts(r) {                              // frogs breed, plants grow and some tall grass spreads
   rainBreeding();

@@ -1,5 +1,6 @@
-// Sharpened bone: a bone ground with a stone; kept for future recipes.
+// Sharpened bone: a bone ground with a stone; the bow and the point of the fletched arrows.
 defineItem({
+  materials: ["arrowhead"],                        // the point of the fletched arrows
   id: "sharpBone", name: "Sharpened bone",
   recipe: {
     group: "crafts",

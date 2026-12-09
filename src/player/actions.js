@@ -43,7 +43,7 @@ function dropIntoContainer(from, o) {              // dragged onto a container i
   const r = readSlot(from.z, from.k); if (!r) return;
   const cage = acceptsVerb(o.type, "openCage");
   if (r.living && !cage) { notify(["A live animal cannot go in here: it needs a cage", "Not in here: live animals go in a cage"]); return; }
-  if (isRack(o) && !driesInto(r.type)) { notify(SAY_RACK.refuse); return; }
+  const why = storageRefusal(o, r); if (why) { notify(why); return; }   // a rack, a trough (pen.js)
   if (player.inside && !player.sleeping) leaveHouse();
   player.task = null; player.repeat = null;
   const at = approachOf(o.cells ?? [o.i]); if (at === undefined) { notify(SAY.noWay); return; }
@@ -80,6 +80,14 @@ function finishTask() {                            // on arrival: chop, cut meat
   if (t.type === "grab") { if (close) grab(t.a); else notify(SAY.gotAway); }
   const atPlace = i => player.i === i || world.neighbors[player.i]?.includes(i);
   if (t.type === "openChest" && (t.o.cells ?? [t.o.i]).some(atPlace)) openChest(t.o);
+  if (t.type === "tie" && atPlace(t.o.i)) tieTo(t.o);                                          // the lasso (lasso.js)
+  if (t.type === "untie" && close && t.a.tether) { leadAnimal(t.a); notify("Come along"); }
+  if (t.type === "butcherLed" && close) butcherLed(t.a);
+  if (t.type === "handFeed" && close) feedByHand(t.a);                                          // taming.js
+  if (t.type === "takeEgg" && atPlace(t.o.i)) takeEgg(t.o);
+  if (t.type === "intoCage" && atPlace(t.o.i) && ledAnimal()) intoCage(ledAnimal(), t.o);       // dogs.js                                     // products.js
+  if (t.type === "fertilize" && atPlace(t.i)) fertilizePlot(t.i);
+  if (t.type === "intoPen" && atPlace(t.i)) releaseIntoPen(t.i);                                // a pen (pen.js)
   if (t.type === "insertInto" && (t.o.cells ?? [t.o.i]).some(atPlace)) insertInto(t);   // a stack dragged onto a container in the world
   if (t.type === "placeWorkbench" && t.cells.some(atPlace)) work("build", BUILDS[t.what].time, () => placeWorkbench(t.i, t.what), { recipe: t.what, at: t.i });
   if (t.type === "useWorkbench" && !t.o.removed && adjacent(t.o)) openWorkbench();

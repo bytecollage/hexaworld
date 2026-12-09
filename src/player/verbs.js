@@ -7,12 +7,43 @@ const CLICK_VERBS = {
     const foe = enables(t, "strike") && attackerAt(px, py);          // a predator attacking the character: strike it with the knife or the axe
     if (foe) { strike(foe, t); return true; }
   },
+  leash({ px, py, cell, t }) {                                                      // the lasso's rope (src/player/lasso.js)
+    const led = ledAnimal(), mine = animalAt(px, py, a => (a === led || a.tether || a.pen || a.tame) && !a.dead && !a.toRemove, 1.1);
+    if (mine && enables(t, "cut")) { walkTo(idxAt(mine.x, mine.y)); player.task = { type: "butcherLed", a: mine }; return true; }   // the knife: butcher it
+    if (led && SPECIES[led.type].fitsCage) { const cage = objs(cell).find(o => acceptsVerb(o.type, "openCage")); if (cage) { goAndDo(approachOf([cell]) ?? cell, { type: "intoCage", o: cage }); return true; } }   // a wolf into a cage (dogs.js)
+    if (mine && eatsFromHand(mine, t)) { walkTo(idxAt(mine.x, mine.y)); player.task = { type: "handFeed", a: mine }; return true; }   // its food: feed it by hand (taming.js)
+    if (mine?.tame && !t && mine !== led) { toggleFollow(mine); return true; }                                                      // a tame one: follow / stay
+    if (mine?.tether && !led) { walkTo(idxAt(mine.x, mine.y)); player.task = { type: "untie", a: mine }; return true; }            // a tied one: lead it again
+    if (led && postAt(cell)) { goAndDo(approachOf([cell]), { type: "tie", o: postAt(cell) }); return true; }                       // a post: tie it there
+    if (led && !blockedForPlayer(cell) && penAt(cell)) { goAndDo(cell, { type: "intoPen", i: cell }); return true; }              // inside a pen: release it there (pen.js)
+  },
+  lasso({ px, py, t }) {
+    if (!enables(t, "lasso")) return;                                                // throw the lasso at a peccary or a deer
+    const a = animalAt(px, py, a => !a.dead && !a.led && !a.tether && !BIRD.has(a.type) && !FISH.has(a.type), 1.2);
+    if (!a) return;
+    if (!lassoable(a)) { notify(SAY_LASSO.notThat); return true; }
+    if (SPECIES[a.type].lassoWounded && !a.wounded) { notify(SAY_WOLF.strong); return true; }   // a wolf: only once wounded (wolves.js)
+    if (Math.hypot(...wrapDelta(a.x - player.x, a.y - player.y)) > DEF[t].tool.reach * SQ3) notify("Too far: my rope would not reach");
+    else throwLasso(a, t);
+    return true;
+  },
   dismantle({ cell, t }) {
     if (enables(t, "dismantle")) {                                                 // dismantle what was built
       const shelter = world.houseAt.get(cell);
       const o = acceptsVerb(shelter?.type, "dismantle") ? shelter : objs(cell).find(o => acceptsVerb(o.type, "dismantle"));
       if (o) { goAndDo(DEF[o.type]?.shelter ? (adjacent(o) ? player.i : doorOf(o)) : approachOf([cell]), { type: "dismantle", o }); return true; }
     }
+  },
+  remark({ cell }) {
+    const o = objs(cell).find(o => DEF[o.type]?.remark);                    // the gravestone: the character says something about it
+    if (o) { notify(DEF[o.type].remark); return true; }
+  },
+  takeEgg({ cell, t }) {
+    const n = !t && objs(cell).find(o => o.isNest && !o.removed);                  // a turtle nest, empty hand: take an egg (products.js)
+    if (n) { goAndDo(approachOf([cell]) ?? cell, { type: "takeEgg", o: n }); return true; }
+  },
+  fertilize({ cell, t }) {
+    if (t === "manure" && terrainHas(terrain(cell), "tilled")) { goAndDo(approachOf([cell]) ?? cell, { type: "fertilize", i: cell }); return true; }   // manure on a garden plot
   },
   weave({ cell, t }) {
     if (!t && canWeave(postAt(cell))) { goAndDo(approachOf([cell]), { type: "weave", o: postAt(cell) }); return true; }   // a plain post, once the woven fence is known (garden.js)
@@ -136,7 +167,9 @@ const CLICK_VERBS = {
     if (enables(t, "shoot")) {                                                      // spear or bow: at a land animal or a bird on the ground
       const a = animalAt(px, py, a => (HUNTABLE.has(a.type) || onGround(a)) && !a.dead && !(SPECIES[a.type].needs?.house && a.inShelter), 1.2);
       if (a) {
-        if (Math.hypot(...wrapDelta(a.x - player.x, a.y - player.y)) <= DEF[t].tool.reach * SQ3) shoot(a, t); else notify(`Too far: my ${DEF[t].tool.shot || "throw"} would not reach`);
+        const arrow = ammoFor(t);
+        if (arrow === false) { notify(SAY_ARROWS.none); return true; }               // a bow without arrows
+        if (Math.hypot(...wrapDelta(a.x - player.x, a.y - player.y)) <= shotOf(t).reach * SQ3) shoot(a, t); else notify(`Too far: my ${DEF[t].tool.shot || "throw"} would not reach`);
         return true;
       }
     }
@@ -151,10 +184,10 @@ const CLICK_VERBS = {
     }
   },
   stun({ px, py, t }) {
-    if (enables(t, "stun")) {                      // throw a stone at a small mammal
-      const a = animalAt(px, py, a => STUNNABLE.has(a.type) && !a.dead && !stunned(a) && !(SPECIES[a.type].needs?.house && a.inShelter), 1.1);
+    if (enables(t, "stun")) {                      // throw a stone at a small mammal, or at a bird on the ground
+      const a = animalAt(px, py, a => (STUNNABLE.has(a.type) || onGround(a)) && !a.dead && !stunned(a) && !(SPECIES[a.type].needs?.house && a.inShelter), 1.1);
       if (a) {
-        if (Math.hypot(...wrapDelta(a.x - player.x, a.y - player.y)) <= DEF[t].tool.reach * SQ3) { throwStone(a, t); return true; }
+        if (Math.hypot(...wrapDelta(a.x - player.x, a.y - player.y)) <= DEF[t].tool.reach * SQ3) { BIRD.has(a.type) ? stoneAtBird(a, t) : throwStone(a, t); return true; }
         notify("Too far to throw a stone"); return true;
       }
     }
@@ -235,9 +268,10 @@ const ACTION_HELP = {
   tools: {
     chop: { targets: (d, kind) => kind === "flora" && !!d.accepts?.chop, does: "chop", result: "wood and fruit" },
     throw: { targets: (d, kind, tag) => kind === "fauna" && tag("huntable"), does: "throw", result: "hunts an animal" },
+    lasso: { targets: (d, kind, tag) => kind === "fauna" && tag("lassoable"), does: "lasso", result: "caught alive: led on a rope, tied to a post or set free" },
     shoot: { targets: (d, kind, tag) => kind === "fauna" && (tag("huntable") || tag("bird")), does: "shoot", result: "hunts an animal (birds on the ground)" },
     fish: { targets: (d, kind, tag) => kind === "fauna" && tag("fish"), does: "fish", result: "one fish: meat" },
-    stun: { targets: (d, kind, tag) => kind === "fauna" && tag("stunnable"), does: "stun", result: "temporarily stuns" },
+    stun: { targets: (d, kind, tag) => kind === "fauna" && (tag("stunnable") || tag("bird")), does: "stun", result: "temporarily stuns (a bird on the ground: hunts it, 20%)" },
     knock: { targets: (d, kind) => kind === "flora" && !!d.tree?.knock, does: "knock", result: "its fruit falls (summer)" },
     cut: { also: () => ["carcass"], does: "cut", result: "meat, hide, bones" },
     strip: { targets: (d, kind) => kind === "flora" && !!d.strip, does: "strip", result: "branches" },
@@ -256,6 +290,9 @@ const ACTION_HELP = {
     { hand: "sapling", also: () => ["sapling"], does: "replant it", result: "the plant, growing in a day", file: "src/player/capture.js" },
     { hand: "itself", targets: (d, kind) => kind === "structure" && !!d.accepts?.bait, does: "place and bait", result: "catches compatible animals alive", file: "src/player/capture.js" },
     { hand: "hand", kinds: ["item", "flora"], targets: (d, kind) => !!d.harvest, does: "gather", result: "into the inventory", file: "src/player/gathering.js" },
+    { hand: "hand", kinds: ["feature"], targets: d => !!d.remark, does: "look at it", result: "the character says something about it", file: "src/player/verbs.js" },
+    { hand: "hand", kinds: ["feature"], targets: d => d.id === "nest", does: "take an egg", result: "a turtle egg (one turtle less)", file: "src/player/products.js" },
+    { hand: "manure", also: data => data.terrain.filter(t => t.tilled).map(t => t.id), does: "spread it on a garden plot", result: "its crops grow 1.5 times as fast for 8 days", file: "src/player/products.js" },
     { hand: "hand", targets: (d, kind) => kind === "fauna" && !!d.grab, does: "grab it", result: "a live animal", file: "src/player/tools.js" },
     { hand: "hand", targets: (d, kind) => kind === "structure" && !!d.accepts?.feed, does: "feed it", result: "throws one unit of fuel", file: "src/player/work.js" },
     { does: "cook it on the lit fire", file: "src/player/crafting.js",            // food with `cooks` in the hand, on a campfire or bonfire
