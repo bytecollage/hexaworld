@@ -4,14 +4,15 @@
 //  Each wolf, by priority: an animal in a pen or a cage within WOLF.reach cells of where they came for (a plain fence post
 //  in the way is pushed for WOLF.push s and breaks; a woven post or a gate holds), the character in the open within
 //  WOLF.sight cells (never inside a house or by a fire; at most WOLF.attackers at once; a bite of WOLF.bite every
-//  WOLF.biteEvery s), wild prey (deer, peccaries, rabbits). A kill is eaten for WOLF.eat days. Fire (fireNear) keeps them
+//  WOLF.biteEvery s), wild prey (deer, peccaries, rabbits) within WOLF.prey cells; with none of these they walk towards the
+//  character and lurk WOLF.lurk cells from it (so they reach it in the open, or wait outside its house or fire). A kill is eaten for WOLF.eat days. Fire (fireNear) keeps them
 //  off. They trample the crops they walk over.
 //  Hits (`toughness`, src/player/capture.js and tools.js through woundOrKill): the first wounds it: down for WOLF.down
 //  real s, then limping at WOLF.limp of its speed away for the rest of the night; at dawn it lies in the nearest grove,
 //  and at the next dusk it heals and leaves. Only a wounded wolf is held by the lasso.
 // =====================================================================================
 const WOLF = { first: 3, every: 3, pack: [3, 5], arrive: [25, 35], reach: 30, sight: 12, prey: 15, attackers: 2,
-               bite: 14, biteEvery: 2, biteReach: 0.5, push: 10, cage: 5, eat: 0.04, down: 4, limp: 0.4, lair: 10, gone: 40 };
+               bite: 14, biteEvery: 2, biteReach: 0.5, push: 10, cage: 5, eat: 0.04, down: 4, limp: 0.4, lair: 10, gone: 40, lurk: 5 };
 const WOLF_PREYS = new Set(["deer", "peccary", "rabbit", "dog"]);
 const SAY_WOLF = {
   howl: ["Wolves… I can hear them howling", "Howling… wolves are out tonight", "The full moon brought the wolves"],
@@ -76,7 +77,7 @@ function chooseWolfTarget(a) {
   for (const p of world.animals) if (WOLF_PREYS.has(p.type) && !p.dead && !p.toRemove && !p.led) {
     const d = Math.hypot(...wrapDelta(p.x - a.x, p.y - a.y)); if (d < bd) { bd = d; best = p; }
   }
-  a.goal = best ? { kind: "prey", p: best } : null;
+  a.goal = best ? { kind: "prey", p: best } : { kind: "prowl" };   // nothing else: they close in on the character
 }
 // ---- moving: along a route of cells (around fences and water), recomputed when the goal moves
 function wolfGo(a, cell, speed, dt, near = 0) {      // "moving" | "arrived" | "none" (no way)
@@ -144,6 +145,11 @@ function updateWolf(a, dt) {
   if (!a.goal || now > (a.retargetAt || 0) || a.goal.p?.dead || a.goal.p?.toRemove) chooseWolfTarget(a);
   const g = a.goal;
   if (!g) { a.moving = false; return; }
+  if (g.kind === "prowl") {                                           // towards the character, and they lurk around it (a house or a fire keeps them off)
+    const at = player.i >= 0 && !player.dead ? player.i : a.pack?.target;
+    if (at === undefined || wolfGo(a, at, walk, dt, cellsFor(WOLF.lurk)) !== "moving") a.moving = false;
+    return;
+  }
   if (g.kind === "cage") {
     if (wolfGo(a, g.c.i, run, dt, 1) !== "arrived") return;
     a.moving = false; a.pushSince ??= now;
