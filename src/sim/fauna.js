@@ -107,6 +107,7 @@ function stepAnimals(dtStep) {
   for (const a of world.animals) {
     if (a.toRemove) continue;
     if (heldNow(a)) { a.moving = false; continue; }    // in a predator's jaws: it struggles there (struggle.js)
+    if (a.led || (a.following && !a.chase)) { followLeader(a, dtStep); continue; }   // on the character's rope (src/player/lasso.js), or a tame one following (taming.js)
     if (lodIsFar) {                                     // far away: wait for its turn, keeping the time it missed
       a.lodSlot ??= Math.floor(Math.random() * FAR_EVERY);
       if ((lodFrame + a.lodSlot) % FAR_EVERY && lodIsFar(a)) { a.lag = (a.lag || 0) + dtStep; continue; }
@@ -118,11 +119,11 @@ function stepAnimals(dtStep) {
     if (e.hunt) { updatePredator(a, dt); continue; }
     if (a.dead && e.update) { if (gameDay() - a.deadAt >= CARCASS_DAYS) { a.toRemove = true; fertilize(idxAt(a.x, a.y), a); } continue; }   // a hunted parrot lies there
     if (e.update) { e.update(a, dt); continue; }                            // species with their own behavior (parrot, beehive…)
-    if (e.alert && !a.fleeing && !a.dead && !a.dyingSince && !a.goal?.runs && !stunned(a)) {   // a predator hunting nearby: flee
+    if (e.alert && !a.fleeing && !a.dead && !a.dyingSince && !a.goal?.runs && !stunned(a) && !a.tether) {   // a predator hunting nearby: flee
       const d = threatNearby(a, e);
       if (d) fleeFrom(a, e, wrapDelta(a.x - d.x, a.y - d.y), d);
     }
-    if (e.needs && playerAround() && !a.fleeing && !a.dead && !a.dyingSince && !a.goal?.runs && !(e.needs.house && a.inShelter) && !stunned(a))
+    if (e.needs && playerAround() && !a.fleeing && !a.dead && !a.dyingSince && !a.goal?.runs && !(e.needs.house && a.inShelter) && !stunned(a) && !a.tether && !a.tame)
       reactToPlayer(a, e);                                                                 // wary of the character: go around it, or flee if it is too close
     if (e.fleeing && player.i >= 0 && !a.fleeing) {                                       // small fish: flee at 1 cell
       const [dx, dy] = wrapDelta(a.x - player.x, a.y - player.y);

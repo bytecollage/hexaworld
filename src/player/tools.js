@@ -68,7 +68,9 @@ function throwAxe(a, tool = inHand()) {                             // the axe l
   spend(tool, 1);                                 // the one in the hand
   if (!inHand() && amountOf(tool) === 0) renderInventory();
   const prob = Math.min(0.9, 0.55 * (weak(a) ? 1.5 : 1) * (still(a) ? 1.3 : 1) * (d > 3 * SQ3 ? 0.7 : 1) * (SPECIES[a.type].asTarget?.hit ?? 1));
-  if (rnd() < prob) {
+  const hit = rnd() < prob;
+  if (hit && woundOrKill(a)) dropThrownTool(a.x, a.y, wear, tool);   // a wolf: only wounded by the first hit (src/sim/wolves.js)
+  else if (hit) {
     Object.assign(a, { dead: true, deadAt: gameDay(), moving: false, fleeing: false, goal: null, action: null, cause: "hunted" });
     if (SPECIES[a.type].needs) a.inShelter = false;
     recordDeath(a, "hunted by the character");
@@ -87,6 +89,7 @@ function cutMeatNow(a) {
   a.toRemove = true;                                    // no carcass left
   store("meat", n); wearTool("knife");
   partsOf(a);                                           // hide and bones too (not said: the inventory shows it)
+  recoverArrows(a);                                     // the arrows it was hit with (capture.js)
 }
 const animalParts = species => ANIMAL_PARTS.map(d => [d.id, species[d.animalPart.field]]);
 function partsOf(a) {                                   // hide and bones (the `hide`, `bones` traits) go with the meat

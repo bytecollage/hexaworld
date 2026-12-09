@@ -179,7 +179,7 @@ function choosePrey(a, e) {
     if (v < mv) { mv = v; best = p; }
   }
   if (c.preys.has("nest")) for (const n of world.nests) {
-    if (n.removed) continue;
+    if (n.removed || nestFenced(n)) continue;          // inside a closed fence: out of reach (products.js)
     const d = distA(a, n);
     if (d <= max && d * 0.4 < mv) { mv = d * 0.4; best = n; }
   }

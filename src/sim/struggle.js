@@ -88,6 +88,7 @@ function bitePlayer(a) {
   const e = SPECIES[a.type], s = playerBite(e), name = SINGULAR[a.type].toLowerCase();
   a.dir = Math.atan2(...wrapDelta(player.x - a.x, player.y - a.y).reverse());
   const left = hurtPlayer(s.bite); moveMind(-BODY.mind.bite);   // an attack shakes the mind too
+  if (player.led) endLead(simulating ? null : SAY_LASSO.tore);   // the rope is let go (src/player/lasso.js)
   if (simulating) { if (left <= 0) { a.attacksPlayer = null; killPlayer(s.kills); } return; }
   hurtFlash();
   if (left <= 0) { const why = a.attacksPlayer === "provoked" && e.provoke ? e.provoke.kills : s.kills; a.attacksPlayer = null; killPlayer(why); return; }

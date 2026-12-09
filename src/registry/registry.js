@@ -74,6 +74,7 @@ function finalizeRegistry() {
     if (d.meat) MEAT[d.id] = d.meat;
     for (const t of d.tags || []) tagSet[t]?.add(d.id);
     if (d.live) { ICONS[d.id] = d.live.icon; RESOURCE_NAME[d.id] = d.live.name; if (d.live.diet) CAPTIVE_DIET[d.id] = d.live.diet; }
+    if (d.penDiet) CAPTIVE_DIET[d.id] = d.penDiet;   // what it eats from a pen's trough (src/player/pen.js)
     if (d.draw) DRAW[d.id] = d.draw;
     if (d.needs?.browses) for (const diet of [d.needs.diet, d.needs.hungryDiet]) if (diet) diet.browses = true;   // browsers (see food.js)
     POPULATION_SERIES.push([d.id, d.chart || d.name.many]);

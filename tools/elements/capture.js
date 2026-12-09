@@ -34,7 +34,9 @@ addEventListener("load", () => setTimeout(async () => {
   }
   const ZOOM = { pine: 150, fruitTree: 150, palm: 105, monolith: 110, rockMound: 140, whale: 90, school: 160, beehive: 260, parrot: 260, eagle: 200, gull: 220, vulture: 200 };
   for (const t of Object.keys(SPECIES)) {
-    const a = world.animals.find(a => a.type === t && !a.dead) || world.animals.find(a => a.type === t); if (!a) continue;
+    let a = world.animals.find(a => a.type === t && !a.dead) || world.animals.find(a => a.type === t);
+    if (!a && !SPECIES[t].spawn && !out.draw[t]) { const i = world.cells.findIndex((_, j) => SPECIES[t].zone?.(j)); if (i >= 0) { const [x, y] = toPixel(...world.cells[i]); a = createAnimal(t, x, y, { born: gameDay() - 1000 }); } }   // species that never live in the map (wolves come at night): one made to be drawn
+    if (!a) continue;
     a.inShelter = false; a.dead = false; if (SPECIES[t].flies) { a.alt = 0.25; a.moving = true; a.phase = 0.6; } if (t === "beehive") clock.day = 16; if (!out.draw[t]) shoot(t, a.x, a.y, ZOOM[t] || 220, t, a); clock.day = 1;   // the beehive in winter: no bees around it
   }
   const dead = world.animals.find(a => a.type === "deer"); if (dead && !out.draw.carcass) { dead.dead = true; dead.deadAt = gameDay(); shoot("carcass", dead.x, dead.y, 200, "deer", dead); dead.dead = false; }
@@ -44,6 +46,7 @@ addEventListener("load", () => setTimeout(async () => {
     let found = null;
     for (let i = 0; i < world.cells.length && !found; i++) { const o = objs(i).find(o => o.type === t && !o.fellAt && (!o.adultSince || o.adultSince <= gameDay())); if (o) found = [i, o]; }
     if (!found && t === "nest") { const tu = world.animals.find(a => a.type === "turtle"); for (const j of tu ? [idxAt(tu.x, tu.y), ...world.neighbors[idxAt(tu.x, tu.y)]] : []) { const o = addObject(j, "nest"); if (o) { found = [j, o]; break; } } }
+    if (!found && t === "gravestone") { const j = world.cells.findIndex((_, k) => freeCell(k) && !blocked(k) && terrainHas(terrain(k), "inland")); const o = j >= 0 && addObject(j, "gravestone"); if (o) found = [j, o]; }   // it only marks a death
     if (!found) { const y = world.outcrops?.find(y => y.type === t); if (y) { const [x, yy] = toPixel(...world.cells[y.anchor]); shoot(t, x + y.ox, yy + y.oy, ZOOM[t] || 200, t, y); } continue; }
     if (!found) continue;
     const [i, o] = found, [x, y] = toPixel(...world.cells[i]);

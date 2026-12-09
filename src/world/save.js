@@ -13,10 +13,15 @@
 //    (".prev"); a damaged save falls back to it; a save from an unknown version is kept aside ("hexaworld.map.old").
 //  - Only reads the game when saving: never the seeded random numbers, so saving does not change what happens next.
 // =====================================================================================
-const SAVE_VERSION = 1;
+const SAVE_VERSION = 2;
 const SAVE_GAP_MS = 2000;
 // MIGRATIONS[n](data): turns the decoded data of a version-n save into version n+1 (add one when the format changes)
-const MIGRATIONS = {};
+const MIGRATIONS = {
+  1: data => {                                      // milestone 2: the bow spends arrows; a bow already made comes with 8 fletched ones
+    if (known.has("bow")) (data.misc.gifts ||= []).push({ type: "arrow", amount: 8 });
+    return data;
+  },
+};
 // parts of `world` that are not saved: rebuilt on loading (rebuildWorld) or only for drawing
 const WORLD_REBUILT = ["cells", "index", "mirrors", "neighbors", "nbFlat", "colors", "toWater", "toLand", "lake", "lakeShore", "lakeEdge",
                        "drinkEdge", "freshWater", "fine", "lightsCache", "predatorsNow", "flyingAxe"];
@@ -80,6 +85,7 @@ function applyGame(data) {
   duskSaidDay = m.knowledge.duskSaidDay; nightClock = m.knowledge.nightClock;
   for (const s of pendingStones.splice(0)) landThrownStoneNow(s.at, s.type);   // stones in flight land at once
   speedBeforeSleep = m.speedBeforeSleep ?? 1;
+  for (const g of m.gifts || []) store(g.type, g.amount);   // what a migration gives the character (into the inventory, or at its feet)
   saveState.lastDay = clock.day;
 }
 // content removed since the save (its line taken out of content/registry.js): dropped, as addObject/createAnimal do

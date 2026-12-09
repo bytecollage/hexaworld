@@ -13,6 +13,8 @@ function allBadges() {
   }
   for (const d of Registry.items) if (d.dish && !d.dish.fallback)   // every dish of the kitchen, learned the first time it is cooked (src/player/kitchen.js)
     list.push({ id: d.id, name: d.name, icon: d.icon, group: "Dishes", text: d.dish.doc });
+  for (const d of Registry.fauna) if (d.tames && !d.tames.becomes && activeInBiome(d))   // a wolf's badge is the dog's   // every species that can be tamed, the first time one is (src/player/taming.js)
+    list.push({ id: d.id, name: "Tame " + SINGULAR[d.id].toLowerCase(), icon: d.tames.icon || d.live?.icon, group: "Tamed animals", text: `A ${SINGULAR[d.id].toLowerCase()} that trusts me` });
   for (const d of Registry.flora) if (d.crop && activeInBiome(d))   // every crop, discovered the first time one is recognized (src/sim/crops.js)
     list.push({ id: d.id, name: DEF[d.crop.gives].name, icon: ICONS[d.crop.gives], group: "Crops", text: d.crop.found[0] });
   return list;

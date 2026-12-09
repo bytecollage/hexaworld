@@ -11,7 +11,7 @@ function store(type, n, extra = null) {            // into the hand (if it holds
 function dropHand(type, i) {                          // the whole hand stack goes to the ground (a pile you can gather again)
   const r = hand.item;
   if (!r || r.type !== type) return;
-  if (r.living) { for (const v of r.living) freeIndividual(v, i); hand.item = null; renderInventory(); notify(`I set the ${(r.living.length > 1 ? RESOURCE_NAME[type] : SINGULAR[type]).toLowerCase()} free`); return; }
+  if (r.living) { const pen = penAt(i); for (const v of r.living) { const a = freeIndividual(v, i); if (a && pen) penAnimal(a, pen); } hand.item = null; renderInventory(); notify(`I set the ${(r.living.length > 1 ? RESOURCE_NAME[type] : SINGULAR[type]).toLowerCase()} free`); return; }
   if (!dropStack(i, r)) { notify("There is no room to leave it here"); return; }
   hand.item = null; if (type === "torch") hand.torchLeft = 0;
   renderInventory();

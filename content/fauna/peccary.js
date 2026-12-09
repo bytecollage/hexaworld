@@ -3,7 +3,10 @@ defineFauna({
   id: "peccary",
   home: "grove",
   name: { one: "Peccary", many: "Peccaries" },
-  tags: ["huntable", "bigPrey"],
+  tags: ["huntable", "bigPrey", "lassoable"],
+  tames: { icon: "🐗" },
+  manure: 3,                                        // in a pen, one manure every 3 days or so (src/player/products.js)                           // tamed in a pen (src/player/taming.js)
+  penDiet: ["fruit", "berries", "openCoconut", "carrot", "beet", "pumpkin", "bean", "onion", "eggplant", "grain", "seeds", "pineNuts"],   // from a pen's trough     // lassoable: caught alive with the lasso (src/player/lasso.js)
   meat: 3,
   hide: 1, bones: 2,                              // also given when its meat is cut
   zone: landZone, step: 2.5, speed: 1.8, walk: 0.6, wait: [4, 12],

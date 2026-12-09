@@ -2,6 +2,10 @@
 defineFauna({
   ...GRAZER,
   id: "deer",
+  tags: ["huntable", "bigPrey", "lassoable"],
+  tames: { icon: "🦌" },
+  manure: 3,                                        // in a pen, one manure every 3 days or so (src/player/products.js)                           // tamed in a pen (src/player/taming.js)
+  penDiet: ["grass", "flowers", "fruit", "berries", "carrot", "beet", "pumpkin", "grain", "grainHeads", "dryGrainHeads"],   // from a pen's trough     // lassoable: caught alive with the lasso (src/player/lasso.js)
   home: "grove",
   name: { one: "Deer", many: "Deer" },
   meat: 4,

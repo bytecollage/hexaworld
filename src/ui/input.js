@@ -56,7 +56,8 @@ canvas.addEventListener("pointerup", e => {
     }
   }
   if (gesture?.type === "orbit" && !gesture.drag && e.button === 2) {   // right click without dragging: drop what is in the hand there
-    const pk = pickAt(...pos(e));
+    const pk = pickAt(...pos(e)), led = ledAnimal();
+    if (pk && led && Math.hypot(...wrapDelta(pk.x - led.x, pk.y - led.y)) < 0.9 * SQ3) { endLead(SAY_LASSO.freed); release(); return; }   // on the led animal: set it free (lasso.js)
     if (pk && hand.item && !player.dead && !player.sleeping && !player.inside) {
       const cell = pk.cell ?? idx(...toHex(pk.x, pk.y));
       player.task = null; player.repeat = null; cancelWork(player.job ? "I stopped what I was doing" : null);
