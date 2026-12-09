@@ -1,5 +1,5 @@
 // =====================================================================================
-//  WOLVES (milestone 2): a pack comes on some full-moon nights from the second year (WOLF.from): at dusk, with WOLF.chance,
+//  WOLVES (milestone 2): a pack comes every WOLF.every full moons, from the WOLF.first one of the game (the 3rd, 6th…): at dusk,
 //  WOLF.pack wolves arrive 25-35 cells from the character (or a random land cell when there is none) and leave at dawn.
 //  Each wolf, by priority: an animal in a pen or a cage within WOLF.reach cells of where they came for (a plain fence post
 //  in the way is pushed for WOLF.push s and breaks; a woven post or a gate holds), the character in the open within
@@ -10,7 +10,7 @@
 //  real s, then limping at WOLF.limp of its speed away for the rest of the night; at dawn it lies in the nearest grove,
 //  and at the next dusk it heals and leaves. Only a wounded wolf is held by the lasso.
 // =====================================================================================
-const WOLF = { from: YEAR_DAYS, chance: 0.25, pack: [3, 5], arrive: [25, 35], reach: 30, sight: 12, prey: 15, attackers: 2,
+const WOLF = { first: 3, every: 3, pack: [3, 5], arrive: [25, 35], reach: 30, sight: 12, prey: 15, attackers: 2,
                bite: 14, biteEvery: 2, biteReach: 0.5, push: 10, cage: 5, eat: 0.04, down: 4, limp: 0.4, lair: 10, gone: 40 };
 const WOLF_PREYS = new Set(["deer", "peccary", "rabbit", "dog"]);
 const SAY_WOLF = {
@@ -23,12 +23,15 @@ const SAY_WOLF = {
 };
 const wolfSeconds = s => s / DAY_DURATION;
 const cellPos = (a, i) => { const [x, y] = toPixel(...world.cells[i]); const [dx, dy] = wrapDelta(x - a.x, y - a.y); return [a.x + dx, a.y + dy]; };
+// the full moons are numbered from the start (one every MOON_DAYS days, src/sim/weather.js): theirs are the WOLF.first one and then one in WOLF.every
+const fullMoonNumber = day => Math.floor((day - 1) / MOON_DAYS) + 1;
+const wolfMoon = day => { const n = fullMoonNumber(day); return n >= WOLF.first && (n - WOLF.first) % WOLF.every === 0; };
 // ---- slow systems (and simulate): a pack arrives at dusk on a full moon; at dawn they leave
 function updateWolves() {
   const phase = currentPhase().name;
   if (phase === "Dusk" && world.wolfNight !== clock.day) {
     world.wolfNight = clock.day;
-    if (gameDay() >= WOLF.from && moonPhase().name === "Full moon" && rnd() < WOLF.chance) packArrives();
+    if (moonPhase().name === "Full moon" && wolfMoon(clock.day)) packArrives();
   }
   if (phase === "Day") for (const a of world.animals) if (a.type === "wolf" && !a.dead && !a.wounded && !a.led && !a.tether && !a.leaving) { a.leaving = true; a.attacksPlayer = null; }
 }

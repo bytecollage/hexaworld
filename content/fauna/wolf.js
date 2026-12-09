@@ -1,4 +1,4 @@
-// Wolves: they do not live in the map. From the second year, on a full-moon night a pack (3-5) may come at dusk and leave
+// Wolves: they do not live in the map. Every 3 full moons, from the 3rd one of the game, a pack (3-5) comes at dusk and leave
 // at dawn (src/sim/wolves.js). They go for penned and caged animals first, then the character in the open, then wild
 // prey; fire keeps them away; a plain fence post gives way to them. Two hits of the spear or arrows kill one: after the
 // first it is wounded (down for a moment, then limping), and only a wounded one can be caught with the lasso.
@@ -16,7 +16,7 @@ defineFauna({
   zone: landZone, step: 3, speed: 2.4, walk: 1.0, wait: [2, 5],
   life: { min: 8 * YEAR_DAYS, max: 12 * YEAR_DAYS },
   immigrates: false,
-  doc: { summary: "Comes in packs on some full moons from the second year; raids pens and cages, attacks in the open, flees fire and the dawn." },
+  doc: { summary: "Comes in packs every 3 full moons, from the 3rd; raids pens and cages, attacks in the open, flees fire and the dawn." },
   bigCarcass: true,
   leavesCarcass: true,
   update: (a, dt) => updateWolf(a, dt),
